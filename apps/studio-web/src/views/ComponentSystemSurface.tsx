@@ -1,5 +1,11 @@
 import { useState } from 'react';
-import { Bell, Download, Plus, RefreshCw } from 'lucide-react';
+import {
+  RiAddLine,
+  RiDownload2Line,
+  RiNotification3Line,
+  RiRefreshLine,
+} from '@remixicon/react';
+import { Slider } from '@/components/base/slider/slider';
 import {
   ChartCard,
   DonutChart,
@@ -12,6 +18,7 @@ import {
   NumberInputField,
   SegmentedControl,
   StudioDialog,
+  ThemeSwitch,
   useStudioToast,
 } from '../components/ui';
 
@@ -37,33 +44,36 @@ export function ComponentSystemSurface() {
   ];
 
   return (
-    <div className="h-full overflow-y-auto px-8 py-6">
-      <div className="mx-auto max-w-[1160px] space-y-7">
+    <div className="h-full overflow-y-auto px-7 pb-12 pt-2">
+      <div className="mx-auto max-w-[1160px] space-y-6">
         {/* Section 1: UI Primitives */}
-        <section
-          className="studio-squircle rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6"
-          style={{ boxShadow: 'var(--shadow-card)' }}
-        >
-          <div className="border-b border-[var(--border-hairline)] pb-3.5">
-            <h2 className="text-[15.5px] font-semibold text-[var(--ink-primary)]">
-              基础交互组件
-            </h2>
-            <p className="mt-0.5 text-[12.5px] text-[var(--ink-secondary)]">
-              统一管理按钮层级、分段切换、数值微调与轻量状态提示，所有页面直接复用同一套基础控件。
-            </p>
+        <section className="rounded-3xl bg-background-secondary-default p-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 pt-2.5 pb-3">
+            <div>
+              <h2 className="text-headline-semibold text-text-primary">
+                基础交互组件（BoardUI Design System）
+              </h2>
+              <p className="text-body-2-regular text-text-secondary">
+                统一管理按钮层级、滑移分段控制、精密参数滑块、步进输入与圆形扩散主题切换。
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-caption-1-medium text-text-tertiary">浅色 / 深色模式</span>
+              <ThemeSwitch appearance="segmented" size="small" />
+            </div>
           </div>
 
-          <div className="mt-5 grid gap-6 md:grid-cols-2">
+          <div className="grid gap-6 rounded-2xl bg-background-inner-default p-5 shadow-card md:grid-cols-2">
             {/* Tactile 5-tier Buttons */}
-            <div className="space-y-2.5">
-              <div className="text-[12px] font-semibold text-[var(--ink-secondary)]">
-                五级按钮层级（带按压下沉与旋转反馈）
+            <div className="space-y-3">
+              <div className="text-caption-1-semibold text-text-secondary">
+                五级按钮层级与触觉按压反馈
               </div>
               <div className="flex flex-wrap items-center gap-2.5">
-                <Button variant="primary" icon={<Plus className="h-3.5 w-3.5" />}>
+                <Button variant="primary" icon={<RiAddLine className="size-4" />}>
                   主操作
                 </Button>
-                <Button variant="secondary" icon={<Download className="h-3.5 w-3.5" />}>
+                <Button variant="secondary" icon={<RiDownload2Line className="size-4" />}>
                   次级按钮
                 </Button>
                 <Button variant="tertiary">弱化按钮</Button>
@@ -75,7 +85,7 @@ export function ComponentSystemSurface() {
                   variant="secondary"
                   size="sm"
                   loading={demoLoading}
-                  icon={<RefreshCw className="h-3.5 w-3.5" />}
+                  icon={<RiRefreshLine className="size-3.5" />}
                   onPress={() => {
                     setDemoLoading(true);
                     window.setTimeout(() => {
@@ -89,7 +99,7 @@ export function ComponentSystemSurface() {
                 <Button
                   variant="secondary"
                   size="sm"
-                  icon={<Bell className="h-3.5 w-3.5" />}
+                  icon={<RiNotification3Line className="size-3.5" />}
                   onPress={() => notify('操作已保存')}
                 >
                   触发轻提示
@@ -101,10 +111,10 @@ export function ComponentSystemSurface() {
             </div>
 
             {/* Choice & Numeric Controls */}
-            <div className="space-y-3.5">
+            <div className="space-y-4">
               <div className="space-y-1.5">
-                <div className="text-[12px] font-semibold text-[var(--ink-secondary)]">
-                  分段选择（2–5 个互斥短选项）
+                <div className="text-caption-1-semibold text-text-secondary">
+                  滑移分段选择（2–5 个互斥短选项）
                 </div>
                 <SegmentedControl
                   ariaLabel="期间切换示例"
@@ -118,9 +128,9 @@ export function ComponentSystemSurface() {
                 />
               </div>
 
-              <div className="flex flex-wrap items-center gap-5 pt-1">
-                <div className="space-y-1">
-                  <div className="text-[12px] font-semibold text-[var(--ink-secondary)]">
+              <div className="flex flex-wrap items-end gap-6 pt-1">
+                <div className="space-y-1.5">
+                  <div className="text-caption-1-semibold text-text-secondary">
                     数值步进输入
                   </div>
                   <NumberInputField
@@ -133,30 +143,21 @@ export function ComponentSystemSurface() {
                   />
                 </div>
 
-                <div className="min-w-[200px] flex-1 space-y-1">
-                  <div className="flex justify-between text-[12px] font-semibold text-[var(--ink-secondary)]">
-                    <span>毛利率滑块</span>
-                    <span className="tabular-nums text-[var(--accent)]">{sliderVal}%</span>
+                <div className="min-w-[220px] flex-1">
+                  <div className="flex justify-between text-caption-1-semibold text-text-secondary">
+                    <span>毛利率参数滑块</span>
+                    <span className="tabular-nums text-accent-600 dark:text-accent-400">
+                      {sliderVal}%
+                    </span>
                   </div>
-                  <input
-                    type="range"
-                    className="studio-slider"
-                    min={40}
-                    max={80}
+                  <Slider
+                    showTooltip={false}
+                    thumbLabel="毛利率滑块示例"
+                    minValue={40}
+                    maxValue={80}
                     step={1}
                     value={sliderVal}
-                    aria-label="毛利率滑块示例"
-                    style={
-                      {
-                        '--attr-min': 40,
-                        '--attr-max': 80,
-                        '--control-value': sliderVal,
-                      } as React.CSSProperties
-                    }
-                    onInput={(e) => {
-                      e.currentTarget.style.setProperty('--control-value', e.currentTarget.value);
-                    }}
-                    onChange={(e) => setSliderVal(Number(e.target.value))}
+                    onChange={setSliderVal}
                   />
                 </div>
               </div>
@@ -196,8 +197,8 @@ export function ComponentSystemSurface() {
         {/* Section 3: Financial Chart Components */}
         <div className="grid gap-6 xl:grid-cols-2">
           <ChartCard
-            title="分业务收入构成（复合环形图）"
-            subtitle="支持中心汇总指标、自动隐藏窄扇区文字与跟随气泡"
+            title="分业务收入构成（细环外引图）"
+            subtitle="0.72 内径细圆环、扇区白边分隔与外围百分比直标"
             unitLabel="CNY · 百万"
             sourceNote="示例数据：澜起科技 2026E 基准预测"
           >
@@ -216,7 +217,7 @@ export function ComponentSystemSurface() {
 
           <ChartCard
             title="实绩与预测对比柱图"
-            subtitle="实心柱代表历史已披露数据，斜线柱代表预测期"
+            subtitle="柔和圆角轨道底衬，实心渐变柱代表历史实绩，浅色顶线柱代表预测期"
             unitLabel="CNY · 百万"
             hasForecastSplit
             sourceNote="示例数据：2024A–2027E 营收与利润"
@@ -265,8 +266,8 @@ export function ComponentSystemSurface() {
         title="弹窗组件示例"
         subtitle="点击背景区域或按 Esc 键可直接关闭"
       >
-        <div className="space-y-4 text-[13px] text-[var(--ink-secondary)]">
-          <p>所有弹窗统一采用原生顶层模态对话框，自动锁定键盘焦点并适配浅色/深色主题。</p>
+        <div className="space-y-4 text-body-2-regular text-text-secondary">
+          <p>所有弹窗统一采用原生顶层模态对话框，自动锁定键盘焦点并适配浅色与深色主题。</p>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onPress={() => setDialogOpen(false)}>
               关闭

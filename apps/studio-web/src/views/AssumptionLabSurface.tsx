@@ -1,5 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Code2, GitCompareArrows, Pin, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { Button as AriaButton } from 'react-aria-components';
+import {
+  RiCodeSSlashLine,
+  RiEqualizer2Line,
+  RiGitBranchLine,
+  RiInformationLine,
+  RiPushpinLine,
+  RiRestartLine,
+} from '@remixicon/react';
+import { Slider } from '@/components/base/slider/slider';
+import { Tooltip, TooltipTrigger } from '@/components/base/tooltip/tooltip';
+import { cx } from '@/utils/cx';
 import { studioApi } from '../api/client';
 import type { ModelCompareResult, ModelOutput, ModelRunResult, ProjectShow } from '../api/types';
 import { formatValue, scaleSuffix, stanceBadgeMeta } from '../lib/format';
@@ -48,8 +59,8 @@ export function AssumptionLabSurface({
 
   const [modelId, setModelId] = useState('');
   const [scenarioId, setScenarioId] = useState('base');
-  const [scenarioTitles, setScenarioTitles] = useState<Record<string, string>>({});
   const [overrides, setOverrides] = useState<Record<string, number>>({});
+  const [expandedNotes, setExpandedNotes] = useState<Record<string, boolean>>({});
   const [runData, setRunData] = useState<ModelRunResult | null>(null);
   const [compareMode, setCompareMode] = useState(false);
   const [compareData, setCompareData] = useState<ModelCompareResult | null>(null);
@@ -76,29 +87,16 @@ export function AssumptionLabSurface({
     return Array.from(new Set(['base', ...found]));
   }, [modelAssets, modelId]);
 
-  // Load human-readable scenario titles
-  useEffect(() => {
-    if (!modelId) return;
-    let cancelled = false;
-    Promise.all(
-      scenariosForModel.map(async (sid) => {
-        try {
-          const env = await studioApi.getAsset<{ title?: string }>(
-            projectSlug,
-            `models/${modelId}/scenarios/${sid}.json`,
-          );
-          return [sid, shortScenarioLabel(sid, env.content.title)] as const;
-        } catch {
-          return [sid, shortScenarioLabel(sid)] as const;
-        }
-      }),
-    ).then((pairs) => {
-      if (!cancelled) setScenarioTitles(Object.fromEntries(pairs));
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [projectSlug, modelId, scenariosForModel, syncTick]);
+  const scenarioTitles = useMemo(() => {
+    const map: Record<string, string> = { base: '基准情景' };
+    for (const a of modelAssets) {
+      if (a.kind === 'scenario' && a.aid.startsWith(`models/${modelId}/scenarios/`)) {
+        const sid = a.aid.split('/').pop()!.replace(/\.json$/, '');
+        map[sid] = shortScenarioLabel(sid, a.title ?? undefined);
+      }
+    }
+    return map;
+  }, [modelAssets, modelId]);
 
   const snapshotsForModel = useMemo(
     () =>
@@ -108,7 +106,6 @@ export function AssumptionLabSurface({
     [modelAssets, modelId],
   );
 
-  // Execute model run
   useEffect(() => {
     if (!modelId) return;
     const seq = ++reqSeqRef.current;
@@ -153,7 +150,6 @@ export function AssumptionLabSurface({
     return () => window.clearTimeout(timer);
   }, [projectSlug, modelId, scenarioId, overrides, syncTick]);
 
-  // Multi-scenario comparison
   useEffect(() => {
     if (!compareMode || !modelId || scenariosForModel.length < 2) {
       setCompareData(null);
@@ -218,14 +214,16 @@ export function AssumptionLabSurface({
   if (!models.length) {
     return (
       <div className="flex h-full items-center justify-center p-10">
-        <div className="max-w-md text-center">
-          <SlidersHorizontal className="mx-auto h-7 w-7 text-[var(--ink-muted)]" />
-          <h3 className="mt-3 text-[15px] font-semibold text-[var(--ink-primary)]">
-            暂无推演模型
-          </h3>
-          <p className="mt-1.5 text-[13px] text-[var(--ink-secondary)]">
-            定性研究可直接在「研究」页记录文稿与对比表；需要测算经营驱动、市场空间或价格弹性时，再按需创建模型。
-          </p>
+        <div className="max-w-md rounded-3xl bg-background-secondary-default p-2">
+          <div className="rounded-2xl bg-background-inner-default p-7 text-center shadow-card">
+            <RiEqualizer2Line className="mx-auto size-7 text-foreground-icon-tertiary" />
+            <h3 className="mt-3 text-headline-semibold text-text-primary">
+              暂无推演模型
+            </h3>
+            <p className="mt-1.5 text-body-2-regular leading-relaxed text-text-secondary">
+              定性研究可直接在「研究」页记录文稿与对比表；需要测算经营驱动、市场空间或价格弹性时，再按需创建模型。
+            </p>
+          </div>
         </div>
       </div>
     );
@@ -269,7 +267,7 @@ export function AssumptionLabSurface({
     const p = firstForecastPeriod || focusPeriod;
     const val = p ? (out.value[p] ?? null) : null;
     const trend = periods
-      .map((k) => out.value && typeof out.value === 'object' ? out.value[k] : null)
+      .map((k) => (out.value && typeof out.value === 'object' ? out.value[k] : null))
       .filter((n): n is number => typeof n === 'number');
 
     let deltaText: string | null = null;
@@ -331,7 +329,7 @@ export function AssumptionLabSurface({
   return (
     <div className="flex h-full min-h-0 flex-col">
       {/* Top Scenario & Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-6 py-2.5">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 px-7 pt-1 pb-3">
         <div className="flex flex-wrap items-center gap-2.5">
           {models.length > 1 && (
             <select
@@ -342,7 +340,7 @@ export function AssumptionLabSurface({
                 setOverrides({});
               }}
               aria-label="选择模型"
-              className="h-[30px] rounded-[7px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 text-[12.5px] font-medium"
+              className="h-8 rounded-xl border border-border-button-default bg-background-primary-default px-3 text-caption-1-medium text-text-primary shadow-2xs"
             >
               {models.map((m) => {
                 const id = m.aid.split('/')[1];
@@ -379,7 +377,7 @@ export function AssumptionLabSurface({
                 setOverrides({});
               }}
               aria-label="情景切换"
-              className="h-[30px] rounded-[7px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 text-[12.5px] font-medium"
+              className="h-8 rounded-xl border border-border-button-default bg-background-primary-default px-3 text-caption-1-medium text-text-primary shadow-2xs"
             >
               {scenariosForModel.map((sid) => (
                 <option key={sid} value={sid}>
@@ -391,9 +389,9 @@ export function AssumptionLabSurface({
 
           {scenariosForModel.length >= 2 && (
             <Button
-              variant={compareMode ? 'tertiary' : 'ghost'}
+              variant={compareMode ? 'tertiary' : 'secondary'}
               size="sm"
-              icon={<GitCompareArrows className="h-3.5 w-3.5" />}
+              icon={<RiGitBranchLine className="size-3.5" />}
               onPress={() => setCompareMode(!compareMode)}
             >
               情景对比
@@ -407,7 +405,7 @@ export function AssumptionLabSurface({
               <Button
                 variant="ghost"
                 size="sm"
-                icon={<RotateCcw className="h-3.5 w-3.5" />}
+                icon={<RiRestartLine className="size-3.5" />}
                 onPress={() => setOverrides({})}
               >
                 重置 ({Object.keys(overrides).length})
@@ -426,7 +424,7 @@ export function AssumptionLabSurface({
           <Button
             variant="primary"
             size="sm"
-            icon={<Pin className="h-3.5 w-3.5" />}
+            icon={<RiPushpinLine className="size-3.5" />}
             onPress={() => {
               setSnapshotId(`${scenarioId}_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}`);
               setPinOpen(true);
@@ -438,144 +436,151 @@ export function AssumptionLabSurface({
       </div>
 
       {/* Main Split Stage */}
-      <div className="flex min-h-0 flex-1 overflow-hidden">
-        {/* Left: Assumptions Controls */}
-        <div className="w-[364px] shrink-0 space-y-3.5 overflow-y-auto border-r border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-[12px] font-semibold text-[var(--ink-secondary)]">
+      <div className="flex min-h-0 flex-1 gap-6 overflow-hidden px-7 pb-6">
+        {/* Left: BoardUI Soft Assumption Panel with Official Sliders & Progressive Disclosure */}
+        <div className="w-[364px] shrink-0 overflow-y-auto rounded-3xl bg-background-secondary-default p-2.5">
+          <div className="flex items-center justify-between px-2.5 pt-1.5 pb-2.5">
+            <span className="text-caption-1-semibold text-text-secondary">
               关键假设 ({assumptionList.length})
             </span>
             {snapshotsForModel.length > 0 && (
-              <span className="text-[11px] text-[var(--ink-tertiary)]">
+              <span className="rounded-full bg-background-inner-default px-2 py-0.5 text-caption-2-medium text-text-tertiary shadow-2xs">
                 已存快照 {snapshotsForModel.length}
               </span>
             )}
           </div>
 
-          {runData?.narrative?.summary && (
-            <div className="rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3 text-[12.5px]">
-              <div className="font-semibold text-[var(--ink-primary)]">
-                {runData.narrative.title || activeScenarioLabel}
+          <div className="space-y-2.5">
+            {runData?.narrative?.summary && (
+              <div className="rounded-2xl bg-background-inner-default px-4 py-3 shadow-card">
+                <div className="text-body-2-semibold text-text-primary">
+                  {runData.narrative.title || activeScenarioLabel}
+                </div>
+                <p className="mt-1 text-caption-1-regular leading-relaxed text-text-secondary">
+                  {String(runData.narrative.summary)}
+                </p>
               </div>
-              <p className="mt-1 leading-relaxed text-[var(--ink-secondary)]">
-                {String(runData.narrative.summary)}
-              </p>
-            </div>
-          )}
+            )}
 
-          {assumptionList.map((spec) => {
-            const currentVal =
-              overrides[spec.id] ?? runData?.assumptions[spec.id] ?? spec.default_value ?? 0;
-            const min = spec.range_hint?.min ?? Math.min(0, currentVal * 0.5);
-            const max = spec.range_hint?.max ?? (currentVal === 0 ? 100 : Math.max(currentVal * 2, 10));
-            const step = spec.range_hint?.step ?? (max - min <= 2 ? 0.05 : max - min <= 20 ? 0.5 : 1);
-            const badge = stanceBadgeMeta(spec.stance_kind);
-            const isOverridden = Object.prototype.hasOwnProperty.call(overrides, spec.id);
-            const sliderId = `slider-${modelId}-${spec.id}`;
+            {assumptionList.map((spec) => {
+              const currentVal =
+                overrides[spec.id] ?? runData?.assumptions[spec.id] ?? spec.default_value ?? 0;
+              const min = spec.range_hint?.min ?? Math.min(0, currentVal * 0.5);
+              const max = spec.range_hint?.max ?? (currentVal === 0 ? 100 : Math.max(currentVal * 2, 10));
+              const step = spec.range_hint?.step ?? (max - min <= 2 ? 0.05 : max - min <= 20 ? 0.5 : 1);
+              const badge = stanceBadgeMeta(spec.stance_kind);
+              const isOverridden = Object.prototype.hasOwnProperty.call(overrides, spec.id);
+              const hasNote = Boolean(spec.rationale || spec.falsifier);
+              const noteExpanded = Boolean(expandedNotes[spec.id]);
+              const unitHint = scaleSuffix(spec.scale, spec.currency, spec.unit);
 
-            return (
-              <div
-                key={spec.id}
-                className={`studio-squircle rounded-[12px] border p-3.5 transition-colors ${
-                  isOverridden
-                    ? 'border-[var(--accent)]/60 bg-[var(--bg-surface)]'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]'
-                }`}
-                style={{ boxShadow: 'var(--shadow-card)' }}
-              >
-                <div className="flex items-start justify-between gap-2.5">
-                  <div className="min-w-0">
-                    <label
-                      htmlFor={sliderId}
-                      className="block text-[13px] font-semibold leading-snug text-[var(--ink-primary)]"
-                    >
-                      {spec.label}
-                    </label>
-                    <span className="mt-1 inline-flex items-center gap-1.5 text-[11px] text-[var(--ink-tertiary)]">
-                      <span
-                        className="h-1.5 w-1.5 rounded-full"
-                        style={{ backgroundColor: badge.dotColor }}
-                      />
-                      <span>{badge.label}</span>
-                      {scaleSuffix(spec.scale, spec.currency, spec.unit) && (
-                        <span>· {scaleSuffix(spec.scale, spec.currency, spec.unit)}</span>
+              return (
+                <div
+                  key={spec.id}
+                  className={cx(
+                    'rounded-2xl bg-background-inner-default p-3.5 shadow-card transition-all duration-150',
+                    isOverridden && 'ring-1 ring-accent-500/50',
+                  )}
+                >
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="truncate text-body-2-semibold text-text-primary">
+                          {spec.label}
+                        </span>
+                        {hasNote && (
+                          <TooltipTrigger delay={120}>
+                            <AriaButton
+                              aria-label={`查看 ${spec.label} 依据与风险说明`}
+                              onPress={() =>
+                                setExpandedNotes((prev) => ({
+                                  ...prev,
+                                  [spec.id]: !prev[spec.id],
+                                }))
+                              }
+                              className="inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-foreground-icon-tertiary transition-colors hover:bg-background-secondary-default hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:outline-none"
+                            >
+                              <RiInformationLine className="size-3.5" />
+                            </AriaButton>
+                            <Tooltip size="sm" className="max-w-[260px]">
+                              <div className="space-y-1 leading-relaxed">
+                                {spec.rationale && <div>{spec.rationale}</div>}
+                                {spec.falsifier && (
+                                  <div className="text-text-secondary">
+                                    跟踪风险：{spec.falsifier}
+                                  </div>
+                                )}
+                              </div>
+                            </Tooltip>
+                          </TooltipTrigger>
+                        )}
+                      </div>
+
+                      <div className="mt-0.5 flex items-center gap-1.5 text-caption-2-regular text-text-tertiary">
+                        <span
+                          className="size-1.5 rounded-full"
+                          style={{ backgroundColor: badge.dotColor }}
+                        />
+                        <span>{badge.label}</span>
+                        {unitHint && <span>· {unitHint}</span>}
+                      </div>
+                    </div>
+
+                    <NumberInputField
+                      ariaLabel={`${spec.label} 数值`}
+                      value={currentVal}
+                      min={min}
+                      max={max}
+                      step={step}
+                      onChange={(next) => setOverrides((prev) => ({ ...prev, [spec.id]: next }))}
+                    />
+                  </div>
+
+                  {/* Official BoardUI Precision Slider */}
+                  <div className="mt-1.5">
+                    <Slider
+                      showTooltip={false}
+                      thumbLabel={spec.label}
+                      minValue={min}
+                      maxValue={max}
+                      step={step}
+                      value={currentVal}
+                      onChange={(val) => setOverrides((prev) => ({ ...prev, [spec.id]: val }))}
+                    />
+                    <div className="tabular-nums -mt-1 flex justify-between text-[10.5px] text-text-tertiary">
+                      <span>{formatValue(min, { unit: spec.unit })}</span>
+                      <span>{formatValue(max, { unit: spec.unit })}</span>
+                    </div>
+                  </div>
+
+                  {hasNote && noteExpanded && (
+                    <div className="mt-2.5 space-y-1 rounded-xl bg-background-secondary-default/75 px-3 py-2 text-caption-1-regular leading-relaxed text-text-secondary">
+                      {spec.rationale && <p>{spec.rationale}</p>}
+                      {spec.falsifier && (
+                        <p className="text-caption-2-regular text-text-tertiary">
+                          <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                            风险与证伪：
+                          </span>
+                          {spec.falsifier}
+                        </p>
                       )}
-                    </span>
-                  </div>
-
-                  <NumberInputField
-                    ariaLabel={`${spec.label} 数值`}
-                    value={currentVal}
-                    min={min}
-                    max={max}
-                    step={step}
-                    onChange={(next) => setOverrides((prev) => ({ ...prev, [spec.id]: next }))}
-                  />
+                    </div>
+                  )}
                 </div>
-
-                <div className="mt-2">
-                  <input
-                    id={sliderId}
-                    type="range"
-                    className="studio-slider"
-                    min={min}
-                    max={max}
-                    step={step}
-                    value={currentVal}
-                    aria-valuetext={formatValue(currentVal, {
-                      unit: spec.unit,
-                      currency: spec.currency,
-                      scale: spec.scale,
-                    })}
-                    style={
-                      {
-                        '--attr-min': min,
-                        '--attr-max': max,
-                        '--control-value': currentVal,
-                      } as React.CSSProperties
-                    }
-                    onInput={(e) => {
-                      const el = e.currentTarget;
-                      el.style.setProperty('--attr-min', String(min));
-                      el.style.setProperty('--attr-max', String(max));
-                      el.style.setProperty('--control-value', el.value);
-                    }}
-                    onChange={(e) => {
-                      const next = Number(e.target.value);
-                      setOverrides((prev) => ({ ...prev, [spec.id]: next }));
-                    }}
-                  />
-                  <div className="tabular-nums flex justify-between text-[10.5px] text-[var(--ink-muted)]">
-                    <span>{formatValue(min, { unit: spec.unit })}</span>
-                    <span>{formatValue(max, { unit: spec.unit })}</span>
-                  </div>
-                </div>
-
-                {spec.rationale && (
-                  <p className="mt-2 text-[11.5px] leading-relaxed text-[var(--ink-secondary)]">
-                    {spec.rationale}
-                  </p>
-                )}
-                {spec.falsifier && (
-                  <p className="mt-1 text-[11px] text-[var(--ink-tertiary)]">
-                    <span className="font-medium text-[var(--assumption)]">风险与证伪：</span>
-                    {spec.falsifier}
-                  </p>
-                )}
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
 
-        {/* Right: Clean KPI Sparkline Cards + Financial Charts + Summary Table */}
-        <div className="flex-1 space-y-6 overflow-y-auto px-7 py-6">
+        {/* Right: KPI Sparkline Cards + Financial Charts + Summary Table */}
+        <div className="@container min-w-0 flex-1 space-y-5 overflow-y-auto pe-1 pb-6">
           {heroEntry && (
-            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-12">
+            <div className="grid grid-cols-1 gap-3.5 @[820px]:grid-cols-12">
               {(() => {
                 const [, heroOut] = heroEntry;
                 const summary = readMetricSummary(heroOut);
                 return (
-                  <div className="md:col-span-5">
+                  <div className="@[820px]:col-span-5">
                     <SparklineCard
                       hero
                       label={heroOut.label}
@@ -594,7 +599,7 @@ export function AssumptionLabSurface({
                 );
               })()}
 
-              <div className="grid grid-cols-2 gap-3.5 md:col-span-7">
+              <div className="grid grid-cols-1 gap-3.5 @[480px]:grid-cols-2 @[820px]:col-span-7">
                 {supportEntries.map(([id, out]) => {
                   const summary = readMetricSummary(out);
                   return (
@@ -642,14 +647,14 @@ export function AssumptionLabSurface({
                     {compareData.assumption_differences.map((ad) => (
                       <tr key={`a-${ad.id}`}>
                         <th scope="row">
-                          <span className="text-[var(--ink-secondary)]">{ad.label || ad.id}</span>
+                          <span className="text-text-secondary">{ad.label || ad.id}</span>
                         </th>
                         {ad.values.map((v, idx) => (
                           <td key={idx} data-numeric="true">
                             {formatValue(v, { unit: ad.unit, currency: ad.currency, scale: ad.scale })}
                           </td>
                         ))}
-                        <td data-numeric="true" className="text-[var(--ink-tertiary)]">
+                        <td data-numeric="true" className="text-text-tertiary">
                           {formatValue(ad.delta_from_first[ad.delta_from_first.length - 1], {
                             unit: ad.unit,
                             currency: ad.currency,
@@ -673,7 +678,7 @@ export function AssumptionLabSurface({
                       return (
                         <tr key={`o-${oid}`}>
                           <th scope="row">
-                            <span className="font-semibold text-[var(--ink-primary)]">
+                            <span className="font-semibold text-text-primary">
                               {out.label} {targetP ? `(${targetP})` : ''}
                             </span>
                           </th>
@@ -687,7 +692,7 @@ export function AssumptionLabSurface({
                               })}
                             </td>
                           ))}
-                          <td data-numeric="true" className="font-semibold text-[var(--accent)]">
+                          <td data-numeric="true" className="font-semibold text-accent-600 dark:text-accent-400">
                             {formatValue(rowDiff.delta_from_first[rowDiff.delta_from_first.length - 1], {
                               unit: out.unit,
                               currency: out.currency,
@@ -806,91 +811,90 @@ export function AssumptionLabSurface({
             </ChartCard>
           )}
 
-          {/* Clean Financial Summary Table (with optional formula toggle) */}
-          <div
-            className="studio-squircle rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5"
-            style={{ boxShadow: 'var(--shadow-card)' }}
-          >
-            <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-[14.5px] font-semibold text-[var(--ink-primary)]">
+          {/* Clean Financial Summary Table */}
+          <section className="rounded-3xl bg-background-secondary-default p-2">
+            <div className="flex items-center justify-between px-3.5 pt-2.5 pb-3">
+              <h3 className="text-headline-semibold text-text-primary">
                 预测明细表
               </h3>
               <Button
-                variant="ghost"
+                variant="secondary"
                 size="xs"
-                icon={<Code2 className="h-3.5 w-3.5" />}
+                icon={<RiCodeSSlashLine className="size-3.5" />}
                 onPress={() => setShowFormulas(!showFormulas)}
               >
                 {showFormulas ? '隐藏公式' : '查看公式'}
               </Button>
             </div>
 
-            <div className="studio-table-region">
-              <table className="studio-table">
-                <thead>
-                  <tr>
-                    <th>指标</th>
-                    {showFormulas && <th>计算公式</th>}
-                    {periods.length > 0 ? (
-                      periods.map((p) => (
-                        <th key={p} data-numeric="true">
-                          {p}
-                        </th>
-                      ))
-                    ) : (
-                      <th data-numeric="true">测算值</th>
-                    )}
-                  </tr>
-                </thead>
-                <tbody>
-                  {visibleOutputs.map(([id, out]) => (
-                    <tr key={id}>
-                      <th scope="row">
-                        <div>{out.label}</div>
-                        {scaleSuffix(out.scale, out.currency, out.unit) && (
-                          <div className="text-[11px] font-normal text-[var(--ink-muted)]">
-                            {scaleSuffix(out.scale, out.currency, out.unit)}
-                          </div>
-                        )}
-                      </th>
-                      {showFormulas && (
-                        <td className="max-w-[340px] truncate font-mono text-[11.5px] text-[var(--ink-secondary)]">
-                          {runData?.formulas[id]?.expression}
-                        </td>
-                      )}
+            <div className="rounded-2xl bg-background-inner-default p-3 shadow-card">
+              <div className="studio-table-region">
+                <table className="studio-table">
+                  <thead>
+                    <tr>
+                      <th>指标</th>
+                      {showFormulas && <th>计算公式</th>}
                       {periods.length > 0 ? (
-                        periods.map((p) => {
-                          const cellVal =
-                            typeof out.value === 'object' && out.value !== null
-                              ? out.value[p]
-                              : out.value;
-                          return (
-                            <td key={p} data-numeric="true">
-                              {formatValue(cellVal, {
-                                unit: out.unit,
-                                currency: out.currency,
-                                scale: out.scale,
-                                compact: out.scale === 1,
-                              })}
-                            </td>
-                          );
-                        })
+                        periods.map((p) => (
+                          <th key={p} data-numeric="true">
+                            {p}
+                          </th>
+                        ))
                       ) : (
-                        <td data-numeric="true" className="font-semibold">
-                          {formatValue(typeof out.value === 'number' ? out.value : null, {
-                            unit: out.unit,
-                            currency: out.currency,
-                            scale: out.scale,
-                            compact: out.scale === 1,
-                          })}
-                        </td>
+                        <th data-numeric="true">测算值</th>
                       )}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {visibleOutputs.map(([id, out]) => (
+                      <tr key={id}>
+                        <th scope="row">
+                          <div>{out.label}</div>
+                          {scaleSuffix(out.scale, out.currency, out.unit) && (
+                            <div className="text-[11px] font-normal text-text-tertiary">
+                              {scaleSuffix(out.scale, out.currency, out.unit)}
+                            </div>
+                          )}
+                        </th>
+                        {showFormulas && (
+                          <td className="max-w-[340px] truncate font-mono text-[11.5px] text-text-secondary">
+                            {runData?.formulas[id]?.expression}
+                          </td>
+                        )}
+                        {periods.length > 0 ? (
+                          periods.map((p) => {
+                            const cellVal =
+                              typeof out.value === 'object' && out.value !== null
+                                ? out.value[p]
+                                : out.value;
+                            return (
+                              <td key={p} data-numeric="true">
+                                {formatValue(cellVal, {
+                                  unit: out.unit,
+                                  currency: out.currency,
+                                  scale: out.scale,
+                                  compact: out.scale === 1,
+                                })}
+                              </td>
+                            );
+                          })
+                        ) : (
+                          <td data-numeric="true" className="font-semibold">
+                            {formatValue(typeof out.value === 'number' ? out.value : null, {
+                              unit: out.unit,
+                              currency: out.currency,
+                              scale: out.scale,
+                              compact: out.scale === 1,
+                            })}
+                          </td>
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
+          </section>
         </div>
       </div>
 
@@ -902,20 +906,20 @@ export function AssumptionLabSurface({
       >
         <div className="space-y-4">
           <div>
-            <label className="block text-[12.5px] font-medium text-[var(--ink-secondary)]">
+            <label className="block text-caption-1-medium text-text-secondary">
               快照名称
             </label>
             <input
               type="text"
               value={snapshotId}
               onChange={(e) => setSnapshotId(e.target.value)}
-              className="mt-1 w-full rounded-[7px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono text-[13px]"
+              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 font-mono text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
             />
           </div>
           {snapshotId && (
-            <div className="rounded-[7px] bg-[var(--bg-subtle)] p-3 font-mono text-[11.5px] text-[var(--ink-secondary)]">
+            <div className="rounded-xl bg-background-secondary-default p-3 font-mono text-[11.5px] text-text-secondary">
               文稿内嵌引用代码：
-              <div className="mt-1 select-all text-[var(--accent)]">
+              <div className="mt-1 select-all text-accent-600 dark:text-accent-400">
                 {`::model-view{ref="snap:${modelId}/${snapshotId}#${heroEntry?.[0] || 'output'}"}`}
               </div>
             </div>

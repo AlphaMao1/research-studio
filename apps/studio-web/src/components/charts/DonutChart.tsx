@@ -2,12 +2,7 @@ import { Children, isValidElement, useMemo, useRef, useState, type ReactElement,
 import { arc as d3Arc, pie as d3Pie, type PieArcDatum } from 'd3-shape';
 import { formatValue } from '../../lib/format';
 
-const SLICE_COLORS = [
-  'var(--chart-series-1)',
-  'var(--chart-series-2)',
-  'var(--chart-series-3)',
-  'var(--chart-series-4)',
-];
+const SLICE_COLORS = ['#2563eb', '#10b981', '#8b5cf6', '#06b6d4', '#f59e0b'];
 
 export interface DonutDatum {
   [key: string]: string | number | null | undefined;
@@ -61,8 +56,10 @@ interface NormalizedSlice {
 }
 
 /**
- * Compound DonutChart inspired by Dynatrace Strato Data Visualizations API,
- * implemented natively on d3-shape + OKLCH tokens with zero external SDK lock-in.
+ * Dynatrace Strato + BoardUI DonutChart:
+ * Sleek thin ring (innerRadius = 0.72 * outerRadius), crisp 2px surface separator stroke,
+ * external percentage callouts (never white bold text crammed inside wedges!),
+ * and clean row-divided legend list.
  */
 function DonutChartRoot({
   data,
@@ -71,12 +68,11 @@ function DonutChartRoot({
   unit,
   currency,
   scale = 1,
-  size = 248,
+  size = 240,
   children,
 }: DonutChartProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
-  const [pointer, setPointer] = useState<{ x: number; y: number } | null>(null);
 
   const { labelsCfg, legendCfg, centerCfg } = useMemo(() => {
     let labels: DonutLabelsProps = { hidden: false, valueType: 'relative' };
@@ -116,14 +112,14 @@ function DonutChartRoot({
     };
   }, [data, labelAccessor, valueAccessor]);
 
-  const outerR = size / 2 - 14;
-  const innerR = outerR * 0.63;
+  const outerR = size / 2 - 26;
+  const innerR = outerR * 0.72;
 
   const arcs = useMemo(() => {
     const generator = d3Pie<NormalizedSlice>()
       .value((d) => d.value)
       .sort(null)
-      .padAngle(0.018);
+      .padAngle(0.014);
     return generator(slices);
   }, [slices]);
 
@@ -133,16 +129,13 @@ function DonutChartRoot({
   );
 
   const arcHoverGen = useMemo(
-    () => d3Arc<PieArcDatum<NormalizedSlice>>().innerRadius(innerR).outerRadius(outerR + 4).cornerRadius(3),
+    () => d3Arc<PieArcDatum<NormalizedSlice>>().innerRadius(innerR - 1).outerRadius(outerR + 4).cornerRadius(3),
     [innerR, outerR],
   );
 
-  const labelArcGen = useMemo(
-    () =>
-      d3Arc<PieArcDatum<NormalizedSlice>>()
-        .innerRadius((innerR + outerR) / 2)
-        .outerRadius((innerR + outerR) / 2),
-    [innerR, outerR],
+  const outerLabelArc = useMemo(
+    () => d3Arc<PieArcDatum<NormalizedSlice>>().innerRadius(outerR + 14).outerRadius(outerR + 14),
+    [outerR],
   );
 
   const centerValueText =
@@ -158,28 +151,16 @@ function DonutChartRoot({
   return (
     <div
       ref={wrapRef}
-      onMouseMove={(e) => {
-        const rect = wrapRef.current?.getBoundingClientRect();
-        if (!rect) return;
-        setPointer({
-          x: Math.min(rect.width - 190, Math.max(12, e.clientX - rect.left + 14)),
-          y: Math.max(8, e.clientY - rect.top - 36),
-        });
-      }}
-      onMouseLeave={() => {
-        setHoverIdx(null);
-        setPointer(null);
-      }}
-      className="relative flex flex-wrap items-center justify-center gap-8 py-2 select-none"
+      onMouseLeave={() => setHoverIdx(null)}
+      className="relative flex flex-wrap items-center justify-center gap-8 py-1 select-none"
     >
       <svg width={size} height={size} className="shrink-0 overflow-visible">
         <g transform={`translate(${size / 2},${size / 2})`}>
           {arcs.map((datum, idx) => {
             const isHovered = hoverIdx === idx;
             const angleSpan = datum.endAngle - datum.startAngle;
-            // Automatically hide labels that cannot fit cleanly inside the arc
-            const canFitLabel = !labelsCfg.hidden && angleSpan >= 0.36;
-            const [lx, ly] = labelArcGen.centroid(datum);
+            const canFitLabel = !labelsCfg.hidden && angleSpan >= 0.22;
+            const [lx, ly] = outerLabelArc.centroid(datum);
 
             return (
               <g
@@ -190,8 +171,10 @@ function DonutChartRoot({
                 <path
                   d={(isHovered ? arcHoverGen(datum) : arcGen(datum)) ?? ''}
                   fill={datum.data.color}
-                  opacity={hoverIdx === null || isHovered ? 1 : 0.72}
-                  style={{ transition: 'opacity 160ms var(--ease-out-ui), d 160ms var(--ease-out-snappy)' }}
+                  stroke="var(--bg-surface)"
+                  strokeWidth={2}
+                  opacity={hoverIdx === null || isHovered ? 1 : 0.45}
+                  style={{ transition: 'opacity 160ms ease, d 160ms ease' }}
                 />
                 {canFitLabel && (
                   <text
@@ -199,7 +182,7 @@ function DonutChartRoot({
                     y={ly}
                     dy="0.35em"
                     textAnchor="middle"
-                    className="tabular-nums pointer-events-none fill-white text-[11px] font-semibold"
+                    className="tabular-nums pointer-events-none fill-[var(--ink-secondary)] text-[11px] font-medium"
                   >
                     {labelsCfg.valueType === 'absolute'
                       ? formatValue(datum.data.value, { unit, currency, scale, compact: true })
@@ -210,18 +193,17 @@ function DonutChartRoot({
             );
           })}
 
-          {/* Central Donut Summary */}
           <text
-            y={-6}
+            y={-7}
             textAnchor="middle"
-            className="fill-[var(--ink-tertiary)] text-[11.5px] font-medium"
+            className="fill-[var(--ink-tertiary)] text-[11.5px]"
           >
-            {hoverIdx !== null ? slices[hoverIdx]?.label.slice(0, 10) : centerLabelText}
+            {hoverIdx !== null ? slices[hoverIdx]?.label.slice(0, 9) : centerLabelText}
           </text>
           <text
-            y={15}
+            y={14}
             textAnchor="middle"
-            className="tabular-nums fill-[var(--ink-primary)] text-[18px] font-bold tracking-tight"
+            className="tabular-nums fill-[var(--ink-primary)] text-[19px] font-semibold tracking-tight"
           >
             {hoverIdx !== null && slices[hoverIdx]
               ? formatValue(slices[hoverIdx].value, { unit, currency, scale, compact: scale === 1 })
@@ -231,7 +213,7 @@ function DonutChartRoot({
       </svg>
 
       {!legendCfg.hidden && (
-        <div className="min-w-[210px] space-y-2">
+        <div className="min-w-[236px] flex-1 max-w-[340px] divide-y divide-separator-border rounded-2xl bg-background-secondary-default/65 px-3.5 py-1">
           {slices.map((s, idx) => {
             const active = hoverIdx === idx;
             return (
@@ -239,47 +221,28 @@ function DonutChartRoot({
                 key={s.label}
                 onMouseEnter={() => setHoverIdx(idx)}
                 onMouseLeave={() => setHoverIdx(null)}
-                className={`flex items-center justify-between gap-5 rounded-[7px] px-2.5 py-1.5 text-[12.5px] transition-colors ${
-                  active ? 'bg-[var(--bg-hover)]' : ''
+                className={`flex items-center justify-between gap-4 py-2.5 text-body-2-regular transition-opacity ${
+                  hoverIdx !== null && !active ? 'opacity-55' : 'opacity-100'
                 }`}
               >
-                <span className="inline-flex items-center gap-2 text-[var(--ink-primary)]">
+                <span className="inline-flex min-w-0 items-center gap-2.5 text-text-primary">
                   <span
-                    className="h-2.5 w-2.5 shrink-0 rounded-[3px]"
+                    className="size-2.5 shrink-0 rounded-full"
                     style={{ backgroundColor: s.color }}
                   />
-                  <span className="font-medium">{s.label}</span>
+                  <span className="truncate text-body-2-medium">{s.label}</span>
                 </span>
-                <span className="tabular-nums flex items-center gap-2.5">
-                  <span className="font-semibold text-[var(--ink-primary)]">
+                <span className="tabular-nums flex shrink-0 items-center gap-3">
+                  <span className="text-body-2-semibold text-text-primary">
                     {formatValue(s.value, { unit, currency, scale, compact: scale === 1 })}
                   </span>
-                  <span className="w-[42px] text-right text-[11.5px] text-[var(--ink-tertiary)]">
+                  <span className="w-10 text-end text-caption-1-regular text-text-tertiary">
                     {s.share.toFixed(1)}%
                   </span>
                 </span>
               </div>
             );
           })}
-        </div>
-      )}
-
-      {/* Pointer-following Cursor Tip (VibeDesign #009) */}
-      {hoverIdx !== null && slices[hoverIdx] && pointer && (
-        <div
-          data-export-ignore="true"
-          style={{
-            left: pointer.x,
-            top: pointer.y,
-            boxShadow: 'var(--shadow-overlay)',
-          }}
-          className="pointer-events-none absolute z-20 rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 px-3 py-1.5 text-[12px] backdrop-blur-xs"
-        >
-          <div className="font-medium text-[var(--ink-primary)]">{slices[hoverIdx].label}</div>
-          <div className="tabular-nums mt-0.5 text-[var(--ink-secondary)]">
-            {formatValue(slices[hoverIdx].value, { unit, currency, scale, compact: scale === 1 })} ·{' '}
-            <span className="font-semibold text-[var(--accent)]">{slices[hoverIdx].share.toFixed(1)}%</span>
-          </div>
         </div>
       )}
     </div>

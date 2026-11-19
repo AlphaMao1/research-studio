@@ -2,6 +2,7 @@ export interface AssetSummary {
   aid: string;
   kind: 'project' | 'source' | 'table' | 'document' | 'chart' | 'model' | 'scenario' | 'snapshot' | string;
   etag?: string | null;
+  title?: string | null;
 }
 
 export interface Diagnostic {

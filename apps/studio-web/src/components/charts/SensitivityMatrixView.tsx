@@ -1,5 +1,6 @@
 import type { SensitivityResult } from '../../api/types';
 import { formatValue } from '../../lib/format';
+import { cx } from '@/utils/cx';
 
 interface SensitivityMatrixViewProps {
   sensitivity: SensitivityResult;
@@ -37,36 +38,36 @@ export function SensitivityMatrixView({
       if (val < 0) {
         const ratio = Math.min(1, Math.abs(val / min));
         return {
-          backgroundColor: `color-mix(in oklab, var(--negative) ${Math.round(8 + ratio * 24)}%, var(--bg-surface))`,
+          backgroundColor: `color-mix(in oklab, var(--negative) ${Math.round(8 + ratio * 22)}%, var(--bg-surface))`,
         };
       }
       const ratio = Math.min(1, val / max);
       return {
-        backgroundColor: `color-mix(in oklab, var(--accent) ${Math.round(6 + ratio * 26)}%, var(--bg-surface))`,
+        backgroundColor: `color-mix(in oklab, var(--accent) ${Math.round(6 + ratio * 24)}%, var(--bg-surface))`,
       };
     }
     const ratio = (val - min) / span;
     return {
-      backgroundColor: `color-mix(in oklab, var(--accent) ${Math.round(5 + ratio * 26)}%, var(--bg-surface))`,
+      backgroundColor: `color-mix(in oklab, var(--accent) ${Math.round(5 + ratio * 24)}%, var(--bg-surface))`,
     };
   };
 
   return (
     <div className="overflow-x-auto">
-      <div className="mb-2 flex items-center justify-between text-[11.5px] text-[var(--ink-tertiary)]">
+      <div className="mb-2.5 flex items-center justify-between text-caption-1-regular text-text-tertiary">
         <span>行：{yLabel}</span>
         <span>列：{xLabel}</span>
       </div>
-      <table className="w-full border-collapse text-[12.5px]">
+      <table className="w-full border-separate border-spacing-1 text-[12.5px]">
         <thead>
           <tr>
-            <th className="border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-2 text-left text-[11.5px] font-medium text-[var(--ink-tertiary)]">
-              {yLabel} \ {xLabel}
+            <th className="w-[108px] whitespace-nowrap rounded-lg bg-background-secondary-default px-3 py-2 text-left text-caption-1-medium text-text-tertiary">
+              行 \ 列
             </th>
             {sensitivity.x.values.map((xv) => (
               <th
                 key={xv}
-                className="tabular-nums border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-2 text-right font-medium text-[var(--ink-secondary)]"
+                className="tabular-nums rounded-lg bg-background-secondary-default px-3 py-2 text-right text-caption-1-semibold text-text-secondary"
               >
                 {formatValue(xv, { unit: xUnit })}
               </th>
@@ -78,7 +79,7 @@ export function SensitivityMatrixView({
             <tr key={yv}>
               <th
                 scope="row"
-                className="tabular-nums border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-2 text-left font-medium text-[var(--ink-secondary)]"
+                className="tabular-nums rounded-lg bg-background-secondary-default px-3 py-2 text-left text-caption-1-semibold text-text-secondary"
               >
                 {formatValue(yv, { unit: yUnit })}
               </th>
@@ -95,11 +96,12 @@ export function SensitivityMatrixView({
                   <td
                     key={xv}
                     style={cellStyle(val)}
-                    className={`tabular-nums border border-[var(--border-hairline)] px-3 py-2 text-right transition-colors ${
+                    className={cx(
+                      'tabular-nums rounded-lg px-3 py-2 text-right transition-all duration-150',
                       isCurrent
-                        ? 'font-bold text-[var(--ink-primary)] ring-2 ring-inset ring-[var(--accent)]'
-                        : 'font-medium text-[var(--ink-primary)]'
-                    }`}
+                        ? 'font-semibold text-text-primary ring-2 ring-accent-500 shadow-xs'
+                        : 'font-medium text-text-primary',
+                    )}
                   >
                     {formatValue(val, {
                       unit: outputUnit,

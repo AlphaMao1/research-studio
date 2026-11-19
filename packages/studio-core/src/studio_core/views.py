@@ -257,6 +257,29 @@ def add_source(project, request):
     return project.put(f"base/sources/{sid}.json", payload, request.expected_etag)
 
 
+def _asset_title(kind: str, content) -> str | None:
+    if kind == "document" and isinstance(content, str):
+        for line in content.splitlines():
+            stripped = line.strip()
+            if stripped.startswith("# "):
+                return stripped[2:].strip() or None
+        return None
+    if not isinstance(content, dict):
+        return None
+    if kind == "table":
+        meta = content.get("metadata")
+        if isinstance(meta, dict) and isinstance(meta.get("title"), str):
+            return meta["title"].strip() or None
+        return None
+    title = content.get("title")
+    if isinstance(title, str) and title.strip():
+        return title.strip()
+    narrative = content.get("narrative")
+    if isinstance(narrative, dict) and isinstance(narrative.get("title"), str):
+        return narrative["title"].strip() or None
+    return None
+
+
 def show_project(project, *, check=False):
     assets = defaultdict(list)
     diagnostics = []
@@ -269,6 +292,9 @@ def show_project(project, *, check=False):
         try:
             asset = project.get(aid)
             item["etag"] = asset.etag
+            title = _asset_title(kind, asset.content)
+            if title:
+                item["title"] = title
             if not check:
                 continue
             content = asset.content

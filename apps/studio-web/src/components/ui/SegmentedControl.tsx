@@ -1,5 +1,9 @@
 import type { ReactNode } from 'react';
-import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
+import {
+  SegmentedControl as BuiSegmentedControl,
+  SegmentedControlItem as BuiSegmentedControlItem,
+} from '@/components/base/segmented-control/segmented-control';
+import { cx } from '@/utils/cx';
 
 export interface SegmentedOption<T extends string = string> {
   id: T;
@@ -18,8 +22,7 @@ interface SegmentedControlProps<T extends string = string> {
 }
 
 /**
- * Single-select segmented control for 2–5 concise options (VibeDesign #004 & #020).
- * Outer radius 9px - padding 3px = inner active pill radius 6px (concentric curvature).
+ * Powered directly by official BoardUI SegmentedControl (sliding measured white pill thumb).
  */
 export function SegmentedControl<T extends string = string>({
   ariaLabel,
@@ -27,45 +30,36 @@ export function SegmentedControl<T extends string = string>({
   onChange,
   options,
   size = 'md',
-  className = '',
+  className,
 }: SegmentedControlProps<T>) {
-  const heightCls = size === 'sm' ? 'h-[30px] text-[12px]' : 'h-[34px] text-[12.5px]';
-  const itemPad = size === 'sm' ? 'px-2.5' : 'px-3';
-
   return (
-    <ToggleButtonGroup
+    <BuiSegmentedControl
       aria-label={ariaLabel}
-      selectionMode="single"
-      disallowEmptySelection
       selectedKeys={new Set([value])}
       onSelectionChange={(keys) => {
         const first = Array.from(keys)[0];
         if (typeof first === 'string') onChange(first as T);
       }}
-      className={`inline-flex items-center gap-0.5 rounded-[9px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-[3px] ${heightCls} ${className}`.trim()}
+      className={cx(size === 'sm' && 'p-0.5', className)}
     >
-      {options.map((opt) => {
-        const active = opt.id === value;
-        return (
-          <ToggleButton
-            key={opt.id}
-            id={opt.id}
-            className={`inline-flex h-full cursor-pointer items-center gap-1.5 rounded-[6px] ${itemPad} whitespace-nowrap transition-all duration-200 ease-[var(--ease-continuity)] focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${
-              active
-                ? 'bg-[var(--bg-surface)] font-semibold text-[var(--ink-primary)] shadow-xs'
-                : 'font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
-            }`}
-          >
-            {opt.icon && <span className="inline-flex shrink-0 items-center">{opt.icon}</span>}
-            <span>{opt.label}</span>
-            {opt.badge !== undefined && (
-              <span className="tabular-nums rounded-[4px] bg-[var(--bg-canvas)] px-1.5 py-0 font-mono text-[10.5px] font-normal text-[var(--ink-tertiary)]">
-                {opt.badge}
-              </span>
-            )}
-          </ToggleButton>
-        );
-      })}
-    </ToggleButtonGroup>
+      {options.map((opt) => (
+        <BuiSegmentedControlItem
+          key={opt.id}
+          id={opt.id}
+          className={cx(
+            'gap-1.5',
+            size === 'sm' ? 'px-2.5 py-1 text-caption-1-medium' : 'px-3 py-1 text-body-2-medium',
+          )}
+        >
+          {opt.icon && <span className="inline-flex shrink-0 items-center">{opt.icon}</span>}
+          <span>{opt.label}</span>
+          {opt.badge !== undefined && (
+            <span className="tabular-nums rounded-full bg-background-secondary-default px-1.5 py-0 text-caption-2-medium text-text-secondary">
+              {opt.badge}
+            </span>
+          )}
+        </BuiSegmentedControlItem>
+      ))}
+    </BuiSegmentedControl>
   );
 }

@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CloudDownload, ExternalLink, FileCheck2, RefreshCw, Search } from 'lucide-react';
+import {
+  RiCheckboxCircleFill,
+  RiDownloadCloud2Line,
+  RiExternalLinkLine,
+  RiRefreshLine,
+  RiSearchLine,
+} from '@remixicon/react';
+import { cx } from '@/utils/cx';
 import { studioApi } from '../api/client';
 import type { InstrumentInfo, ProjectMeta } from '../api/types';
 import { formatValue } from '../lib/format';
@@ -192,29 +199,23 @@ export function MarketDataDesk({ projects, onImportedToProject }: MarketDataDesk
   }, [facts]);
 
   return (
-    <div className="h-full overflow-y-auto px-8 py-6">
+    <div className="h-full overflow-y-auto px-7 pb-12 pt-2">
       <div className="mx-auto max-w-[1180px] space-y-6">
-        {/* Clean Security Search & Action Toolbar */}
-        <div
-          className="studio-squircle rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4"
-          style={{ boxShadow: 'var(--shadow-card)' }}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        {/* BoardUI Soft Surface Search & Ticker Bar */}
+        <div className="rounded-3xl bg-background-secondary-default p-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-background-inner-default px-4 py-3 shadow-card">
             <div className="flex flex-wrap items-center gap-2.5">
-              <div className="relative w-[272px]">
-                <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-[var(--ink-muted)]" />
+              <div className="relative w-[264px]">
+                <RiSearchLine className="pointer-events-none absolute top-2 left-3 size-4 text-foreground-icon-tertiary" />
                 <input
                   type="text"
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   placeholder="搜索代码、公司简称或美股代码…"
-                  className="h-[32px] w-full rounded-[7px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] pr-3 pl-8 text-[13px] focus:border-[var(--accent)] focus:outline-none"
+                  className="h-8 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 pr-3 pl-9 text-body-2-regular text-text-primary transition-colors focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
                 />
                 {hits.length > 0 && (
-                  <div
-                    className="absolute top-full left-0 z-20 mt-1 w-full rounded-[9px] border border-[var(--border-strong)] bg-[var(--bg-surface)] py-1"
-                    style={{ boxShadow: 'var(--shadow-overlay)' }}
-                  >
+                  <div className="absolute top-full left-0 z-20 mt-1.5 w-full rounded-2xl border border-border-button-default bg-background-primary-default p-1 shadow-xl">
                     {hits.map((h) => (
                       <button
                         key={h.instrument_id}
@@ -224,12 +225,12 @@ export function MarketDataDesk({ projects, onImportedToProject }: MarketDataDesk
                           setSearchInput('');
                           setHits([]);
                         }}
-                        className="flex w-full items-center justify-between px-3 py-1.5 text-left text-[12.5px] hover:bg-[var(--bg-hover)]"
+                        className="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-1.5 text-left text-body-2-regular transition-colors hover:bg-background-secondary-default"
                       >
-                        <span className="font-medium text-[var(--ink-primary)]">
+                        <span className="font-medium text-text-primary">
                           {h.name || h.instrument_id}
                         </span>
-                        <span className="font-mono text-[11px] text-[var(--ink-tertiary)]">
+                        <span className="font-mono text-caption-2-medium text-text-tertiary">
                           {h.instrument_id}
                         </span>
                       </button>
@@ -238,7 +239,7 @@ export function MarketDataDesk({ projects, onImportedToProject }: MarketDataDesk
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-1">
+              <div className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-background-secondary-default p-1">
                 {QUICK_SYMBOLS.map((item) => {
                   const active = selectedSymbol === item.id;
                   return (
@@ -246,11 +247,12 @@ export function MarketDataDesk({ projects, onImportedToProject }: MarketDataDesk
                       key={item.id}
                       type="button"
                       onClick={() => setSelectedSymbol(item.id)}
-                      className={`cursor-pointer rounded-[6px] px-2.5 py-1 text-[12px] transition-colors ${
+                      className={cx(
+                        'cursor-pointer rounded-lg px-2.5 py-1 text-caption-1-medium transition-all duration-150',
                         active
-                          ? 'bg-[var(--accent-soft)] font-semibold text-[var(--accent)]'
-                          : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]'
-                      }`}
+                          ? 'bg-background-inner-default font-semibold text-text-primary shadow-card'
+                          : 'text-text-secondary hover:text-text-primary',
+                      )}
                     >
                       {item.name} · {item.code}
                     </button>
@@ -266,7 +268,7 @@ export function MarketDataDesk({ projects, onImportedToProject }: MarketDataDesk
                     value={targetProject}
                     onChange={(e) => setTargetProject(e.target.value)}
                     aria-label="选择目标项目"
-                    className="h-[30px] max-w-[200px] truncate rounded-[7px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 text-[12px]"
+                    className="h-8 max-w-[196px] truncate rounded-xl border border-border-button-default bg-background-primary-default px-2.5 text-caption-1-medium text-text-primary shadow-2xs"
                   >
                     {projects.map((p) => (
                       <option key={p.slug} value={p.slug}>
@@ -289,7 +291,7 @@ export function MarketDataDesk({ projects, onImportedToProject }: MarketDataDesk
                 variant="primary"
                 size="sm"
                 loading={loading}
-                icon={<RefreshCw className="h-3.5 w-3.5" />}
+                icon={<RiRefreshLine className="size-3.5" />}
                 onPress={handleFetchNow}
               >
                 更新数据
@@ -349,7 +351,7 @@ export function MarketDataDesk({ projects, onImportedToProject }: MarketDataDesk
                         const cell = pMap.get(p);
                         if (!cell || cell.value === null) {
                           return (
-                            <td key={p} data-numeric="true" className="text-[var(--ink-muted)]">
+                            <td key={p} data-numeric="true" className="text-text-tertiary">
                               {cell?.reason === 'not_reported' ? '未披露' : '—'}
                             </td>
                           );
@@ -369,83 +371,84 @@ export function MarketDataDesk({ projects, onImportedToProject }: MarketDataDesk
               </table>
             </div>
           ) : (
-            <p className="py-6 text-center text-[13px] text-[var(--ink-tertiary)]">
+            <p className="py-6 text-center text-body-2-regular text-text-tertiary">
               本地暂无该标的财务数据，点击右上角「更新数据」即可获取。
             </p>
           )}
         </ChartCard>
 
         {/* Filings */}
-        <div
-          className="studio-squircle rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5"
-          style={{ boxShadow: 'var(--shadow-card)' }}
-        >
-          <h3 className="text-[14.5px] font-semibold text-[var(--ink-primary)]">
-            定期报告与公告
-          </h3>
-          {filings.length > 0 ? (
-            <div className="mt-3 divide-y divide-[var(--border-hairline)]">
-              {filings.map((f) => {
-                const rid = String(f.release_id ?? '');
-                const sha =
-                  cachedReleases[rid] ||
-                  (typeof f.library_sha256 === 'string' ? f.library_sha256.slice(0, 8) : '');
-                return (
-                  <div key={rid} className="flex items-center justify-between gap-4 py-2.5 text-[13px]">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        {Boolean(f.form) && (
-                          <span className="rounded-[4px] bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--ink-secondary)]">
-                            {String(f.form)}
+        <section className="rounded-3xl bg-background-secondary-default p-2">
+          <div className="px-3.5 pt-2.5 pb-3">
+            <h3 className="text-headline-semibold text-text-primary">
+              定期报告与公告
+            </h3>
+          </div>
+          <div className="rounded-2xl bg-background-inner-default p-4 shadow-card">
+            {filings.length > 0 ? (
+              <div className="divide-y divide-separator-border">
+                {filings.map((f) => {
+                  const rid = String(f.release_id ?? '');
+                  const sha =
+                    cachedReleases[rid] ||
+                    (typeof f.library_sha256 === 'string' ? f.library_sha256.slice(0, 8) : '');
+                  return (
+                    <div key={rid} className="flex items-center justify-between gap-4 py-2.5 text-body-2-regular">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          {Boolean(f.form) && (
+                            <span className="rounded-md bg-background-secondary-default px-2 py-0.5 font-mono text-caption-2-medium text-text-secondary">
+                              {String(f.form)}
+                            </span>
+                          )}
+                          <span className="truncate font-medium text-text-primary">
+                            {String(f.title ?? rid)}
                           </span>
-                        )}
-                        <span className="truncate font-medium text-[var(--ink-primary)]">
-                          {String(f.title ?? rid)}
-                        </span>
+                        </div>
+                        <div className="tabular-nums mt-0.5 text-caption-2-regular text-text-tertiary">
+                          {String(f.filing_date ?? '')}
+                        </div>
                       </div>
-                      <div className="tabular-nums mt-0.5 text-[11.5px] text-[var(--ink-tertiary)]">
-                        {String(f.filing_date ?? '')}
-                      </div>
-                    </div>
 
-                    <div className="flex shrink-0 items-center gap-2.5">
-                      {typeof f.original_url === 'string' && (
-                        <a
-                          href={f.original_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-[12px] text-[var(--ink-secondary)] hover:text-[var(--accent)]"
-                        >
-                          <span>查看原文</span>
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
-                      )}
-                      {sha ? (
-                        <span className="inline-flex items-center gap-1 text-[11.5px] text-[var(--positive)]">
-                          <FileCheck2 className="h-3.5 w-3.5" />
-                          <span>已下载</span>
-                        </span>
-                      ) : (
-                        <Button
-                          variant="secondary"
-                          size="xs"
-                          icon={<CloudDownload className="h-3.5 w-3.5" />}
-                          onPress={() => handleCachePdf(rid)}
-                        >
-                          下载原文
-                        </Button>
-                      )}
+                      <div className="flex shrink-0 items-center gap-2.5">
+                        {typeof f.original_url === 'string' && (
+                          <a
+                            href={f.original_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 text-caption-1-medium text-text-secondary hover:text-accent-600"
+                          >
+                            <span>查看原文</span>
+                            <RiExternalLinkLine className="size-3.5" />
+                          </a>
+                        )}
+                        {sha ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-status-lime-background px-2.5 py-0.5 text-caption-2-semibold text-status-lime-text">
+                            <RiCheckboxCircleFill className="size-3.5" />
+                            <span>已下载</span>
+                          </span>
+                        ) : (
+                          <Button
+                            variant="secondary"
+                            size="xs"
+                            icon={<RiDownloadCloud2Line className="size-3.5" />}
+                            onPress={() => handleCachePdf(rid)}
+                          >
+                            下载原文
+                          </Button>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <p className="mt-2.5 text-[12.5px] text-[var(--ink-tertiary)]">
-              点击「更新数据」后将列出最近公告。
-            </p>
-          )}
-        </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="py-2 text-body-2-regular text-text-tertiary">
+                点击「更新数据」后将列出最近公告。
+              </p>
+            )}
+          </div>
+        </section>
       </div>
     </div>
   );
