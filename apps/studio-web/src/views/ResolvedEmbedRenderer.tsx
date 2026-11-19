@@ -3,6 +3,7 @@ import { formatValue, scaleSuffix } from '../lib/format';
 import { ChartCard } from '../components/charts/ChartCard';
 import { DonutChart } from '../components/charts/DonutChart';
 import { SeriesBarLineChart, type SeriesItem } from '../components/charts/SeriesBarLineChart';
+import { SparklineCard } from '../components/charts/SparklineCard';
 import { WaterfallBridgeChart } from '../components/charts/WaterfallBridgeChart';
 import { DataTableView } from '../components/ui/DataTableView';
 
@@ -35,6 +36,7 @@ export function StandaloneChartView({
           currency={spec.currency}
           scale={spec.scale}
         >
+          <DonutChart.Center label="合计" />
           <DonutChart.Labels valueType="relative" />
           <DonutChart.Legend />
         </DonutChart>
@@ -87,8 +89,8 @@ export function StandaloneChartView({
 export function ResolvedEmbedRenderer({ item }: { item: ResolvedViewItem }) {
   if (!item.data) {
     return (
-      <div className="my-4 rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-4 py-3 text-[12.5px] text-[var(--ink-secondary)]">
-        未解析视图引用 <code className="font-mono">{item.ref}</code>（草稿引用可先行保留，待对应表/图创建后自动生效）
+      <div className="my-5 rounded-2xl bg-background-secondary-default px-4 py-3 text-body-2-regular text-text-secondary">
+        待关联图表或表格 <code className="font-mono">{item.ref}</code>
       </div>
     );
   }
@@ -96,7 +98,7 @@ export function ResolvedEmbedRenderer({ item }: { item: ResolvedViewItem }) {
   if (item.kind === 'table') {
     const tbl = item.data as unknown as TableRowsResponse;
     return (
-      <div className="my-5">
+      <div className="my-6">
         <DataTableView
           title={item.attributes?.title || tbl.metadata?.title}
           columns={tbl.columns}
@@ -110,7 +112,7 @@ export function ResolvedEmbedRenderer({ item }: { item: ResolvedViewItem }) {
   if (item.kind === 'chart') {
     const payload = item.data as { asset: { content: ChartSpec }; table?: TableRowsResponse };
     return (
-      <div className="my-5">
+      <div className="my-6">
         <StandaloneChartView spec={payload.asset.content} table={payload.table} />
       </div>
     );
@@ -130,8 +132,8 @@ export function ResolvedEmbedRenderer({ item }: { item: ResolvedViewItem }) {
 
   const isPinned = Boolean(mv.snapshot_id);
   const badge = isPinned
-    ? { label: '历史快照', tone: 'pinned' as const }
-    : { label: '实时结果', tone: 'live' as const };
+    ? { label: '已存快照', tone: 'pinned' as const }
+    : { label: '实时测算', tone: 'live' as const };
 
   if (mv.view && (mv.view.chart_type === 'waterfall' || mv.view.type === 'waterfall') && mv.waterfall) {
     const targetPeriod =
@@ -144,7 +146,7 @@ export function ResolvedEmbedRenderer({ item }: { item: ResolvedViewItem }) {
     const nodeOut = mv.outputs?.[String(mv.view.node_id ?? '')];
     if (periodBridge && periodBridge.start !== null && periodBridge.end !== null) {
       return (
-        <div className="my-5">
+        <div className="my-6">
           <ChartCard
             title={String(mv.view.title || nodeOut?.label || item.ref)}
             subtitle={String(mv.view.subtitle || (targetPeriod ? `期间：${targetPeriod}` : ''))}
@@ -180,30 +182,24 @@ export function ResolvedEmbedRenderer({ item }: { item: ResolvedViewItem }) {
 
   if (firstOut.kind === 'scalar' || !periods.length) {
     return (
-      <div
-        className="my-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
-      >
+      <div className="my-6 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
         {outputEntries.map(([id, out]) => (
-          <div
+          <SparklineCard
             key={id}
-            className="rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4"
-            style={{ boxShadow: 'var(--shadow-card)' }}
-          >
-            <div className="flex items-center justify-between text-[12px] text-[var(--ink-secondary)]">
-              <span>{out.label}</span>
-              <span className="font-mono text-[10.5px] text-[var(--ink-tertiary)]">{badge.label}</span>
-            </div>
-            <div className="tabular-nums mt-1.5 text-[24px] font-bold tracking-tight text-[var(--ink-primary)]">
-              {typeof out.value === 'number'
+            label={out.label}
+            periodTag={badge.label}
+            valueText={
+              typeof out.value === 'number'
                 ? formatValue(out.value, {
                     unit: out.unit,
                     currency: out.currency,
                     scale: out.scale,
                     compact: out.scale === 1,
                   })
-                : '—'}
-            </div>
-          </div>
+                : '—'
+            }
+            deltaText={scaleSuffix(out.scale, out.currency, out.unit) || '模型测算值'}
+          />
         ))}
       </div>
     );
@@ -227,7 +223,7 @@ export function ResolvedEmbedRenderer({ item }: { item: ResolvedViewItem }) {
   }));
 
   return (
-    <div className="my-5">
+    <div className="my-6">
       <ChartCard
         title={String(mv.view?.title || firstOut.label)}
         subtitle={String(mv.view?.subtitle || '')}

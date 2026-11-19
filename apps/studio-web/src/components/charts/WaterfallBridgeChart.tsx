@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import { scaleBand, scaleLinear } from 'd3-scale';
 import type { WaterfallStep } from '../../api/types';
 import { formatValue } from '../../lib/format';
@@ -7,17 +8,17 @@ interface WaterfallBridgeChartProps {
   start: number;
   end: number;
   steps: WaterfallStep[];
+  termLabels?: Record<string, string>;
   startLabel?: string;
   endLabel?: string;
-  termLabels?: Record<string, string>;
+  isAdditiveFromZero?: boolean;
   unit?: string | null;
   currency?: string | null;
   scale?: number;
-  isAdditiveFromZero?: boolean;
   height?: number;
 }
 
-interface BarDatum {
+interface BridgeBarItem {
   id: string;
   label: string;
   from: number;
@@ -30,14 +31,14 @@ export function WaterfallBridgeChart({
   start,
   end,
   steps,
-  startLabel = '基准起点',
-  endLabel = '推演终点',
   termLabels = {},
+  startLabel = '基期起点',
+  endLabel = '期末合计',
+  isAdditiveFromZero = false,
   unit,
   currency,
   scale = 1,
-  isAdditiveFromZero = false,
-  height = 270,
+  height = 256,
 }: WaterfallBridgeChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(660);
@@ -53,9 +54,9 @@ export function WaterfallBridgeChart({
     return () => obs.disconnect();
   }, []);
 
-  const items = useMemo<BarDatum[]>(() => {
-    const list: BarDatum[] = [];
-    if (!isAdditiveFromZero || start !== 0) {
+  const items = useMemo<BridgeBarItem[]>(() => {
+    const list: BridgeBarItem[] = [];
+    if (!isAdditiveFromZero || Math.abs(start) > 1e-9) {
       list.push({
         id: '__start__',
         label: startLabel,
@@ -65,15 +66,15 @@ export function WaterfallBridgeChart({
         kind: 'anchor',
       });
     }
-    steps.forEach((step, idx) => {
-      const label = step.label || termLabels[step.term] || step.term;
+    steps.forEach((s, idx) => {
+      const cleanTerm = s.term.replace(/^\(|\)$/g, '').trim();
       list.push({
-        id: `${step.term}-${idx}`,
-        label,
-        from: step.from,
-        to: step.to,
-        delta: step.change,
-        kind: step.change >= 0 ? 'positive' : 'negative',
+        id: `step-${idx}`,
+        label: s.label || termLabels[cleanTerm] || cleanTerm,
+        from: s.from,
+        to: s.to,
+        delta: s.change,
+        kind: s.change >= 0 ? 'positive' : 'negative',
       });
     });
     list.push({
@@ -85,9 +86,9 @@ export function WaterfallBridgeChart({
       kind: 'anchor',
     });
     return list;
-  }, [start, end, steps, startLabel, endLabel, termLabels, isAdditiveFromZero]);
+  }, [start, end, steps, termLabels, startLabel, endLabel, isAdditiveFromZero]);
 
-  const margin = { top: 26, right: 18, bottom: 38, left: 54 };
+  const margin = { top: 26, right: 16, bottom: 36, left: 56 };
   const innerW = Math.max(120, width - margin.left - margin.right);
   const innerH = Math.max(100, height - margin.top - margin.bottom);
 
@@ -96,7 +97,7 @@ export function WaterfallBridgeChart({
       scaleBand<string>()
         .domain(items.map((d) => d.id))
         .range([0, innerW])
-        .paddingInner(0.34)
+        .paddingInner(0.36)
         .paddingOuter(0.14),
     [items, innerW],
   );
@@ -133,7 +134,7 @@ export function WaterfallBridgeChart({
                 strokeWidth={1}
               />
               <text
-                x={-8}
+                x={-10}
                 dy="0.32em"
                 textAnchor="end"
                 className="tabular-nums fill-[var(--ink-tertiary)] text-[11px]"
@@ -147,17 +148,18 @@ export function WaterfallBridgeChart({
             const x = xScale(item.id) ?? 0;
             const yTop = yScale(Math.max(item.from, item.to));
             const yBot = yScale(Math.min(item.from, item.to));
-            const barH = Math.max(2, yBot - yTop);
+            const barH = Math.max(3, yBot - yTop);
             const fill =
               item.kind === 'anchor'
-                ? 'var(--chart-series-1)'
+                ? '#2563eb'
                 : item.kind === 'positive'
-                  ? 'var(--positive)'
-                  : 'var(--negative)';
+                  ? '#10b981'
+                  : '#f43f5e';
 
             const next = items[idx + 1];
             const connectorY = yScale(item.to);
             const nextX = next ? (xScale(next.id) ?? 0) : null;
+            const maxChars = Math.max(10, Math.floor((bw + 36) / 11));
 
             return (
               <g key={item.id}>
@@ -167,15 +169,25 @@ export function WaterfallBridgeChart({
                     x2={nextX}
                     y1={connectorY}
                     y2={connectorY}
-                    stroke="var(--ink-muted)"
+                    stroke="var(--border-strong)"
                     strokeWidth={1}
-                    strokeDasharray="2.5 2.5"
+                    strokeDasharray="3 3"
                   />
                 )}
-                <rect x={x} y={yTop} width={bw} height={barH} rx={3} fill={fill} />
-                <text
+                <motion.rect
+                  initial={false}
+                  animate={{ y: yTop, height: barH }}
+                  transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+                  x={x}
+                  width={bw}
+                  rx={6}
+                  fill={fill}
+                />
+                <motion.text
+                  initial={false}
+                  animate={{ y: item.delta >= 0 ? yTop - 7 : yBot + 14 }}
+                  transition={{ type: 'spring', stiffness: 300, damping: 30 }}
                   x={x + bw / 2}
-                  y={item.delta >= 0 ? yTop - 6 : yBot + 13}
                   textAnchor="middle"
                   className="tabular-nums text-[11px] font-semibold"
                   fill={item.kind === 'anchor' ? 'var(--ink-primary)' : fill}
@@ -187,19 +199,16 @@ export function WaterfallBridgeChart({
                     compact: scale === 1,
                     signed: item.kind !== 'anchor',
                   })}
-                </text>
+                </motion.text>
                 <text
                   x={x + bw / 2}
-                  y={innerH + 19}
+                  y={innerH + 20}
                   textAnchor="middle"
                   className="fill-[var(--ink-secondary)] text-[11.5px]"
                 >
-                  {(() => {
-                    const maxChars = Math.max(10, Math.floor((bw + 36) / 11));
-                    return item.label.length > maxChars
-                      ? `${item.label.slice(0, maxChars - 1)}…`
-                      : item.label;
-                  })()}
+                  {item.label.length > maxChars
+                    ? `${item.label.slice(0, maxChars - 1)}…`
+                    : item.label}
                 </text>
               </g>
             );

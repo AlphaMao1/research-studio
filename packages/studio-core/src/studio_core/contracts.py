@@ -45,6 +45,7 @@ class AssetSummary(BaseModel):
     aid: str
     kind: str
     etag: str | None = None
+    title: str | None = None
 
 
 class ProjectShow(BaseModel):

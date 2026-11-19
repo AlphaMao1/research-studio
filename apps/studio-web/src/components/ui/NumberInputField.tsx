@@ -1,5 +1,5 @@
 import { Button as AriaButton, Group, Input, NumberField } from 'react-aria-components';
-import { Minus, Plus } from 'lucide-react';
+import { RiAddLine, RiSubtractLine } from '@remixicon/react';
 
 interface NumberInputFieldProps {
   ariaLabel: string;
@@ -11,8 +11,7 @@ interface NumberInputFieldProps {
 }
 
 /**
- * Accessible precision numeric stepper built on React Aria NumberField.
- * Keeps tabular numerals aligned and avoids native browser spin-button inconsistencies.
+ * Compact precision numeric stepper built on React Aria NumberField and BoardUI tokens.
  */
 export function NumberInputField({
   ariaLabel,
@@ -35,21 +34,21 @@ export function NumberInputField({
       }}
       className="inline-flex shrink-0"
     >
-      <Group className="inline-flex h-[28px] items-center overflow-hidden rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] focus-within:border-[var(--accent)]">
+      <Group className="inline-flex h-7 items-center overflow-hidden rounded-lg border border-border-button-default bg-background-primary-default shadow-2xs transition-colors focus-within:border-accent-500">
         <AriaButton
           slot="decrement"
           aria-label="减小"
-          className="flex h-full w-[22px] cursor-pointer items-center justify-center text-[var(--ink-tertiary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)] disabled:opacity-35"
+          className="flex h-full w-6 cursor-pointer items-center justify-center text-foreground-icon-secondary transition-colors hover:bg-background-primary-hover hover:text-foreground-icon-primary disabled:opacity-35"
         >
-          <Minus className="h-3 w-3" />
+          <RiSubtractLine className="size-3.5" />
         </AriaButton>
-        <Input className="tabular-nums h-full w-[58px] border-x border-[var(--border-hairline)] bg-transparent px-1.5 text-center text-[12.5px] font-semibold text-[var(--ink-primary)] focus:outline-none" />
+        <Input className="tabular-nums h-full w-[54px] border-x border-separator-border bg-transparent px-1 text-center text-caption-1-semibold text-text-primary focus:outline-none" />
         <AriaButton
           slot="increment"
           aria-label="增大"
-          className="flex h-full w-[22px] cursor-pointer items-center justify-center text-[var(--ink-tertiary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)] disabled:opacity-35"
+          className="flex h-full w-6 cursor-pointer items-center justify-center text-foreground-icon-secondary transition-colors hover:bg-background-primary-hover hover:text-foreground-icon-primary disabled:opacity-35"
         >
-          <Plus className="h-3 w-3" />
+          <RiAddLine className="size-3.5" />
         </AriaButton>
       </Group>
     </NumberField>

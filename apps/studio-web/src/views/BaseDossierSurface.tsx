@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Database, ExternalLink, FileText, Plus, Table2 } from 'lucide-react';
+import {
+  RiAddLine,
+  RiDatabase2Line,
+  RiExternalLinkLine,
+  RiFileTextLine,
+  RiTableLine,
+} from '@remixicon/react';
+import { cx } from '@/utils/cx';
 import { studioApi } from '../api/client';
 import type { ProjectShow, SourceAnchor, SourceContent, TableRowsResponse } from '../api/types';
 import { Button, DataTableView, StudioDialog, useStudioToast } from '../components/ui';
@@ -26,7 +33,6 @@ export function BaseDossierSurface({
 
   const [selectedAid, setSelectedAid] = useState(() => tables[0]?.aid || '');
   const [tableData, setTableData] = useState<TableRowsResponse | null>(null);
-  const [tableTitles, setTableTitles] = useState<Record<string, string>>({});
   const [sourcesList, setSourcesList] = useState<SourceContent[]>([]);
 
   const [importOpen, setImportOpen] = useState(false);
@@ -43,27 +49,6 @@ export function BaseDossierSurface({
       setSelectedAid(tableIds[0] || '');
     }
   }, [tables, selectedAid]);
-
-  useEffect(() => {
-    let cancelled = false;
-    Promise.all(
-      tables.map(async (t) => {
-        const tid = t.aid.replace(/^base\/tables\//, '').replace(/\.csv$/, '');
-        try {
-          const res = await studioApi.queryTable(projectSlug, tid, { limit: 1 }, 'base');
-          const clean = (res.metadata?.title || tid).replace(/^.*·\s*/, '');
-          return [t.aid, clean] as const;
-        } catch {
-          return [t.aid, tid] as const;
-        }
-      }),
-    ).then((pairs) => {
-      if (!cancelled) setTableTitles(Object.fromEntries(pairs));
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [projectSlug, tables, syncTick]);
 
   useEffect(() => {
     if (!selectedAid) {
@@ -132,146 +117,152 @@ export function BaseDossierSurface({
   };
 
   return (
-    <div className="flex h-full min-h-0">
-      {/* Left Inventory */}
-      <div className="w-[248px] shrink-0 space-y-5 overflow-y-auto border-r border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
-        <div className="flex items-center justify-between">
-          <span className="text-[11.5px] font-semibold text-[var(--ink-tertiary)]">
-            数据表 ({tables.length})
-          </span>
+    <div className="h-full overflow-y-auto px-7 pb-12 pt-2">
+      <div className="mx-auto max-w-[1140px] space-y-7">
+        {/* Horizontal Data Table Switcher + Import Button */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {tables.length > 0 ? (
+            <nav
+              aria-label="项目数据表切换"
+              className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-2xl bg-background-secondary-default p-1"
+            >
+              {tables.map((t) => {
+                const fallback = t.aid.replace(/^base\/tables\//, '').replace(/\.csv$/, '');
+                const display = (t.title || fallback).replace(/^.*·\s*/, '');
+                const active = selectedAid === t.aid;
+                return (
+                  <button
+                    key={t.aid}
+                    type="button"
+                    onClick={() => setSelectedAid(t.aid)}
+                    className={cx(
+                      'inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-caption-1-medium transition-all duration-150',
+                      active
+                        ? 'bg-background-inner-default font-semibold text-text-primary shadow-card'
+                        : 'text-text-secondary hover:text-text-primary',
+                    )}
+                  >
+                    <RiTableLine
+                      className={cx(
+                        'size-3.5 shrink-0',
+                        active ? 'text-accent-600 dark:text-accent-400' : 'text-foreground-icon-secondary',
+                      )}
+                    />
+                    <span>{display}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          ) : (
+            <span className="text-body-2-medium text-text-secondary">项目基础数据表</span>
+          )}
+
           <Button
-            variant="ghost"
-            size="xs"
-            icon={<Plus className="h-3.5 w-3.5" />}
+            variant="secondary"
+            size="sm"
+            icon={<RiAddLine className="size-3.5" />}
             onPress={() => setImportOpen(true)}
           >
-            导入
+            导入财报或行情
           </Button>
         </div>
 
-        <div className="space-y-1">
-          {tables.map((t) => {
-            const fallback = t.aid.replace(/^base\/tables\//, '').replace(/\.csv$/, '');
-            const display = tableTitles[t.aid] || fallback;
-            const active = selectedAid === t.aid;
-            return (
-              <button
-                key={t.aid}
-                type="button"
-                onClick={() => setSelectedAid(t.aid)}
-                className={`flex w-full min-w-0 items-center gap-2 rounded-[7px] px-2.5 py-1.5 text-left text-[13px] transition-colors ${
-                  active
-                    ? 'bg-[var(--accent-soft)] font-semibold text-[var(--accent)]'
-                    : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]'
-                }`}
-              >
-                <Table2 className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">{display}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="space-y-2 pt-2">
-          <div className="text-[11.5px] font-semibold text-[var(--ink-tertiary)]">
-            参考资料 ({sourcesList.length})
-          </div>
-          {sourcesList.map((src) => (
-            <button
-              key={src.source_id}
-              type="button"
-              onClick={() => onInspectSource(src, src.anchors?.[0] ?? null)}
-              className="block w-full rounded-[9px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-2.5 text-left transition-colors hover:border-[var(--border-strong)]"
-            >
-              <div className="flex min-w-0 items-center gap-1.5 text-[12.5px] font-medium text-[var(--ink-primary)]">
-                <FileText className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
-                <span className="truncate">{src.title}</span>
-              </div>
-              <div className="mt-1 flex items-center justify-between text-[11px] text-[var(--ink-tertiary)]">
-                <span>{src.published_at || src.type || '文献'}</span>
-                <span>{src.anchors?.length ?? 0} 条摘录</span>
-              </div>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Right: Clean Data Table + Source Excerpts */}
-      <div className="flex-1 space-y-6 overflow-y-auto px-7 py-6">
+        {/* Active Data Table */}
         {tableData ? (
           <DataTableView
             columns={tableData.columns}
             rows={tableData.rows}
             metadata={tableData.metadata}
-            maxHeight={540}
+            maxHeight={520}
           />
         ) : tables.length === 0 ? (
-          <div className="rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8 text-center">
-            <Database className="mx-auto h-6 w-6 text-[var(--ink-muted)]" />
-            <p className="mt-2 text-[13.5px] text-[var(--ink-secondary)]">
-              暂无数据表，点击左侧「导入」可获取公司财报或历史行情。
-            </p>
+          <div className="rounded-3xl bg-background-secondary-default p-2">
+            <div className="rounded-2xl bg-background-inner-default p-10 text-center shadow-card">
+              <RiDatabase2Line className="mx-auto size-7 text-foreground-icon-tertiary" />
+              <p className="mt-2.5 text-body-2-regular text-text-secondary">
+                暂无数据表，点击右上角「导入财报或行情」即可获取公司财务与历史价格序列。
+              </p>
+            </div>
           </div>
         ) : null}
 
+        {/* Reference Sources & Excerpts */}
         {sourcesList.length > 0 && (
-          <div className="space-y-3">
-            <h3 className="text-[14.5px] font-semibold text-[var(--ink-primary)]">
-              资料与关键摘录
-            </h3>
-            <div className="grid gap-3.5 md:grid-cols-2">
+          <section className="space-y-3.5">
+            <div className="flex items-center justify-between px-1">
+              <h3 className="text-headline-semibold text-text-primary">
+                参考资料与关键摘录 ({sourcesList.length})
+              </h3>
+              <span className="text-caption-1-regular text-text-tertiary">
+                点击任意摘录可在右侧打开原文与页码对照
+              </span>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2">
               {sourcesList.map((src) => (
                 <div
                   key={src.source_id}
-                  className="studio-squircle rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4"
-                  style={{ boxShadow: 'var(--shadow-card)' }}
+                  className="rounded-3xl bg-background-secondary-default p-2"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <h4 className="truncate text-[13.5px] font-semibold text-[var(--ink-primary)]">
-                        {src.title}
-                      </h4>
-                      {src.published_at && (
-                        <div className="tabular-nums mt-0.5 text-[11.5px] text-[var(--ink-tertiary)]">
-                          {src.published_at}
+                  <div className="flex h-full flex-col justify-between rounded-2xl bg-background-inner-default p-4 shadow-card">
+                    <div>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <RiFileTextLine className="size-4 shrink-0 text-accent-600 dark:text-accent-400" />
+                            <h4 className="truncate text-body-2-semibold text-text-primary">
+                              {src.title}
+                            </h4>
+                          </div>
+                          {src.published_at && (
+                            <div className="tabular-nums mt-0.5 ps-5 text-caption-2-regular text-text-tertiary">
+                              发布日期：{src.published_at}
+                            </div>
+                          )}
                         </div>
-                      )}
-                    </div>
-                    {src.url && (
-                      <a
-                        href={src.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label="查看原文链接"
-                        className="shrink-0 text-[var(--ink-tertiary)] hover:text-[var(--accent)]"
-                      >
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
-                    )}
-                  </div>
-                  <div className="mt-2.5 space-y-1.5">
-                    {(src.anchors ?? []).slice(0, 3).map((anc) => (
-                      <button
-                        key={anc.anchor_id}
-                        type="button"
-                        onClick={() => onInspectSource(src, anc)}
-                        className="block w-full cursor-pointer rounded-[7px] bg-[var(--bg-canvas)] px-3 py-2 text-left text-[12px] transition-colors hover:bg-[var(--bg-hover)]"
-                      >
-                        <span className="font-medium text-[var(--ink-primary)]">
-                          {anc.label || '关键摘录'}
-                        </span>
-                        {anc.quote && (
-                          <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-relaxed text-[var(--ink-secondary)]">
-                            “{anc.quote}”
-                          </p>
+                        {src.url && (
+                          <a
+                            href={src.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label="查看原文链接"
+                            className="shrink-0 rounded-lg p-1 text-foreground-icon-secondary transition-colors hover:bg-background-secondary-default hover:text-accent-600"
+                          >
+                            <RiExternalLinkLine className="size-3.5" />
+                          </a>
                         )}
-                      </button>
-                    ))}
+                      </div>
+
+                      <div className="mt-3 space-y-2">
+                        {(src.anchors ?? []).slice(0, 3).map((anc) => (
+                          <button
+                            key={anc.anchor_id}
+                            type="button"
+                            onClick={() => onInspectSource(src, anc)}
+                            className="block w-full cursor-pointer rounded-xl bg-background-secondary-default/75 px-3 py-2.5 text-left transition-colors hover:bg-background-secondary-hover"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-caption-1-semibold text-text-primary">
+                                {anc.label || '关键摘录'}
+                              </span>
+                              <span className="text-caption-2-medium text-accent-600 dark:text-accent-400">
+                                查看原文 ↗
+                              </span>
+                            </div>
+                            {anc.quote && (
+                              <p className="mt-1 line-clamp-2 text-caption-1-regular leading-relaxed text-text-secondary">
+                                “{anc.quote}”
+                              </p>
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 </div>
               ))}
             </div>
-          </div>
+          </section>
         )}
       </div>
 
@@ -284,7 +275,7 @@ export function BaseDossierSurface({
         <div className="space-y-3.5">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[12px] font-medium text-[var(--ink-secondary)]">
+              <label className="block text-caption-1-medium text-text-secondary">
                 证券代码
               </label>
               <input
@@ -292,17 +283,17 @@ export function BaseDossierSurface({
                 value={importSymbol}
                 onChange={(e) => setImportSymbol(e.target.value)}
                 placeholder="688008.SH / NVDA / 00700.HK"
-                className="mt-1 w-full rounded-[7px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-1.5 font-mono text-[13px]"
+                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 font-mono text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-[12px] font-medium text-[var(--ink-secondary)]">
+              <label className="block text-caption-1-medium text-text-secondary">
                 数据类型
               </label>
               <select
                 value={importDataset}
                 onChange={(e) => setImportDataset(e.target.value as typeof importDataset)}
-                className="mt-1 w-full rounded-[7px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-[13px]"
+                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-2.5 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
               >
                 <option value="annual">年度财报</option>
                 <option value="quarterly">单季财报</option>
@@ -314,31 +305,31 @@ export function BaseDossierSurface({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[12px] font-medium text-[var(--ink-secondary)]">
+              <label className="block text-caption-1-medium text-text-secondary">
                 起始日期
               </label>
               <input
                 type="date"
                 value={importStart}
                 onChange={(e) => setImportStart(e.target.value)}
-                className="mt-1 w-full rounded-[7px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-1.5 font-mono text-[13px]"
+                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 font-mono text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-[12px] font-medium text-[var(--ink-secondary)]">
+              <label className="block text-caption-1-medium text-text-secondary">
                 保存表名
               </label>
               <input
                 type="text"
                 value={importTableId}
                 onChange={(e) => setImportTableId(e.target.value)}
-                className="mt-1 w-full rounded-[7px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-1.5 font-mono text-[13px]"
+                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 font-mono text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
               />
             </div>
           </div>
 
           {importError && (
-            <p className="rounded-[7px] bg-[var(--assumption-soft)] px-3 py-2 text-[12px] text-[var(--negative)]">
+            <p className="rounded-xl bg-status-rose-background/60 px-3 py-2 text-caption-1-medium text-status-rose-text">
               导入失败：{importError}
             </p>
           )}

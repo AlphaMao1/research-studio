@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AreaSeries, ColorType, createChart, type IChartApi, type ISeriesApi, type Time } from 'lightweight-charts';
+import { RiArrowDownCircleFill, RiArrowUpCircleFill } from '@remixicon/react';
+import { THEME_CHANGE_EVENT } from '@/components/application/theme/theme-toggle';
+import { cx } from '@/utils/cx';
 import { formatValue } from '../../lib/format';
 
 export interface PriceBarItem {
@@ -20,7 +23,7 @@ interface MarketPriceCanvasProps {
 
 type RangeKey = '3M' | '6M' | '1Y' | 'ALL';
 
-export function MarketPriceCanvas({ bars, currency = 'CNY', height = 260 }: MarketPriceCanvasProps) {
+export function MarketPriceCanvas({ bars, currency = 'CNY', height = 264 }: MarketPriceCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const seriesRef = useRef<ISeriesApi<'Area'> | null>(null);
@@ -56,25 +59,23 @@ export function MarketPriceCanvas({ bars, currency = 'CNY', height = 260 }: Mark
     if (!el) return;
 
     const readThemeColors = () => {
-      const meta = document.querySelector('meta[name="color-scheme"]')?.getAttribute('content') || 'light dark';
-      const isDark =
-        meta === 'dark' || (meta === 'light dark' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      const isDark = document.documentElement.classList.contains('dark');
       return isDark
         ? {
-            text: '#a6a29a',
-            grid: '#262523',
-            border: '#32302d',
-            line: '#5ec2d6',
-            top: 'rgba(94, 194, 214, 0.22)',
-            bottom: 'rgba(94, 194, 214, 0.0)',
+            text: '#a1a1aa',
+            grid: 'rgba(255, 255, 255, 0.06)',
+            border: 'rgba(255, 255, 255, 0.10)',
+            line: '#3b82f6',
+            top: 'rgba(59, 130, 246, 0.24)',
+            bottom: 'rgba(59, 130, 246, 0.0)',
           }
         : {
-            text: '#6e6a63',
-            grid: '#eceae4',
-            border: '#dfdcd4',
-            line: '#1a5f70',
-            top: 'rgba(26, 95, 112, 0.16)',
-            bottom: 'rgba(26, 95, 112, 0.0)',
+            text: '#71717a',
+            grid: 'rgba(15, 23, 42, 0.055)',
+            border: 'rgba(15, 23, 42, 0.09)',
+            line: '#2563eb',
+            top: 'rgba(37, 99, 235, 0.18)',
+            bottom: 'rgba(37, 99, 235, 0.0)',
           };
     };
 
@@ -129,6 +130,10 @@ export function MarketPriceCanvas({ bars, currency = 'CNY', height = 260 }: Mark
         grid: { horzLines: { color: next.grid } },
         rightPriceScale: { borderColor: next.border },
         timeScale: { borderColor: next.border },
+        crosshair: {
+          horzLine: { labelBackgroundColor: next.line },
+          vertLine: { labelBackgroundColor: next.line },
+        },
       });
       area.applyOptions({
         lineColor: next.line,
@@ -136,12 +141,11 @@ export function MarketPriceCanvas({ bars, currency = 'CNY', height = 260 }: Mark
         bottomColor: next.bottom,
       });
     };
-    const mql = window.matchMedia('(prefers-color-scheme: dark)');
-    mql.addEventListener('change', syncTheme);
+    window.addEventListener(THEME_CHANGE_EVENT, syncTheme);
     window.addEventListener('studio:scheme-change', syncTheme);
 
     return () => {
-      mql.removeEventListener('change', syncTheme);
+      window.removeEventListener(THEME_CHANGE_EVENT, syncTheme);
       window.removeEventListener('studio:scheme-change', syncTheme);
       resizeObs.disconnect();
       chart.remove();
@@ -162,24 +166,44 @@ export function MarketPriceCanvas({ bars, currency = 'CNY', height = 260 }: Mark
   }, [filtered]);
 
   return (
-    <div className="space-y-2.5">
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         {summary ? (
-          <div className="flex items-baseline gap-3">
-            <span className="tabular-nums text-[26px] font-bold tracking-[-0.025em] text-[var(--ink-primary)]">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="tabular-nums text-display-4-semibold tracking-tight text-text-primary">
               {formatValue(summary.last, { currency })}
             </span>
-            <span className="tabular-nums text-[12.5px] text-[var(--ink-tertiary)]">
-              区间变动 {summary.pct >= 0 ? '+' : ''}
-              {summary.pct.toFixed(1)}% · 截至 {summary.date}
+            <span
+              className={cx(
+                'inline-flex items-center gap-1 rounded-full py-0.5 ps-1 pe-2 tabular-nums text-caption-1-semibold',
+                summary.pct >= 0
+                  ? 'bg-status-lime-background text-status-lime-text'
+                  : 'bg-status-rose-background text-status-rose-text',
+              )}
+            >
+              {summary.pct >= 0 ? (
+                <RiArrowUpCircleFill className="size-3.5" aria-hidden />
+              ) : (
+                <RiArrowDownCircleFill className="size-3.5" aria-hidden />
+              )}
+              <span>
+                {summary.pct >= 0 ? '+' : ''}
+                {summary.pct.toFixed(1)}%
+              </span>
+            </span>
+            <span className="tabular-nums text-caption-1-regular text-text-tertiary">
+              截至 {summary.date}
             </span>
           </div>
         ) : (
-          <span className="text-[12.5px] text-[var(--ink-tertiary)]">暂无行情序列</span>
+          <span className="text-body-2-regular text-text-tertiary">暂无行情序列</span>
         )}
 
-        {/* Ghost range buttons per ui-craft dashboard toolbar rules */}
-        <div role="group" aria-label="行情时间跨度" className="inline-flex items-center gap-1">
+        <div
+          role="group"
+          aria-label="行情时间跨度"
+          className="inline-flex items-center gap-0.5 rounded-xl bg-background-secondary-default p-1"
+        >
           {(['3M', '6M', '1Y', 'ALL'] as const).map((r) => {
             const active = range === r;
             return (
@@ -187,11 +211,12 @@ export function MarketPriceCanvas({ bars, currency = 'CNY', height = 260 }: Mark
                 key={r}
                 type="button"
                 onClick={() => setRange(r)}
-                className={`rounded-[5px] px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
+                className={cx(
+                  'cursor-pointer rounded-lg px-2.5 py-1 text-caption-1-medium transition-all duration-150',
                   active
-                    ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-                    : 'text-[var(--ink-tertiary)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]'
-                }`}
+                    ? 'bg-background-inner-default text-text-primary shadow-card'
+                    : 'text-text-secondary hover:text-text-primary',
+                )}
               >
                 {r === 'ALL' ? '全部' : r}
               </button>

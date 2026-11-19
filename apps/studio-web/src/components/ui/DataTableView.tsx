@@ -1,9 +1,63 @@
 import { useId, useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp } from 'lucide-react';
+import { RiArrowDownSLine, RiArrowUpSLine, RiListSettingsLine } from '@remixicon/react';
 import type { ColumnDefinition, TableMetadata } from '../../api/types';
 import { formatValue, measureBadgeLabel, scaleSuffix } from '../../lib/format';
+import { Button } from './Button';
 
 const collator = new Intl.Collator('zh-CN', { numeric: true, sensitivity: 'base' });
+
+const BUILTIN_COL_LABELS: Record<string, string> = {
+  period_end: '报告期',
+  period_start: '期初',
+  fiscal_period: '会计期间',
+  fiscal_year: '会计年度',
+  metric_id: '财务科目',
+  measure_kind: '统计口径',
+  value: '数值',
+  currency: '币种',
+  provider: '来源',
+  public_at: '披露日',
+  session_date: '交易日',
+  open: '开盘价',
+  high: '最高价',
+  low: '最低价',
+  close: '收盘价',
+  volume: '成交量',
+  amount: '成交额',
+  reason: '缺失原因',
+};
+
+const BUILTIN_METRIC_LABELS: Record<string, string> = {
+  revenue: '营业总收入',
+  operating_income: '营业利润',
+  net_profit: '归母净利润',
+  operating_cashflow: '经营活动现金流净额',
+  rd_expense: '研发费用',
+  total_assets: '总资产',
+  total_liabilities: '总负债',
+  total_equity: '归母净资产',
+  monetary_funds: '货币资金',
+  cash_and_equivalents: '现金及等价物',
+  gross_margin: '销售毛利率',
+  net_margin: '销售净利率',
+};
+
+const AUDIT_TECHNICAL_COLS = new Set([
+  'accepted_at',
+  'captured_at',
+  'first_seen_at',
+  'fiscal_slot',
+  'issuer_id',
+  'release_id',
+  'scope',
+  'source_tag',
+  'unit',
+  'scale',
+  'vendor_symbol',
+  'instrument_id',
+  'derived',
+  'input_release_ids',
+]);
 
 interface DataTableViewProps {
   title?: string;
@@ -19,12 +73,13 @@ export function DataTableView({
   columns,
   rows,
   metadata,
-  maxHeight = 440,
+  maxHeight = 460,
   compact = false,
 }: DataTableViewProps) {
   const captionId = useId();
   const [sortCol, setSortCol] = useState<string | null>(null);
   const [sortDir, setSortDir] = useState<'ascending' | 'descending'>('ascending');
+  const [showAllCols, setShowAllCols] = useState(false);
   const [announcement, setAnnouncement] = useState('');
 
   const colDefs = useMemo(() => {
@@ -34,6 +89,46 @@ export function DataTableView({
     }
     return map;
   }, [metadata]);
+
+  const hasAuditCols = useMemo(
+    () => columns.length > 8 && columns.some((c) => AUDIT_TECHNICAL_COLS.has(c)),
+    [columns],
+  );
+
+  const visibleColumns = useMemo(() => {
+    if (!hasAuditCols || showAllCols) return columns;
+    const preferredOrder = [
+      'period_end',
+      'fiscal_period',
+      'session_date',
+      'metric_id',
+      'measure_kind',
+      'value',
+      'open',
+      'high',
+      'low',
+      'close',
+      'volume',
+      'currency',
+      'public_at',
+      'provider',
+    ];
+    const filtered = columns.filter((c) => !AUDIT_TECHNICAL_COLS.has(c));
+    return filtered.sort((a, b) => {
+      const ia = preferredOrder.indexOf(a);
+      const ib = preferredOrder.indexOf(b);
+      if (ia === -1 && ib === -1) return 0;
+      if (ia === -1) return 1;
+      if (ib === -1) return -1;
+      return ia - ib;
+    });
+  }, [columns, hasAuditCols, showAllCols]);
+
+  const resolveColLabel = (col: string) => {
+    const defLabel = colDefs[col]?.label;
+    if (defLabel && defLabel !== col) return defLabel;
+    return BUILTIN_COL_LABELS[col] || defLabel || col;
+  };
 
   const isNumericCol = (col: string) => {
     const def = colDefs[col];
@@ -65,7 +160,7 @@ export function DataTableView({
       sortCol === col ? (sortDir === 'ascending' ? 'descending' : 'ascending') : 'ascending';
     setSortCol(col);
     setSortDir(nextDir);
-    const label = colDefs[col]?.label || col;
+    const label = resolveColLabel(col);
     setAnnouncement(`已按 ${label} ${nextDir === 'ascending' ? '升序' : '降序'}排列，共 ${rows.length} 行`);
   };
 
@@ -76,28 +171,8 @@ export function DataTableView({
 
   const displayTitle = title || metadata?.title || metadata?.table_id || '数据表';
 
-  return (
-    <div className="space-y-2">
-      {!compact && (
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div className="flex items-baseline gap-2.5">
-            <h4 id={captionId} className="text-[13.5px] font-semibold text-[var(--ink-primary)]">
-              {displayTitle}
-            </h4>
-            {metadata?.subtitle && (
-              <span className="text-[12px] text-[var(--ink-tertiary)]">{metadata.subtitle}</span>
-            )}
-          </div>
-          <div className="flex items-center gap-2 text-[11.5px] text-[var(--ink-tertiary)]">
-            {metadata?.coverage?.from && metadata?.coverage?.through && (
-              <span className="tabular-nums">
-                {metadata.coverage.from} 至 {metadata.coverage.through}
-              </span>
-            )}
-          </div>
-        </div>
-      )}
-
+  const tableElement = (
+    <>
       <div className="sr-only-status" role="status">
         {announcement}
       </div>
@@ -114,13 +189,16 @@ export function DataTableView({
           <caption className="sr-only">{displayTitle}</caption>
           <thead>
             <tr>
-              {columns.map((col) => {
+              {visibleColumns.map((col) => {
                 const def = colDefs[col];
                 const numeric = isNumericCol(col);
                 const sorted = sortCol === col ? sortDir : undefined;
-                const colLabel = def?.label || col;
+                const colLabel = resolveColLabel(col);
                 const unitHint =
-                  def && !colLabel.includes('(') && !colLabel.includes('（')
+                  def &&
+                  def.unit !== 'number' &&
+                  !colLabel.includes('(') &&
+                  !colLabel.includes('（')
                     ? scaleSuffix(def.scale, def.currency, def.unit)
                     : '';
                 return (
@@ -134,13 +212,13 @@ export function DataTableView({
                       <span>
                         {colLabel}
                         {unitHint && (
-                          <span className="ml-1 font-normal text-[11px] text-[var(--ink-muted)]">
+                          <span className="ml-1 font-normal text-[11px] text-text-tertiary">
                             ({unitHint})
                           </span>
                         )}
                       </span>
-                      {sorted === 'ascending' && <ArrowUp className="h-3 w-3 shrink-0" aria-hidden="true" />}
-                      {sorted === 'descending' && <ArrowDown className="h-3 w-3 shrink-0" aria-hidden="true" />}
+                      {sorted === 'ascending' && <RiArrowUpSLine className="size-3.5 shrink-0" aria-hidden="true" />}
+                      {sorted === 'descending' && <RiArrowDownSLine className="size-3.5 shrink-0" aria-hidden="true" />}
                     </button>
                   </th>
                 );
@@ -152,7 +230,7 @@ export function DataTableView({
               const stableKey = String(row.id ?? row.row_id ?? row.period_end ?? row.session_date ?? rIdx);
               return (
                 <tr key={`${stableKey}-${rIdx}`}>
-                  {columns.map((col, cIdx) => {
+                  {visibleColumns.map((col, cIdx) => {
                     const def = colDefs[col];
                     const val = row[col];
                     const numeric = isNumericCol(col);
@@ -168,9 +246,9 @@ export function DataTableView({
                     if (col === 'measure_kind' && typeof val === 'string') {
                       return (
                         <td key={col}>
-                          <span className="inline-flex items-center gap-1.5 text-[12px] text-[var(--ink-secondary)]">
+                          <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-background-secondary-default px-2 py-0.5 text-caption-2-medium text-text-secondary">
                             <span
-                              className="h-1.5 w-1.5 rounded-full"
+                              className="size-1.5 rounded-full"
                               style={{
                                 backgroundColor:
                                   val === 'run_rate' || val === 'commitment'
@@ -184,9 +262,17 @@ export function DataTableView({
                       );
                     }
 
+                    if (col === 'metric_id' && typeof val === 'string') {
+                      return (
+                        <td key={col} className="font-medium text-text-primary">
+                          {BUILTIN_METRIC_LABELS[val] || val}
+                        </td>
+                      );
+                    }
+
                     const formatted = numeric
                       ? formatValue(val, {
-                          unit: cellUnit,
+                          unit: cellUnit === 'number' ? null : cellUnit,
                           currency: cellCurrency,
                           scale: def?.scale,
                           compact: !def?.scale,
@@ -202,9 +288,9 @@ export function DataTableView({
                             <span>{formatted}</span>
                             {rowMeasureCol &&
                               rowMeasureCol !== col &&
-                              !columns.includes(rowMeasureCol) &&
+                              !visibleColumns.includes(rowMeasureCol) &&
                               typeof row[rowMeasureCol] === 'string' && (
-                                <span className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[10.5px] font-normal text-[var(--ink-tertiary)]">
+                                <span className="whitespace-nowrap rounded-full bg-background-secondary-default px-2 py-0.5 text-caption-2-medium text-text-tertiary">
                                   {measureBadgeLabel(row[rowMeasureCol] as string)}
                                 </span>
                               )}
@@ -225,10 +311,52 @@ export function DataTableView({
           </tbody>
         </table>
       </div>
+    </>
+  );
 
-      {metadata?.source_note && (
-        <p className="text-[11.5px] text-[var(--ink-tertiary)]">来源与口径：{metadata.source_note}</p>
-      )}
-    </div>
+  if (compact) {
+    return tableElement;
+  }
+
+  return (
+    <section className="rounded-3xl bg-background-secondary-default p-2">
+      <div className="flex items-center justify-between gap-3 px-3.5 pt-2.5 pb-3">
+        <div className="min-w-0 space-y-0.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <h4 id={captionId} className="text-headline-semibold text-text-primary">
+              {displayTitle}
+            </h4>
+            {metadata?.coverage?.from && metadata?.coverage?.through && (
+              <span className="tabular-nums whitespace-nowrap rounded-full bg-background-inner-default px-2.5 py-0.5 text-caption-2-medium text-text-tertiary shadow-2xs">
+                {metadata.coverage.from} 至 {metadata.coverage.through}
+              </span>
+            )}
+          </div>
+          {metadata?.subtitle && (
+            <p className="text-body-2-regular text-text-secondary">{metadata.subtitle}</p>
+          )}
+        </div>
+
+        {hasAuditCols && (
+          <Button
+            variant="secondary"
+            size="xs"
+            icon={<RiListSettingsLine className="size-3.5" />}
+            onPress={() => setShowAllCols(!showAllCols)}
+          >
+            {showAllCols ? '精简字段' : '完整字段'}
+          </Button>
+        )}
+      </div>
+
+      <div className="rounded-2xl bg-background-inner-default p-3 shadow-card">
+        {tableElement}
+        {metadata?.source_note && (
+          <p className="mt-3 border-t border-separator-border px-1 pt-2.5 text-caption-2-regular text-text-tertiary">
+            来源与口径：{metadata.source_note}
+          </p>
+        )}
+      </div>
+    </section>
   );
 }

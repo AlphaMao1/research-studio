@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import { scaleBand, scaleLinear } from 'd3-scale';
 import { curveMonotoneX, line as d3Line } from 'd3-shape';
 import { formatValue } from '../../lib/format';
@@ -27,11 +28,11 @@ interface SeriesBarLineChartProps {
   height?: number;
 }
 
-const SERIES_VARS = [
-  'var(--chart-series-1)',
-  'var(--chart-series-2)',
-  'var(--chart-series-3)',
-  'var(--chart-series-4)',
+const SERIES_PALETTE = [
+  { base: '#2563eb', top: '#3b82f6', soft: 'rgb(37 99 235 / 0.17)' },
+  { base: '#10b981', top: '#34d399', soft: 'rgb(16 185 129 / 0.17)' },
+  { base: '#8b5cf6', top: '#a78bfa', soft: 'rgb(139 92 246 / 0.17)' },
+  { base: '#06b6d4', top: '#22d3ee', soft: 'rgb(6 182 212 / 0.17)' },
 ];
 
 export function SeriesBarLineChart({
@@ -45,13 +46,13 @@ export function SeriesBarLineChart({
   currency,
   scale = 1,
   referenceLines = [],
-  height = 280,
+  height = 286,
 }: SeriesBarLineChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(680);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const [pointer, setPointer] = useState<{ x: number; y: number } | null>(null);
-  const patternPrefix = useId().replace(/:/g, '');
+  const gradPrefix = useId().replace(/:/g, '');
 
   useEffect(() => {
     const el = containerRef.current;
@@ -79,12 +80,12 @@ export function SeriesBarLineChart({
   const barSeries = series.filter((s) => (s.kind ?? 'bar') === 'bar');
   const lineSeries = series.filter((s) => s.kind === 'line');
 
-  const margin = { top: 24, right: lineSeries.length > 0 ? 52 : 20, bottom: 32, left: 52 };
+  const margin = { top: 26, right: lineSeries.length > 0 ? 52 : 16, bottom: 34, left: 56 };
   const innerW = Math.max(120, width - margin.left - margin.right);
   const innerH = Math.max(100, height - margin.top - margin.bottom);
 
   const xScale = useMemo(
-    () => scaleBand<string>().domain(xLabels).range([0, innerW]).paddingInner(0.32).paddingOuter(0.16),
+    () => scaleBand<string>().domain(xLabels).range([0, innerW]).paddingInner(0.30).paddingOuter(0.14),
     [xLabels, innerW],
   );
 
@@ -160,7 +161,7 @@ export function SeriesBarLineChart({
         const rect = containerRef.current?.getBoundingClientRect();
         if (!rect) return;
         setPointer({
-          x: Math.min(rect.width - 220, Math.max(12, e.clientX - rect.left + 16)),
+          x: Math.min(rect.width - 216, Math.max(12, e.clientX - rect.left + 16)),
           y: Math.max(4, e.clientY - rect.top - 42),
         });
       }}
@@ -171,16 +172,16 @@ export function SeriesBarLineChart({
       className="relative w-full select-none"
     >
       {series.length > 1 && (
-        <div className="mb-2.5 flex flex-wrap items-center gap-4 text-[12px] text-[var(--ink-secondary)]">
+        <div className="mb-3 flex flex-wrap items-center gap-4 text-caption-1-medium text-text-secondary">
           {series.map((s, idx) => {
-            const color = s.colorVar || SERIES_VARS[idx % SERIES_VARS.length];
+            const pal = SERIES_PALETTE[idx % SERIES_PALETTE.length];
             const isLine = s.kind === 'line';
             return (
               <span key={s.key} className="inline-flex items-center gap-1.5">
                 {isLine ? (
-                  <span className="inline-block h-[2px] w-3.5 rounded-full" style={{ backgroundColor: color }} />
+                  <span className="inline-block h-0.5 w-3.5 rounded-full" style={{ backgroundColor: pal.base }} />
                 ) : (
-                  <span className="inline-block h-2.5 w-2.5 rounded-[2px]" style={{ backgroundColor: color }} />
+                  <span className="inline-block size-2.5 rounded-[3px]" style={{ backgroundColor: pal.base }} />
                 )}
                 <span>{s.label}</span>
               </span>
@@ -191,26 +192,16 @@ export function SeriesBarLineChart({
 
       <svg width={width} height={height} className="block overflow-visible">
         <defs>
-          {series.map((s, idx) => {
-            const color = s.colorVar || SERIES_VARS[idx % SERIES_VARS.length];
-            return (
-              <pattern
-                key={s.key}
-                id={`${patternPrefix}-hatch-${idx}`}
-                width="6"
-                height="6"
-                patternUnits="userSpaceOnUse"
-                patternTransform="rotate(45)"
-              >
-                <rect width="6" height="6" fill="var(--chart-hatch-bg)" />
-                <line x1="0" y1="0" x2="0" y2="6" stroke={color} strokeWidth="2.2" strokeOpacity="0.82" />
-              </pattern>
-            );
-          })}
+          {SERIES_PALETTE.map((pal, idx) => (
+            <linearGradient key={idx} id={`${gradPrefix}-bar-${idx}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={pal.top} />
+              <stop offset="100%" stopColor={pal.base} />
+            </linearGradient>
+          ))}
         </defs>
 
         <g transform={`translate(${margin.left},${margin.top})`}>
-          {/* Sparse Horizontal Grid Lines (Tufte data-ink ratio) */}
+          {/* Ultra-clean faint horizontal grid */}
           {yTicks.map((tick) => (
             <g key={tick} transform={`translate(0,${yScale(tick)})`}>
               <line
@@ -220,7 +211,7 @@ export function SeriesBarLineChart({
                 strokeWidth={1}
               />
               <text
-                x={-8}
+                x={-10}
                 dy="0.32em"
                 textAnchor="end"
                 className="tabular-nums fill-[var(--ink-tertiary)] text-[11px]"
@@ -230,7 +221,7 @@ export function SeriesBarLineChart({
             </g>
           ))}
 
-          {/* Actual vs Estimate Divider */}
+          {/* Subtle Forecast Boundary Line */}
           {actualIndex >= 0 && actualIndex < xLabels.length - 1 && (
             <g
               transform={`translate(${
@@ -241,59 +232,34 @@ export function SeriesBarLineChart({
               }, 0)`}
             >
               <line
-                y1={-12}
+                y1={-8}
                 y2={innerH}
-                stroke="var(--assumption)"
+                stroke="var(--border-strong)"
                 strokeWidth={1}
-                strokeDasharray="3 3"
-                strokeOpacity={0.75}
+                strokeDasharray="4 4"
               />
               <text
-                x={6}
-                y={-4}
-                className="fill-[var(--assumption)] font-mono text-[10px] font-medium"
+                x={8}
+                y={2}
+                className="fill-[var(--ink-tertiary)] text-[10.5px] font-medium"
               >
-                预测期 →
+                预测 →
               </text>
             </g>
           )}
 
-          {/* Reference Threshold Lines */}
-          {referenceLines.map((ref, idx) => {
-            const ry = yScale(ref.value);
-            return (
-              <g key={idx} transform={`translate(0,${ry})`}>
-                <line
-                  x1={0}
-                  x2={innerW}
-                  stroke="var(--assumption)"
-                  strokeWidth={1.2}
-                  strokeDasharray="4 3"
-                />
-                <text
-                  x={innerW - 4}
-                  y={-5}
-                  textAnchor="end"
-                  className="tabular-nums fill-[var(--assumption)] text-[11px] font-medium"
-                >
-                  {ref.label}
-                </text>
-              </g>
-            );
-          })}
-
-          {/* Hover Column Highlight + Bars */}
+          {/* Soft Track Pills + Animated Bars */}
           {orderedRows.map((row, pIdx) => {
             const period = xLabels[pIdx];
             const bandX = xScale(period) ?? 0;
             const bw = xScale.bandwidth();
             const isForecast = actualIndex >= 0 ? pIdx > actualIndex : period.endsWith('E');
             const isStackedBars = stacked && barSeries.length > 1;
-            const stackedBw = Math.min(bw, 54);
+            const stackedBw = Math.min(bw, 52);
             const stackedX = bandX + (bw - stackedBw) / 2;
             const subBw =
               !isStackedBars && barSeries.length > 0
-                ? Math.max(6, (bw - (barSeries.length - 1) * 3) / barSeries.length)
+                ? Math.max(8, (bw - (barSeries.length - 1) * 4) / barSeries.length)
                 : bw;
             let posAccumulator = 0;
             let negAccumulator = 0;
@@ -304,24 +270,32 @@ export function SeriesBarLineChart({
                 onMouseEnter={() => setHoverIdx(pIdx)}
                 onMouseLeave={() => setHoverIdx(null)}
               >
+                {/* BoardUI-style soft rounded background track */}
                 <rect
-                  x={bandX - 6}
+                  x={isStackedBars ? stackedX - 4 : bandX - 5}
                   y={0}
-                  width={bw + 12}
+                  width={isStackedBars ? stackedBw + 8 : bw + 10}
                   height={innerH}
-                  rx={4}
-                  fill={hoverIdx === pIdx ? 'var(--bg-hover)' : 'transparent'}
-                  opacity={0.7}
+                  rx={10}
+                  fill={
+                    hoverIdx === pIdx
+                      ? 'var(--bg-hover)'
+                      : barSeries.length === 1 || isStackedBars
+                        ? 'var(--chart-track-bg)'
+                        : 'transparent'
+                  }
+                  opacity={hoverIdx === pIdx ? 0.95 : 0.65}
+                  style={{ transition: 'fill 150ms ease, opacity 150ms ease' }}
                 />
 
                 {barSeries.map((s, bIdx) => {
                   const seriesIndex = series.findIndex((item) => item.key === s.key);
+                  const pal = SERIES_PALETTE[seriesIndex % SERIES_PALETTE.length];
                   const raw = row[s.key];
                   if (raw === null || raw === undefined || raw === '') return null;
                   const val = Number(raw);
                   if (Number.isNaN(val)) return null;
 
-                  const color = s.colorVar || SERIES_VARS[seriesIndex % SERIES_VARS.length];
                   if (isStackedBars) {
                     const fromVal = val >= 0 ? posAccumulator : negAccumulator;
                     const toVal = fromVal + val;
@@ -329,24 +303,26 @@ export function SeriesBarLineChart({
                     else negAccumulator = toVal;
                     const yTop = yScale(Math.max(fromVal, toVal));
                     const yBot = yScale(Math.min(fromVal, toVal));
-                    const segH = Math.max(1.5, yBot - yTop - (bIdx > 0 ? 1 : 0));
+                    const segH = Math.max(2, yBot - yTop - (bIdx > 0 ? 1.5 : 0));
                     const isTopSegment = bIdx === barSeries.length - 1;
                     return (
                       <g key={s.key}>
-                        <rect
+                        <motion.rect
+                          initial={false}
+                          animate={{ y: yTop, height: segH }}
+                          transition={{ type: 'spring', stiffness: 300, damping: 30 }}
                           x={stackedX}
-                          y={yTop}
                           width={stackedBw}
-                          height={segH}
-                          rx={isTopSegment ? 2.5 : 1}
-                          fill={isForecast ? `url(#${patternPrefix}-hatch-${seriesIndex})` : color}
-                          stroke={isForecast ? color : 'none'}
-                          strokeWidth={isForecast ? 1.1 : 0}
+                          rx={isTopSegment ? 6 : 3}
+                          fill={isForecast ? pal.soft : `url(#${gradPrefix}-bar-${seriesIndex % SERIES_PALETTE.length})`}
+                          stroke={isForecast ? pal.base : 'none'}
+                          strokeOpacity={isForecast ? 0.45 : 0}
+                          strokeWidth={isForecast ? 1.2 : 0}
                         />
                         {isTopSegment && orderedRows.length <= 9 && (
                           <text
                             x={stackedX + stackedBw / 2}
-                            y={yTop - 6}
+                            y={yTop - 7}
                             textAnchor="middle"
                             className="tabular-nums fill-[var(--ink-secondary)] text-[11px] font-medium"
                           >
@@ -364,25 +340,42 @@ export function SeriesBarLineChart({
 
                   const yVal = yScale(val);
                   const barTop = Math.min(yVal, zeroY);
-                  const barH = Math.max(1.5, Math.abs(zeroY - yVal));
-                  const bx = bandX + bIdx * (subBw + 3);
+                  const barH = Math.max(2, Math.abs(zeroY - yVal));
+                  const bx = bandX + bIdx * (subBw + 4);
 
                   return (
                     <g key={s.key}>
-                      <rect
+                      <motion.rect
+                        initial={false}
+                        animate={{ y: barTop, height: barH }}
+                        transition={{ type: 'spring', stiffness: 300, damping: 30 }}
                         x={bx}
-                        y={barTop}
                         width={subBw}
-                        height={barH}
-                        rx={3}
-                        fill={isForecast ? `url(#${patternPrefix}-hatch-${seriesIndex})` : color}
-                        stroke={isForecast ? color : 'none'}
-                        strokeWidth={isForecast ? 1.15 : 0}
+                        rx={6}
+                        fill={isForecast ? pal.soft : `url(#${gradPrefix}-bar-${seriesIndex % SERIES_PALETTE.length})`}
+                        stroke={isForecast ? pal.base : 'none'}
+                        strokeOpacity={isForecast ? 0.35 : 0}
+                        strokeWidth={isForecast ? 1 : 0}
                       />
+                      {/* Crisp solid top accent cap on forecast bars */}
+                      {isForecast && barH > 6 && (
+                        <motion.rect
+                          initial={false}
+                          animate={{ y: barTop }}
+                          transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+                          x={bx + 1}
+                          width={Math.max(2, subBw - 2)}
+                          height={2.5}
+                          rx={1.25}
+                          fill={pal.base}
+                        />
+                      )}
                       {showDirectBarLabels && (
-                        <text
+                        <motion.text
+                          initial={false}
+                          animate={{ y: val >= 0 ? barTop - 7 : barTop + barH + 12 }}
+                          transition={{ type: 'spring', stiffness: 300, damping: 30 }}
                           x={bx + subBw / 2}
-                          y={val >= 0 ? barTop - 6 : barTop + barH + 12}
                           textAnchor="middle"
                           className="tabular-nums fill-[var(--ink-secondary)] text-[10.5px] font-medium"
                         >
@@ -392,7 +385,7 @@ export function SeriesBarLineChart({
                             scale: s.scale ?? scale,
                             compact: (s.scale ?? scale) === 1,
                           })}
-                        </text>
+                        </motion.text>
                       )}
                     </g>
                   );
@@ -400,10 +393,10 @@ export function SeriesBarLineChart({
 
                 <text
                   x={bandX + bw / 2}
-                  y={innerH + 19}
+                  y={innerH + 20}
                   textAnchor="middle"
                   className={`tabular-nums text-[11.5px] ${
-                    isForecast ? 'fill-[var(--assumption)] font-medium' : 'fill-[var(--ink-secondary)]'
+                    isForecast ? 'fill-[var(--ink-secondary)] font-medium' : 'fill-[var(--ink-tertiary)]'
                   }`}
                 >
                   {period}
@@ -412,10 +405,10 @@ export function SeriesBarLineChart({
             );
           })}
 
-          {/* Line Series (with dashed segment on forecast if actualThrough present) */}
+          {/* Line Series */}
           {lineSeries.map((s) => {
             const seriesIndex = series.findIndex((item) => item.key === s.key);
-            const color = s.colorVar || SERIES_VARS[seriesIndex % SERIES_VARS.length];
+            const pal = SERIES_PALETTE[seriesIndex % SERIES_PALETTE.length];
             const scaleY = barSeries.length > 0 ? secondaryScale : yScale;
             const points = orderedRows
               .map((r, idx) => {
@@ -435,8 +428,7 @@ export function SeriesBarLineChart({
               .curve(curveMonotoneX);
 
             const actualPts = actualIndex >= 0 ? points.filter((p) => p.idx <= actualIndex) : points;
-            const forecastPts =
-              actualIndex >= 0 ? points.filter((p) => p.idx >= actualIndex) : [];
+            const forecastPts = actualIndex >= 0 ? points.filter((p) => p.idx >= actualIndex) : [];
 
             return (
               <g key={s.key}>
@@ -444,17 +436,19 @@ export function SeriesBarLineChart({
                   <path
                     d={pathGen(actualPts) ?? ''}
                     fill="none"
-                    stroke={color}
-                    strokeWidth={2.2}
+                    stroke={pal.base}
+                    strokeWidth={2.4}
+                    strokeLinecap="round"
                   />
                 )}
                 {forecastPts.length > 1 && (
                   <path
                     d={pathGen(forecastPts) ?? ''}
                     fill="none"
-                    stroke={color}
-                    strokeWidth={2.2}
-                    strokeDasharray="5 3.5"
+                    stroke={pal.base}
+                    strokeWidth={2.4}
+                    strokeDasharray="5 4"
+                    strokeLinecap="round"
                   />
                 )}
                 {points.map((pt) => (
@@ -462,61 +456,48 @@ export function SeriesBarLineChart({
                     key={pt.idx}
                     cx={pt.x}
                     cy={pt.y}
-                    r={hoverIdx === pt.idx ? 4.5 : 3}
-                    fill={pt.idx > actualIndex && actualIndex >= 0 ? 'var(--bg-surface)' : color}
-                    stroke={color}
+                    r={hoverIdx === pt.idx ? 4.5 : 3.2}
+                    fill={pt.idx > actualIndex && actualIndex >= 0 ? 'var(--bg-surface)' : pal.base}
+                    stroke={pal.base}
                     strokeWidth={2}
                   />
                 ))}
-                {/* Direct end-of-line label when single line series */}
-                {lineSeries.length === 1 && points.length > 0 && (
-                  <text
-                    x={points[points.length - 1].x + 6}
-                    y={points[points.length - 1].y}
-                    dy="0.32em"
-                    className="tabular-nums text-[11px] font-medium"
-                    fill={color}
-                  >
-                    {formatValue(points[points.length - 1].val, {
-                      unit: s.unit ?? unit,
-                      currency: s.currency ?? currency,
-                      scale: s.scale ?? scale,
-                    })}
-                  </text>
-                )}
               </g>
             );
           })}
         </g>
       </svg>
 
-      {/* Pointer-Following Precision Cursor Tip (VibeDesign #009) */}
+      {/* Pointer-Following Floating Callout */}
       {hoverIdx !== null && orderedRows[hoverIdx] && (
         <div
           data-export-ignore="true"
-          className="pointer-events-none absolute z-10 rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 px-3 py-2 text-[12px] backdrop-blur-xs"
+          className="pointer-events-none absolute z-20 rounded-xl border border-separator-border bg-background-primary-default/95 px-3.5 py-2.5 text-caption-1-regular shadow-lg backdrop-blur-md"
           style={{
             left: pointer ? pointer.x : undefined,
             right: pointer ? undefined : 8,
             top: pointer ? pointer.y : 4,
-            boxShadow: 'var(--shadow-overlay)',
           }}
         >
-          <div className="mb-1 font-mono text-[11px] font-semibold text-[var(--ink-secondary)]">
-            {xLabels[hoverIdx]}
-            {actualIndex >= 0 && hoverIdx > actualIndex ? ' · 预测' : ''}
+          <div className="mb-1.5 flex items-center justify-between gap-3 text-caption-1-semibold text-text-primary">
+            <span>{xLabels[hoverIdx]}</span>
+            {actualIndex >= 0 && hoverIdx > actualIndex && (
+              <span className="rounded-full bg-accent-100 px-1.5 py-0 text-caption-2-medium text-accent-700 dark:bg-accent-950 dark:text-accent-300">
+                预测
+              </span>
+            )}
           </div>
-          <div className="space-y-0.5">
+          <div className="space-y-1">
             {series.map((s, idx) => {
               const raw = orderedRows[hoverIdx][s.key];
-              const color = s.colorVar || SERIES_VARS[idx % SERIES_VARS.length];
+              const pal = SERIES_PALETTE[idx % SERIES_PALETTE.length];
               return (
-                <div key={s.key} className="flex items-center justify-between gap-4">
-                  <span className="inline-flex items-center gap-1.5 text-[var(--ink-secondary)]">
-                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
+                <div key={s.key} className="flex items-center justify-between gap-5">
+                  <span className="inline-flex items-center gap-1.5 text-text-secondary">
+                    <span className="size-2 rounded-full" style={{ backgroundColor: pal.base }} />
                     {s.label}
                   </span>
-                  <span className="tabular-nums font-semibold text-[var(--ink-primary)]">
+                  <span className="tabular-nums text-caption-1-semibold text-text-primary">
                     {formatValue(raw, {
                       unit: s.unit ?? unit,
                       currency: s.currency ?? currency,

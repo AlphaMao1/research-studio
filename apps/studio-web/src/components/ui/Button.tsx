@@ -1,33 +1,42 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Button as AriaButton, type ButtonProps as AriaButtonProps } from 'react-aria-components';
-import { Loader2 } from 'lucide-react';
+import { RiLoader4Line } from '@remixicon/react';
+import { Button as BuiButton } from '@/components/base/buttons/button';
+import { cx } from '@/utils/cx';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'ghost' | 'text';
 export type ButtonSize = 'xs' | 'sm' | 'md';
 
-export interface StudioButtonProps extends Omit<AriaButtonProps, 'children' | 'className'> {
+export interface StudioButtonProps {
   variant?: ButtonVariant;
   size?: ButtonSize;
   loading?: boolean;
+  isDisabled?: boolean;
+  disabled?: boolean;
   icon?: ReactNode;
   className?: string;
   title?: string;
+  type?: 'button' | 'submit' | 'reset';
+  onPress?: () => void;
+  onClick?: () => void;
   children?: ReactNode;
 }
 
 /**
- * Tactile 5-tier button built on React Aria Components (VibeDesign #001 & #017).
- * Keeps spinner rotating at least 640ms (one full turn) once triggered to avoid visual jitter.
+ * Unified button wrapping official BoardUI Button tokens & press physics.
  */
 export function Button({
   variant = 'secondary',
   size = 'sm',
   loading = false,
-  icon,
-  className = '',
   isDisabled,
+  disabled,
+  icon,
+  className,
+  title,
+  type = 'button',
+  onPress,
+  onClick,
   children,
-  ...rest
 }: StudioButtonProps) {
   const [spinning, setSpinning] = useState(false);
 
@@ -37,26 +46,61 @@ export function Button({
       return;
     }
     if (!spinning) return;
-    const timer = window.setTimeout(() => setSpinning(false), 640);
+    const timer = window.setTimeout(() => setSpinning(false), 600);
     return () => window.clearTimeout(timer);
   }, [loading, spinning]);
 
+  if (variant === 'text') {
+    return (
+      <button
+        type={type}
+        title={title}
+        disabled={isDisabled || disabled || loading}
+        onClick={onPress ?? onClick}
+        className={cx(
+          'inline-flex cursor-pointer items-center gap-1 text-body-2-medium text-accent-600 underline-offset-4 hover:underline disabled:opacity-45',
+          className,
+        )}
+      >
+        {icon}
+        {children}
+      </button>
+    );
+  }
+
+  const buiVariant =
+    variant === 'primary'
+      ? 'primary'
+      : variant === 'ghost'
+        ? 'ghost'
+        : 'secondary';
+
+  const buiSize = size === 'md' ? 'medium' : size === 'xs' ? 'xs' : 'small';
+
   return (
-    <AriaButton
-      {...rest}
-      isDisabled={isDisabled || loading}
-      data-variant={variant}
-      data-size={size}
-      className={`studio-btn ${className}`.trim()}
+    <BuiButton
+      type={type}
+      title={title}
+      variant={buiVariant}
+      size={buiSize}
+      disabled={isDisabled || disabled || loading}
+      onClick={onPress ?? onClick}
+      className={cx(
+        variant === 'tertiary' &&
+          'border-transparent bg-background-secondary-default shadow-none hover:bg-background-secondary-hover',
+        variant === 'ghost' &&
+          'bg-transparent text-text-secondary hover:bg-background-secondary-default hover:text-text-primary',
+        className,
+      )}
     >
       {spinning ? (
-        <Loader2 className="studio-spin-turn h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <RiLoader4Line className="size-4 shrink-0 animate-spin" aria-hidden />
       ) : icon ? (
-        <span className="inline-flex shrink-0 items-center" aria-hidden="true">
+        <span className="inline-flex shrink-0 items-center" aria-hidden>
           {icon}
         </span>
       ) : null}
       {children != null && <span>{children}</span>}
-    </AriaButton>
+    </BuiButton>
   );
 }

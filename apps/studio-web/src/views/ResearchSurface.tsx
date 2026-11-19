@@ -1,7 +1,16 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { AlertTriangle, BarChart3, BookOpen, Edit3, Eye, Plus, Table2 } from 'lucide-react';
+import {
+  RiAddLine,
+  RiAlertLine,
+  RiArticleLine,
+  RiEditLine,
+  RiEyeLine,
+  RiPieChart2Line,
+  RiTableLine,
+} from '@remixicon/react';
+import { cx } from '@/utils/cx';
 import { ApiConflictError, studioApi } from '../api/client';
 import type {
   AssetSummary,
@@ -27,12 +36,10 @@ const DIRECTIVE_LINE_RE = /^ {0,3}::(table|chart|model-view)\{(.*)\}[ \t]*$/;
 const CITATION_SPLIT_RE = /(\[@source:[^\s#\]]+#[^\s\]]+\])/g;
 const CITATION_MATCH_RE = /^\[@source:([^\s#\]]+)#([^\s\]]+)\]$/;
 
-function extractMarkdownTitle(md: string, fallback: string): string {
-  const match = /^#\s+(.+)$/m.exec(md);
-  if (!match) return fallback;
-  const raw = match[1].trim();
-  const short = raw.split(/[：:—–]/)[0]?.trim() || raw;
-  return short.length > 18 ? `${short.slice(0, 17)}…` : short;
+function compactAssetTitle(rawTitle: string | null | undefined, fallback: string): string {
+  const base = (rawTitle || fallback).trim();
+  const short = base.split(/[：:·—–]/)[0]?.trim() || base;
+  return short.length > 15 ? `${short.slice(0, 14)}…` : short;
 }
 
 export function ResearchSurface({
@@ -48,6 +55,11 @@ export function ResearchSurface({
   const tables = useMemo(() => researchAssets.filter((a) => a.kind === 'table'), [researchAssets]);
   const charts = useMemo(() => researchAssets.filter((a) => a.kind === 'chart'), [researchAssets]);
 
+  const orderedItems = useMemo(
+    () => [...docs, ...charts, ...tables],
+    [docs, charts, tables],
+  );
+
   const [selectedAid, setSelectedAid] = useState<string>('');
   const [editing, setEditing] = useState(false);
   const [docContent, setDocContent] = useState('');
@@ -56,7 +68,6 @@ export function ResearchSurface({
   const [resolved, setResolved] = useState<ResolveMarkdownResult | null>(null);
   const [tableView, setTableView] = useState<TableRowsResponse | null>(null);
   const [chartView, setChartView] = useState<{ spec: ChartSpec; table?: TableRowsResponse } | null>(null);
-  const [assetTitles, setAssetTitles] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [conflictInfo, setConflictInfo] = useState<{ diskText: string; diskEtag: string | null } | null>(null);
   const [newDocOpen, setNewDocOpen] = useState(false);
@@ -64,51 +75,17 @@ export function ResearchSurface({
   const [newDocTitle, setNewDocTitle] = useState('');
 
   useEffect(() => {
-    const allAids = researchAssets.map((a) => a.aid);
+    const allAids = orderedItems.map((a) => a.aid);
     if (!selectedAid || !allAids.includes(selectedAid)) {
-      const firstDoc = docs[0]?.aid || tables[0]?.aid || charts[0]?.aid || '';
+      const firstDoc = docs[0]?.aid || charts[0]?.aid || tables[0]?.aid || '';
       setSelectedAid(firstDoc);
       setEditing(false);
     }
-  }, [projectSlug, researchAssets, docs, tables, charts, selectedAid]);
-
-  // Load human-readable titles for sidebar entries instead of exposing raw snake_case filenames
-  useEffect(() => {
-    let cancelled = false;
-    Promise.all(
-      researchAssets.map(async (item) => {
-        const fallback = item.aid
-          .replace(/^research\/(tables|charts)\//, '')
-          .replace(/^research\//, '')
-          .replace(/\.(md|csv|json)$/, '');
-        try {
-          if (item.kind === 'document') {
-            const env = await studioApi.getAsset<string>(projectSlug, item.aid);
-            return [item.aid, extractMarkdownTitle(env.content, fallback)] as const;
-          }
-          if (item.kind === 'chart') {
-            const env = await studioApi.getAsset<ChartSpec>(projectSlug, item.aid);
-            return [item.aid, env.content.title || fallback] as const;
-          }
-          if (item.kind === 'table') {
-            const tid = item.aid.replace(/^research\/tables\//, '').replace(/\.csv$/, '');
-            const tbl = await studioApi.queryTable(projectSlug, tid, { limit: 1 }, 'research');
-            return [item.aid, tbl.metadata?.title || fallback] as const;
-          }
-        } catch {}
-        return [item.aid, fallback] as const;
-      }),
-    ).then((pairs) => {
-      if (!cancelled) setAssetTitles(Object.fromEntries(pairs));
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [projectSlug, researchAssets, syncTick]);
+  }, [projectSlug, orderedItems, docs, tables, charts, selectedAid]);
 
   const selectedKind = useMemo(
-    () => researchAssets.find((a: AssetSummary) => a.aid === selectedAid)?.kind ?? null,
-    [researchAssets, selectedAid],
+    () => orderedItems.find((a: AssetSummary) => a.aid === selectedAid)?.kind ?? null,
+    [orderedItems, selectedAid],
   );
 
   useEffect(() => {
@@ -254,171 +231,74 @@ export function ResearchSurface({
   const stanceObj = typeof stance === 'object' && stance !== null ? stance : null;
 
   return (
-    <div className="flex h-full min-h-0">
-      {/* Left Research Outline & Assets */}
-      <nav
-        aria-label="研究内容目录"
-        className="w-[232px] shrink-0 space-y-5 overflow-y-auto border-r border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4"
-      >
-        <div className="flex items-center justify-between">
-          <span className="text-[11.5px] font-semibold text-[var(--ink-tertiary)]">
-            文稿 ({docs.length})
-          </span>
-          <Button
-            variant="ghost"
-            size="xs"
-            icon={<Plus className="h-3.5 w-3.5" />}
-            onPress={() => setNewDocOpen(true)}
+    <div className="h-full overflow-y-auto px-7 pb-12 pt-2">
+      <div className={cx('mx-auto', editing ? 'max-w-[1320px]' : 'max-w-[920px]')}>
+        {/* Single-Row Horizontal Content Switcher Bar */}
+        <div className="mb-6 flex items-center justify-between gap-3">
+          <nav
+            aria-label="研究内容切换"
+            className="no-scrollbar flex min-w-0 items-center gap-1 overflow-x-auto rounded-2xl bg-background-secondary-default p-1"
           >
-            新建
-          </Button>
-        </div>
+            {orderedItems.map((item) => {
+              const fallback = item.aid
+                .replace(/^research\/(tables|charts)\//, '')
+                .replace(/^research\//, '')
+                .replace(/\.(md|csv|json)$/, '');
+              const displayTitle = compactAssetTitle(item.title, fallback);
+              const active = selectedAid === item.aid;
+              const Icon =
+                item.kind === 'document'
+                  ? RiArticleLine
+                  : item.kind === 'chart'
+                    ? RiPieChart2Line
+                    : RiTableLine;
 
-        <div className="space-y-1">
-          {docs.map((d) => {
-            const fallback = d.aid.replace(/^research\//, '').replace(/\.md$/, '');
-            const displayTitle = assetTitles[d.aid] || fallback;
-            const active = selectedAid === d.aid;
-            return (
-              <button
-                key={d.aid}
-                type="button"
-                aria-current={active ? 'page' : undefined}
-                onClick={() => {
-                  setSelectedAid(d.aid);
-                  setEditing(false);
-                }}
-                className={`flex w-full min-w-0 items-center gap-2 rounded-[7px] px-2.5 py-1.5 text-left text-[13px] transition-colors ${
-                  active
-                    ? 'bg-[var(--accent-soft)] font-semibold text-[var(--accent)]'
-                    : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]'
-                }`}
+              return (
+                <button
+                  key={item.aid}
+                  type="button"
+                  title={item.title || fallback}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => {
+                    setSelectedAid(item.aid);
+                    setEditing(false);
+                  }}
+                  className={cx(
+                    'inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-caption-1-medium transition-all duration-150',
+                    active
+                      ? 'bg-background-inner-default font-semibold text-text-primary shadow-card'
+                      : 'text-text-secondary hover:text-text-primary',
+                  )}
+                >
+                  <Icon
+                    className={cx(
+                      'size-3.5 shrink-0',
+                      active ? 'text-accent-600 dark:text-accent-400' : 'text-foreground-icon-secondary',
+                    )}
+                  />
+                  <span className="max-w-[128px] truncate">{displayTitle}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="flex shrink-0 items-center gap-2">
+            {selectedKind === 'document' && editing && (
+              <Button
+                variant="primary"
+                size="sm"
+                loading={saving}
+                isDisabled={draftContent === docContent}
+                onPress={() => handleSaveDoc()}
               >
-                <BookOpen className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">{displayTitle}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {tables.length > 0 && (
-          <div className="space-y-1.5">
-            <div className="text-[11.5px] font-semibold text-[var(--ink-tertiary)]">
-              对比表 ({tables.length})
-            </div>
-            {tables.map((t) => {
-              const fallback = t.aid.replace(/^research\/tables\//, '').replace(/\.csv$/, '');
-              const displayTitle = assetTitles[t.aid] || fallback;
-              const active = selectedAid === t.aid;
-              return (
-                <button
-                  key={t.aid}
-                  type="button"
-                  onClick={() => {
-                    setSelectedAid(t.aid);
-                    setEditing(false);
-                  }}
-                  className={`flex w-full min-w-0 items-center gap-2 rounded-[7px] px-2.5 py-1.5 text-left text-[13px] transition-colors ${
-                    active
-                      ? 'bg-[var(--accent-soft)] font-semibold text-[var(--accent)]'
-                      : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]'
-                  }`}
-                >
-                  <Table2 className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">{displayTitle}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {charts.length > 0 && (
-          <div className="space-y-1.5">
-            <div className="text-[11.5px] font-semibold text-[var(--ink-tertiary)]">
-              图表 ({charts.length})
-            </div>
-            {charts.map((c) => {
-              const fallback = c.aid.replace(/^research\/charts\//, '').replace(/\.json$/, '');
-              const displayTitle = assetTitles[c.aid] || fallback;
-              const active = selectedAid === c.aid;
-              return (
-                <button
-                  key={c.aid}
-                  type="button"
-                  onClick={() => {
-                    setSelectedAid(c.aid);
-                    setEditing(false);
-                  }}
-                  className={`flex w-full min-w-0 items-center gap-2 rounded-[7px] px-2.5 py-1.5 text-left text-[13px] transition-colors ${
-                    active
-                      ? 'bg-[var(--accent-soft)] font-semibold text-[var(--accent)]'
-                      : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]'
-                  }`}
-                >
-                  <BarChart3 className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">{displayTitle}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </nav>
-
-      {/* Main Content Stage */}
-      <div className="flex-1 overflow-y-auto px-8 py-6">
-        {(stanceObj || typeof stance === 'string') && selectedKind === 'document' && (
-          <div
-            className="studio-squircle mb-6 max-w-[840px] rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-5 py-4"
-            style={{ boxShadow: 'var(--shadow-card)' }}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
-                <span className="text-[12px] font-semibold text-[var(--accent)]">
-                  核心观点 · {stanceObj?.direction || '当前判断'}
-                </span>
-                {stanceObj?.conviction && (
-                  <span className="text-[12px] text-[var(--ink-tertiary)]">
-                    把握度：{String(stanceObj.conviction)}
-                  </span>
-                )}
-              </div>
-              {stanceObj?.updated_at && (
-                <span className="tabular-nums text-[11.5px] text-[var(--ink-muted)]">
-                  {String(stanceObj.updated_at)}
-                </span>
-              )}
-            </div>
-            <p className="mt-1.5 text-[13.5px] font-medium leading-relaxed text-[var(--ink-primary)]">
-              {typeof stance === 'string' ? stance : String(stanceObj?.thesis || '')}
-            </p>
-            {stanceObj?.falsifier && (
-              <p className="mt-1 text-[12px] text-[var(--ink-secondary)]">
-                <span className="font-medium text-[var(--assumption)]">跟踪与证伪：</span>
-                {String(stanceObj.falsifier)}
-              </p>
+                保存修改
+              </Button>
             )}
-          </div>
-        )}
-
-        {selectedKind === 'document' && (
-          <div className="max-w-[1260px]">
-            <div className="mb-4 flex max-w-[840px] items-center justify-end gap-2">
-              {editing && (
-                <Button
-                  variant="primary"
-                  size="sm"
-                  loading={saving}
-                  isDisabled={draftContent === docContent}
-                  onPress={() => handleSaveDoc()}
-                >
-                  保存
-                </Button>
-              )}
+            {selectedKind === 'document' && (
               <Button
                 variant="secondary"
                 size="sm"
-                icon={editing ? <Eye className="h-3.5 w-3.5" /> : <Edit3 className="h-3.5 w-3.5" />}
+                icon={editing ? <RiEyeLine className="size-3.5" /> : <RiEditLine className="size-3.5" />}
                 onPress={() => {
                   if (!editing) setDraftContent(docContent);
                   setEditing(!editing);
@@ -426,12 +306,59 @@ export function ResearchSurface({
               >
                 {editing ? '退出编辑' : '编辑文稿'}
               </Button>
-            </div>
+            )}
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<RiAddLine className="size-3.5" />}
+              onPress={() => setNewDocOpen(true)}
+            >
+              新建文稿
+            </Button>
+          </div>
+        </div>
 
+        {/* Core Thesis Callout Card (BoardUI Nested Soft Surface) */}
+        {(stanceObj || typeof stance === 'string') && selectedKind === 'document' && !editing && (
+          <div className="mb-7 rounded-3xl bg-background-secondary-default p-2">
+            <div className="rounded-2xl bg-background-inner-default px-5 py-4 shadow-card">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="size-2 rounded-full bg-accent-500" />
+                  <span className="text-caption-1-semibold text-accent-600 dark:text-accent-400">
+                    核心观点 · {stanceObj?.direction || '当前判断'}
+                  </span>
+                  {stanceObj?.conviction && (
+                    <span className="rounded-full bg-background-secondary-default px-2 py-0.5 text-caption-2-medium text-text-secondary">
+                      把握度：{String(stanceObj.conviction)}
+                    </span>
+                  )}
+                </div>
+                {stanceObj?.updated_at && (
+                  <span className="tabular-nums text-caption-2-regular text-text-tertiary">
+                    更新于 {String(stanceObj.updated_at)}
+                  </span>
+                )}
+              </div>
+              <p className="mt-2 text-body-medium leading-relaxed text-text-primary">
+                {typeof stance === 'string' ? stance : String(stanceObj?.thesis || '')}
+              </p>
+              {stanceObj?.falsifier && (
+                <p className="mt-1.5 text-caption-1-regular text-text-secondary">
+                  <span className="font-semibold text-indigo-600 dark:text-indigo-400">跟踪与证伪：</span>
+                  {String(stanceObj.falsifier)}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+
+        {selectedKind === 'document' && (
+          <div>
             {conflictInfo && (
-              <div className="mb-4 flex max-w-[840px] items-center justify-between gap-4 rounded-[10px] border border-[var(--assumption)] bg-[var(--assumption-soft)] px-4 py-3 text-[12.5px]">
-                <div className="flex items-center gap-2 text-[var(--ink-primary)]">
-                  <AlertTriangle className="h-4 w-4 shrink-0 text-[var(--assumption)]" />
+              <div className="mb-5 flex items-center justify-between gap-4 rounded-2xl bg-status-yellow-background/60 px-4 py-3 text-body-2-regular">
+                <div className="flex items-center gap-2 text-text-primary">
+                  <RiAlertLine className="size-4 shrink-0 text-amber-600" />
                   <span>该文稿在外部已被修改，请选择要保留的版本。</span>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
@@ -458,15 +385,15 @@ export function ResearchSurface({
               </div>
             )}
 
-            <div className={editing ? 'grid grid-cols-1 gap-6 xl:grid-cols-2' : 'max-w-[840px]'}>
+            <div className={editing ? 'grid grid-cols-1 gap-6 xl:grid-cols-2' : ''}>
               {editing && (
-                <div>
+                <div className="rounded-3xl bg-background-secondary-default p-2">
                   <textarea
                     value={draftContent}
                     onChange={(e) => setDraftContent(e.target.value)}
                     spellCheck={false}
                     aria-label="研究文稿编辑器"
-                    className="h-[680px] w-full resize-y rounded-[12px] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-4 font-mono text-[13px] leading-relaxed text-[var(--ink-primary)] focus:border-[var(--accent)] focus:outline-none"
+                    className="h-[680px] w-full resize-y rounded-2xl bg-background-inner-default p-4 font-mono text-[13px] leading-relaxed text-text-primary shadow-card focus:ring-2 focus:ring-accent-500 focus:outline-none"
                   />
                 </div>
               )}
@@ -493,7 +420,7 @@ export function ResearchSurface({
                             onClick={() => {
                               if (hit?.source) onOpenCitation(hit.source, hit.anchor ?? null);
                             }}
-                            className="mx-0.5 inline-flex cursor-pointer items-center gap-1 rounded-[5px] border border-[var(--accent)]/25 bg-[var(--accent-soft)] px-1.5 py-0 text-[11.5px] font-medium text-[var(--accent)] align-baseline transition-colors hover:border-[var(--accent)]"
+                            className="mx-0.5 inline-flex cursor-pointer items-center gap-1 rounded-full bg-accent-100 px-2 py-0.5 text-[11.5px] font-medium text-accent-700 align-baseline transition-colors hover:bg-accent-200 dark:bg-accent-950 dark:text-accent-300"
                           >
                             <span>{hit?.anchor?.label || `${sid}`} ↗</span>
                           </button>
@@ -522,20 +449,16 @@ export function ResearchSurface({
         )}
 
         {selectedKind === 'table' && tableView && (
-          <div className="max-w-[1080px]">
-            <DataTableView
-              columns={tableView.columns}
-              rows={tableView.rows}
-              metadata={tableView.metadata}
-              maxHeight={620}
-            />
-          </div>
+          <DataTableView
+            columns={tableView.columns}
+            rows={tableView.rows}
+            metadata={tableView.metadata}
+            maxHeight={620}
+          />
         )}
 
         {selectedKind === 'chart' && chartView && (
-          <div className="max-w-[920px]">
-            <StandaloneChartView spec={chartView.spec} table={chartView.table} />
-          </div>
+          <StandaloneChartView spec={chartView.spec} table={chartView.table} />
         )}
       </div>
 
@@ -547,7 +470,7 @@ export function ResearchSurface({
       >
         <div className="space-y-4">
           <div>
-            <label className="block text-[12.5px] font-medium text-[var(--ink-secondary)]">
+            <label className="block text-caption-1-medium text-text-secondary">
               标题
             </label>
             <input
@@ -555,11 +478,11 @@ export function ResearchSurface({
               value={newDocTitle}
               onChange={(e) => setNewDocTitle(e.target.value)}
               placeholder="例如：四季度渠道库存与下游排产核实"
-              className="mt-1 w-full rounded-[7px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[13.5px]"
+              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-[12.5px] font-medium text-[var(--ink-secondary)]">
+            <label className="block text-caption-1-medium text-text-secondary">
               文件名（英文或拼音）
             </label>
             <input
@@ -567,7 +490,7 @@ export function ResearchSurface({
               value={newDocSlug}
               onChange={(e) => setNewDocSlug(e.target.value)}
               placeholder="例如：channel_check_2026q4"
-              className="mt-1 w-full rounded-[7px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono text-[13px]"
+              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 font-mono text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">

@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { toPng } from 'html-to-image';
-import { Check, Download } from 'lucide-react';
+import { RiCheckLine, RiDownload2Line } from '@remixicon/react';
 import { Button } from '../ui/Button';
 import { useStudioToast } from '../ui/ToastProvider';
 
@@ -17,6 +17,11 @@ interface ChartCardProps {
   children: ReactNode;
 }
 
+/**
+ * BoardUI surface-on-surface chart container:
+ * Soft matte outer shell (bg-background-secondary-default rounded-3xl p-2)
+ * framing a crisp pure-white plot canvas (bg-background-inner-default rounded-2xl p-5 shadow-card).
+ */
 export function ChartCard({
   title,
   subtitle,
@@ -38,10 +43,10 @@ export function ChartCard({
     if (!cardRef.current || exporting) return;
     setExporting(true);
     try {
-      const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg-surface').trim() || '#ffffff';
+      const isDark = document.documentElement.classList.contains('dark');
       const dataUrl = await toPng(cardRef.current, {
         pixelRatio: 3,
-        backgroundColor: bg,
+        backgroundColor: isDark ? '#121212' : '#ffffff',
         filter: (node) => !(node instanceof HTMLElement && node.dataset.exportIgnore === 'true'),
       });
       const link = document.createElement('a');
@@ -60,83 +65,59 @@ export function ChartCard({
   return (
     <figure
       ref={cardRef}
-      className="studio-squircle m-0 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5"
-      style={{ boxShadow: 'var(--shadow-card)' }}
+      className="m-0 rounded-3xl bg-background-secondary-default p-2"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
+      {/* Top Header Strip — single clean row alignment */}
+      <div className="flex items-start justify-between gap-3 px-3.5 pt-2.5 pb-3">
+        <div className="min-w-0 flex-1 space-y-0.5">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink-primary)]">
+            <h3 className="text-headline-semibold text-text-primary">
               {title}
             </h3>
             {unitLabel && (
-              <span className="text-[12px] font-normal text-[var(--ink-tertiary)]">
-                · {unitLabel}
+              <span className="whitespace-nowrap rounded-full bg-background-inner-default px-2 py-0.5 text-caption-2-medium text-text-secondary shadow-2xs">
+                {unitLabel}
               </span>
             )}
             {badge && (
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-[5px] px-2 py-0.5 text-[11px] font-medium ${
-                  badge.tone === 'pinned'
-                    ? 'bg-[var(--assumption-soft)] text-[var(--assumption)]'
-                    : badge.tone === 'live'
-                      ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-                      : 'bg-[var(--bg-subtle)] text-[var(--ink-secondary)]'
-                }`}
-              >
-                <span
-                  className="h-1.5 w-1.5 rounded-full"
-                  style={{
-                    backgroundColor:
-                      badge.tone === 'pinned'
-                        ? 'var(--assumption)'
-                        : badge.tone === 'live'
-                          ? 'var(--accent)'
-                          : 'var(--ink-tertiary)',
-                  }}
-                />
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-accent-100 px-2.5 py-0.5 text-caption-2-semibold text-accent-700 dark:bg-accent-950 dark:text-accent-300">
+                <span className="size-1.5 rounded-full bg-accent-500" />
                 {badge.label}
               </span>
             )}
           </div>
-          {subtitle && <p className="text-[12.5px] text-[var(--ink-secondary)]">{subtitle}</p>}
+          {subtitle && <p className="text-body-2-regular text-text-secondary">{subtitle}</p>}
           {takeaway && (
-            <p className="pt-0.5 text-[12.5px] font-medium text-[var(--ink-primary)]">
+            <p className="pt-0.5 text-body-2-medium text-text-primary">
               {takeaway}
             </p>
           )}
         </div>
 
-        <div className="flex items-center gap-2.5" data-export-ignore="true">
+        <div className="flex shrink-0 items-center gap-2 pt-0.5" data-export-ignore="true">
           {hasForecastSplit && (
-            <div className="flex items-center gap-3 text-[11.5px] text-[var(--ink-tertiary)]">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="inline-block h-2.5 w-2.5 rounded-[2px] bg-[var(--chart-series-1)]" />
+            <div className="hidden items-center gap-2.5 whitespace-nowrap rounded-full bg-background-inner-default px-2.5 py-1 text-caption-2-medium text-text-secondary shadow-2xs sm:inline-flex">
+              <span className="inline-flex items-center gap-1">
+                <span className="inline-block size-2 rounded-[3px] bg-blue-500" />
                 实际
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span
-                  className="inline-block h-2.5 w-2.5 rounded-[2px] border border-[var(--chart-series-1)]"
-                  style={{
-                    backgroundImage:
-                      'repeating-linear-gradient(-45deg, transparent, transparent 2px, var(--chart-series-1) 2px, var(--chart-series-1) 3.2px)',
-                  }}
-                />
+              <span className="inline-flex items-center gap-1">
+                <span className="inline-block size-2 rounded-[3px] border-t-2 border-blue-500 bg-blue-500/20" />
                 预测
               </span>
             </div>
           )}
           {headerRight}
           <Button
-            variant="ghost"
+            variant="secondary"
             size="xs"
             loading={exporting}
             onPress={handleExport}
             icon={
               exported ? (
-                <Check className="h-3.5 w-3.5 text-[var(--positive)]" />
+                <RiCheckLine className="size-3.5 text-emerald-500" />
               ) : (
-                <Download className="h-3.5 w-3.5" />
+                <RiDownload2Line className="size-3.5" />
               )
             }
           >
@@ -145,13 +126,16 @@ export function ChartCard({
         </div>
       </div>
 
-      <div className="mt-4">{children}</div>
+      {/* Inner Crisp White Plot Canvas */}
+      <div className="rounded-2xl bg-background-inner-default p-5 shadow-card">
+        {children}
 
-      {sourceNote && (
-        <figcaption className="mt-3 flex items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-2.5 text-[11px] text-[var(--ink-muted)]">
-          <span>{sourceNote}</span>
-        </figcaption>
-      )}
+        {sourceNote && (
+          <div className="mt-4 flex items-center justify-between border-t border-separator-border pt-2.5 text-caption-2-regular text-text-tertiary">
+            <span>{sourceNote}</span>
+          </div>
+        )}
+      </div>
     </figure>
   );
 }
