@@ -1,0 +1,39 @@
+[project]
+name = "research-studio"
+version = "0.1.0"
+description = "File-native fundamental investment research studio for humans and external AI agents"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "research-data",
+  "studio-core",
+]
+
+[project.scripts]
+studio = "studio_core.cli:main"
+research-data = "research_data.cli:main"
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3,<10",
+  "ruff>=0.9",
+  "httpx>=0.28,<1",
+]
+
+[tool.uv.sources]
+research-data = { workspace = true }
+studio-core = { workspace = true }
+
+[tool.uv.workspace]
+members = [
+  "packages/data-engine",
+  "packages/studio-core",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 108
+target-version = "py312"

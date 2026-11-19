@@ -1,0 +1,47 @@
+# Python & uv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.uv-cache/
+
+# Node & Frontend
+node_modules/
+dist/
+apps/studio-web/dist/
+apps/studio-web/.vite/
+*.tsbuildinfo
+
+# Secrets & Local Config
+.env
+.env.*
+!.env.example
+
+# Runtime Data & Databases (NEVER commit market caches, DBs, or locks)
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.duckdb
+*.duckdb.wal
+*.lock
+.studio.lock
+workspace/
+cache/
+tmp/
+.scratch/
+backups/
+restored/
+
+# Parquet / Binary Originals (allowed only inside tests/fixtures/)
+*.parquet
+!tests/fixtures/**/*.parquet
+*.pdf
+!tests/fixtures/**/*.pdf
+
+# OS / Editor
+.DS_Store
+Thumbs.db
