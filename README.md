@@ -9,3 +9,22 @@
 - `scripts/new-showcase.ps1`：内容创作专用 `showcase/*` 独立 `git worktree` 创建脚本
 
 详细架构契约与多模型分工规范请先阅读 [AGENTS.md](AGENTS.md) 与 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
+
+## Stage 1 数据入口
+
+```powershell
+uv sync --python D:\Project\.python-runtime\cpython-3.12.12-windows-x86_64-none\python.exe --cache-dir D:\Project\.uv-cache
+uv run studio data catalog
+uv run studio data search 837023
+uv run studio data fetch --dataset bars --instrument NVDA --start 2025-10-09 --end 2025-10-16
+uv run studio data query --dataset bars --instrument NVDA --start 2025-10-09 --end 2025-10-16
+uv run studio serve
+```
+
+本地 API 使用 `http://127.0.0.1:8765/api/v1/data`。请求格式见 [OpenAPI 契约](docs/openapi.v1.json)。缓存默认位于 `D:\Research_Cache`，可通过 `RESEARCH_CACHE_DIR`、`--cache-dir` 或兼容参数 `--data-home` 指定。
+
+`query` 只读缓存。`fetch` 使用按窗口查询的免费来源，返回 `coverage`、`missing`、`provider_used` 和来源尝试结果。财务查询可指定 `section` 为 `quarterly`、`annual`、`half_year` 或 `ttm`。使用 `pit_mode=as_filed` 时传入 `as_of`，查询只选择有可核对披露时间的口径。东财港股三表摘要缺少可靠的披露版本时间，适用于 `latest` 查询。
+
+`research-data query --input request.json --output result.json` 返回 `financial-data/2` JSON。旧的 `personal_advanced` profile 映射为 `personal_free`。公开演示使用 `free_demo`，数据清单和分片按 profile 隔离。
+
+SEC 请求读取进程环境中的 `EDGAR_IDENTITY`。Tiingo、Finnhub 和 EIA 的连接状态可通过 `catalog` 查看。真实窗口验证见 [verify-research-studio](.cursor/skills/verify-research-studio/SKILL.md)。
