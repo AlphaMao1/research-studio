@@ -28,6 +28,7 @@ apps/studio-web/.vite/
 *.duckdb
 *.duckdb.wal
 *.lock
+!uv.lock
 .studio.lock
 workspace/
 cache/
