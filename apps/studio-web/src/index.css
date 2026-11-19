@@ -1,0 +1,472 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Research Studio — Editorial Precision Token Spine (OKLCH + light-dark)
+   92% Warm Stone Neutral · Single Oxford-Teal Accent · Tabular Figures
+   ========================================================================== */
+
+:root {
+  /* Layer 1: Primitives — Warm Stone Neutral Ramp (Hue 72, subtle paper tint) */
+  --stone-25: oklch(98.8% 0.004 72);
+  --stone-50: oklch(97.6% 0.006 72);
+  --stone-100: oklch(95.2% 0.008 72);
+  --stone-150: oklch(92.4% 0.009 72);
+  --stone-200: oklch(88.8% 0.010 72);
+  --stone-300: oklch(81.5% 0.011 72);
+  --stone-400: oklch(68.5% 0.012 72);
+  --stone-500: oklch(55.5% 0.012 72);
+  --stone-600: oklch(43.5% 0.011 72);
+  --stone-700: oklch(33.0% 0.010 72);
+  --stone-800: oklch(24.0% 0.008 72);
+  --stone-850: oklch(20.0% 0.007 72);
+  --stone-900: oklch(16.8% 0.006 72);
+  --stone-950: oklch(13.5% 0.005 72);
+
+  /* Brand Accent — Deep Oxford Slate-Teal (institutional precision, never generic blue) */
+  --teal-light: oklch(44% 0.105 215);
+  --teal-light-hover: oklch(38% 0.105 215);
+  --teal-light-soft: oklch(95% 0.024 215);
+  --teal-dark: oklch(74% 0.11 210);
+  --teal-dark-hover: oklch(80% 0.11 210);
+  --teal-dark-soft: oklch(24% 0.038 215);
+
+  /* Forecast / Working Assumption Accent — Warm Editorial Ochre */
+  --ochre-light: oklch(55% 0.135 65);
+  --ochre-light-soft: oklch(95.5% 0.032 72);
+  --ochre-dark: oklch(78% 0.13 72);
+  --ochre-dark-soft: oklch(25% 0.042 68);
+
+  /* Semantic Status & Dataviz Diverging Endpoints (Colorblind-safe Okabe-Ito aligned) */
+  --pos-light: oklch(47% 0.13 160);
+  --pos-dark: oklch(73% 0.13 160);
+  --neg-light: oklch(52% 0.165 28);
+  --neg-dark: oklch(71% 0.155 28);
+
+  /* Typography Stacks */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-serif: 'Newsreader', 'Source Serif 4', 'Songti SC', 'STSong', Georgia, serif;
+  --font-mono: 'JetBrains Mono', 'Geist Mono', 'Cascadia Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Radii Scale (varied intentionally: 6px inputs, 10px cards, 14px modals) */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  /* Layer 2: Light defaults + prefers-color-scheme fallback */
+  --bg-canvas: var(--stone-25);
+  --bg-sidebar: var(--stone-50);
+  --bg-surface: #ffffff;
+  --bg-subtle: var(--stone-100);
+  --bg-hover: oklch(94.5% 0.008 72);
+
+  --ink-primary: var(--stone-900);
+  --ink-secondary: var(--stone-600);
+  --ink-tertiary: var(--stone-500);
+  --ink-muted: var(--stone-400);
+
+  --border-hairline: var(--stone-150);
+  --border-strong: var(--stone-200);
+
+  --accent: var(--teal-light);
+  --accent-hover: var(--teal-light-hover);
+  --accent-soft: var(--teal-light-soft);
+  --accent-contrast: #ffffff;
+
+  --assumption: var(--ochre-light);
+  --assumption-soft: var(--ochre-light-soft);
+  --positive: var(--pos-light);
+  --negative: var(--neg-light);
+
+  --chart-series-1: oklch(42% 0.105 215);
+  --chart-series-2: oklch(58% 0.135 58);
+  --chart-series-3: oklch(52% 0.115 162);
+  --chart-series-4: oklch(50% 0.12 310);
+  --chart-grid: oklch(92% 0.006 72);
+  --chart-hatch-bg: oklch(95% 0.018 215);
+
+  --shadow-card: 0 1px 2px rgb(22 21 19 / 0.04), 0 4px 14px -4px rgb(22 21 19 / 0.045);
+  --shadow-overlay: 0 12px 36px -8px rgb(15 14 12 / 0.22), 0 2px 8px rgb(15 14 12 / 0.08);
+
+  --scrollbar-thumb: var(--stone-400);
+  --scrollbar-track: transparent;
+
+  @media (prefers-color-scheme: dark) {
+    --bg-canvas: var(--stone-900);
+    --bg-sidebar: var(--stone-950);
+    --bg-surface: var(--stone-850);
+    --bg-subtle: var(--stone-800);
+    --bg-hover: oklch(26% 0.009 72);
+
+    --ink-primary: var(--stone-50);
+    --ink-secondary: var(--stone-300);
+    --ink-tertiary: var(--stone-400);
+    --ink-muted: var(--stone-500);
+
+    --border-hairline: oklch(26.5% 0.008 72);
+    --border-strong: oklch(33% 0.010 72);
+
+    --accent: var(--teal-dark);
+    --accent-hover: var(--teal-dark-hover);
+    --accent-soft: var(--teal-dark-soft);
+    --accent-contrast: var(--stone-950);
+
+    --assumption: var(--ochre-dark);
+    --assumption-soft: var(--ochre-dark-soft);
+    --positive: var(--pos-dark);
+    --negative: var(--neg-dark);
+
+    --chart-series-1: oklch(73% 0.11 210);
+    --chart-series-2: oklch(76% 0.135 65);
+    --chart-series-3: oklch(72% 0.12 162);
+    --chart-series-4: oklch(72% 0.12 310);
+    --chart-grid: oklch(25.5% 0.007 72);
+    --chart-hatch-bg: oklch(24% 0.025 215);
+
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.32), 0 6px 18px -6px rgb(0 0 0 / 0.42);
+    --shadow-overlay: 0 18px 44px -8px rgb(0 0 0 / 0.65);
+
+    --scrollbar-thumb: var(--stone-600);
+  }
+
+  /* Modern CSS light-dark() bound directly to computed color-scheme */
+  @supports (color: light-dark(white, black)) {
+    --bg-canvas: light-dark(var(--stone-25), var(--stone-900));
+    --bg-sidebar: light-dark(var(--stone-50), var(--stone-950));
+    --bg-surface: light-dark(#ffffff, var(--stone-850));
+    --bg-subtle: light-dark(var(--stone-100), var(--stone-800));
+    --bg-hover: light-dark(oklch(94.5% 0.008 72), oklch(26% 0.009 72));
+
+    --ink-primary: light-dark(var(--stone-900), var(--stone-50));
+    --ink-secondary: light-dark(var(--stone-600), var(--stone-300));
+    --ink-tertiary: light-dark(var(--stone-500), var(--stone-400));
+    --ink-muted: light-dark(var(--stone-400), var(--stone-500));
+
+    --border-hairline: light-dark(var(--stone-150), oklch(26.5% 0.008 72));
+    --border-strong: light-dark(var(--stone-200), oklch(33% 0.010 72));
+
+    --accent: light-dark(var(--teal-light), var(--teal-dark));
+    --accent-hover: light-dark(var(--teal-light-hover), var(--teal-dark-hover));
+    --accent-soft: light-dark(var(--teal-light-soft), var(--teal-dark-soft));
+    --accent-contrast: light-dark(#ffffff, var(--stone-950));
+
+    --assumption: light-dark(var(--ochre-light), var(--ochre-dark));
+    --assumption-soft: light-dark(var(--ochre-light-soft), var(--ochre-dark-soft));
+    --positive: light-dark(var(--pos-light), var(--pos-dark));
+    --negative: light-dark(var(--neg-light), var(--neg-dark));
+
+    --chart-series-1: light-dark(oklch(42% 0.105 215), oklch(73% 0.11 210));
+    --chart-series-2: light-dark(oklch(58% 0.135 58), oklch(76% 0.135 65));
+    --chart-series-3: light-dark(oklch(52% 0.115 162), oklch(72% 0.12 162));
+    --chart-series-4: light-dark(oklch(50% 0.12 310), oklch(72% 0.12 310));
+    --chart-grid: light-dark(oklch(92% 0.006 72), oklch(25.5% 0.007 72));
+    --chart-hatch-bg: light-dark(oklch(95% 0.018 215), oklch(24% 0.025 215));
+
+    --scrollbar-thumb: light-dark(var(--stone-400), var(--stone-600));
+  }
+
+  /* MANDATORY: Viewport-wide color-scheme following <meta name="color-scheme"> override */
+  color-scheme: light dark;
+  accent-color: var(--accent);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Native accessible <dialog> with ::backdrop */
+dialog.studio-dialog {
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-overlay);
+  max-width: min(560px, calc(100vw - 32px));
+  width: 100%;
+}
+
+dialog.studio-dialog::backdrop {
+  background: rgb(12 12 11 / 0.45);
+  backdrop-filter: blur(3px);
+}
+
+/* Brand-Consistent Native Range Slider (separate WebKit / Firefox rules per modern-web-guidance) */
+input[type="range"].studio-slider {
+  --slider-track-size: 5px;
+  --slider-thumb-size: 15px;
+  --slider-track-radius: 999px;
+  --slider-thumb-radius: 50%;
+  --slider-track-color: var(--border-strong);
+  --slider-fill-color: var(--accent);
+  --slider-thumb-color: var(--accent);
+  --slider-direction: to right;
+  --attr-min: attr(min type(<number>), 0);
+  --attr-max: attr(max type(<number>), 100);
+  --control-value: attr(value type(<number>), 50);
+  --slider-progress: calc(
+    progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%
+  );
+
+  appearance: none;
+  inline-size: 100%;
+  block-size: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+@supports not (opacity: progress(1, 0, 100)) {
+  input[type="range"].studio-slider {
+    --slider-progress: calc(
+      (var(--control-value) - var(--attr-min)) /
+      max(0.000001, (var(--attr-max) - var(--attr-min))) * 100%
+    );
+  }
+}
+
+input[type="range"].studio-slider::-webkit-slider-runnable-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: linear-gradient(
+    var(--slider-direction),
+    var(--slider-fill-color) var(--slider-progress),
+    var(--slider-track-color) var(--slider-progress)
+  );
+}
+
+input[type="range"].studio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+  border: 2px solid var(--bg-surface);
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}
+
+input[type="range"].studio-slider::-moz-range-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-track-color);
+}
+
+input[type="range"].studio-slider::-moz-range-progress {
+  block-size: var(--slider-track-size);
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-fill-color);
+}
+
+input[type="range"].studio-slider::-moz-range-thumb {
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  border: 2px solid var(--bg-surface);
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+}
+
+input[type="range"].studio-slider:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Responsive & Sortable Data Table (container-query + sticky header + aria-sort) */
+.studio-table-region {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.studio-table-region:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+table.studio-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+table.studio-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--bg-subtle);
+}
+
+table.studio-table th {
+  font-weight: 500;
+  color: var(--ink-secondary);
+  border-block-end: 1px solid var(--border-strong);
+  padding: 9px 14px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+table.studio-table th:has(> button) {
+  padding: 0;
+}
+
+table.studio-table th > button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  width: 100%;
+  min-height: 36px;
+  padding: 9px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+table.studio-table th[data-numeric="true"],
+table.studio-table td[data-numeric="true"] {
+  text-align: right;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+table.studio-table th[data-numeric="true"] > button {
+  justify-content: flex-end;
+}
+
+table.studio-table th[aria-sort] {
+  color: var(--ink-primary);
+}
+
+table.studio-table td,
+table.studio-table tbody th {
+  padding: 9px 14px;
+  border-block-end: 1px solid var(--border-hairline);
+  color: var(--ink-primary);
+}
+
+table.studio-table tbody tr:last-child td,
+table.studio-table tbody tr:last-child th {
+  border-block-end: 0;
+}
+
+table.studio-table tbody tr:hover td,
+table.studio-table tbody tr:hover th {
+  background: var(--bg-hover);
+}
+
+table.studio-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--bg-surface);
+  font-weight: 500;
+}
+
+/* Editorial Markdown Prose */
+.studio-prose {
+  color: var(--ink-primary);
+  font-size: 15px;
+  line-height: 1.72;
+  max-width: 74ch;
+}
+
+.studio-prose h1 {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+  margin: 0 0 16px;
+}
+
+.studio-prose h2 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 30px 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.studio-prose h3 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 20px 0 8px;
+}
+
+.studio-prose p {
+  margin: 0 0 14px;
+}
+
+.studio-prose ul,
+.studio-prose ol {
+  margin: 0 0 16px;
+  padding-inline-start: 20px;
+}
+
+.studio-prose li {
+  margin-bottom: 6px;
+}
+
+.studio-prose blockquote {
+  margin: 16px 0;
+  padding: 10px 16px;
+  border-inline-start: 2.5px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--ink-primary);
+}
+
+.studio-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--bg-subtle);
+}
+
+.sr-only-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

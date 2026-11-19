@@ -1,8 +1,12 @@
 """Local HTTP surface for the shared Research Studio services."""
 
+import os
+from pathlib import Path
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from research_data.metrics import MetricError
 from research_data.transport import SourceError
 
@@ -10,8 +14,10 @@ from ..workspace import Workspace, WorkspaceError
 from .data import router as data_router
 from .projects import router as project_router
 
+DEFAULT_WEB_DIST = Path(__file__).resolve().parents[5] / "apps" / "studio-web" / "dist"
 
-def create_app(cache_dir=None, workspace_dir=None):
+
+def create_app(cache_dir=None, workspace_dir=None, web_dist_dir=None):
     app = FastAPI(title="Research Studio", version="1.0.0")
     app.state.cache_dir = cache_dir
     app.state.workspace = Workspace(workspace_dir)
@@ -49,6 +55,10 @@ def create_app(cache_dir=None, workspace_dir=None):
     def metric_error(request: Request, error: MetricError):
         status = {"metric_not_found": 404, "version_conflict": 409}.get(str(error), 422)
         return JSONResponse(status_code=status, content={"error": {"code": str(error)}})
+
+    dist_path = Path(web_dist_dir or os.environ.get("STUDIO_WEB_DIST_DIR") or DEFAULT_WEB_DIST)
+    if (dist_path / "index.html").is_file():
+        app.mount("/", StaticFiles(directory=dist_path, html=True), name="studio_web")
 
     return app
 
