@@ -1,17 +1,34 @@
 """Local HTTP surface for the shared Research Studio services."""
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from research_data.metrics import MetricError
 from research_data.transport import SourceError
 
-from .data import router
+from ..workspace import Workspace, WorkspaceError
+from .data import router as data_router
+from .projects import router as project_router
 
 
-def create_app(cache_dir=None):
+def create_app(cache_dir=None, workspace_dir=None):
     app = FastAPI(title="Research Studio", version="1.0.0")
     app.state.cache_dir = cache_dir
-    app.include_router(router, prefix="/api/v1/data")
+    app.state.workspace = Workspace(workspace_dir)
+    app.include_router(data_router, prefix="/api/v1/data")
+    app.include_router(project_router, prefix="/api/v1/projects")
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origin_regex=r"http://(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?",
+        allow_methods=["GET", "HEAD", "POST", "PUT", "DELETE"],
+        allow_headers=["Content-Type", "If-Match", "If-Range", "Range"],
+        expose_headers=["ETag", "Content-Range", "Accept-Ranges"],
+    )
+
+    @app.exception_handler(WorkspaceError)
+    def workspace_error(request: Request, error: WorkspaceError):
+        headers = {"ETag": f'"{error.latest.etag}"'} if error.latest else {}
+        return JSONResponse(status_code=error.status, content=error.payload(), headers=headers)
 
     @app.exception_handler(ValueError)
     def invalid_request(request: Request, error: ValueError):

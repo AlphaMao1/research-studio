@@ -159,7 +159,7 @@ def test_openapi_export_matches_running_contract():
     path = Path(__file__).resolve().parents[1] / "docs" / "openapi.v1.json"
     contract = json.loads(path.read_text(encoding="utf-8"))
     assert contract == create_app().openapi()
-    assert set(contract["paths"]) == {
+    assert {path for path in contract["paths"] if path.startswith("/api/v1/data/")} == {
         f"/api/v1/data/{path}"
         for path in (
             "catalog",

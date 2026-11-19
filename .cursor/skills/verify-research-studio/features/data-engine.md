@@ -22,7 +22,7 @@ Fetch a bounded financial-data window, query the resulting cache, and retrieve o
 Preconditions: the workspace is installed, the network is reachable, and EDGAR_IDENTITY is available for SEC.
 
 - Run uv run python .cursor/skills/verify-research-studio/verify_data.py. Read the doctor check and per-case results.
-- The helper checks 688008.SH and 920123 across the market-code cutover, NVDA without Tiingo, Tencent in HKD and CNY, 00016.HK's non-calendar semi-annual H2, TTM and missing quarters, plus CNInfo/HKEXnews/SEC original filing digests.
+- The helper checks overlapping forward-adjustment windows for 688008.SH, the 837023 to 920123 code cutover, NVDA without Tiingo, Tencent in HKD and CNY, 00016.HK's non-calendar semi-annual H2, TTM and missing quarters, plus CNInfo/HKEXnews/SEC original filing digests.
 - It reads rows from both processes, hashes downloaded originals and active Parquet partitions, checks for persistent DuckDB files, and checks cleanup.
 
 ## Gotchas
