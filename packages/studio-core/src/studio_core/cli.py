@@ -1,29 +1,356 @@
-"""Research Studio command line."""
+"""Research Studio command line. Commands call the same services as HTTP."""
 
 import argparse
+import asyncio
+import json
 import sys
+from contextlib import aclosing
+from pathlib import Path
 
+from pydantic import ValidationError
 from research_data.cli import main as data_main
+
+from .contracts import (
+    CompareCase,
+    CompareRequest,
+    PinRequest,
+    ProjectInit,
+    ResolveRequest,
+    RunRequest,
+    SourceAdd,
+    TableImport,
+    TableQuery,
+)
+from .events import watch
+from .modeling import Model, pin
+from .tables import import_table, query_rows
+from .views import add_source, resolve, show_project
+from .workspace import Workspace, WorkspaceError, asset_kind, identifier
+
+
+def emit(value, *, stream=None, pretty=True):
+    target = stream or sys.stdout
+    if hasattr(target, "reconfigure") and target.encoding != "utf-8":
+        target.reconfigure(encoding="utf-8")
+    print(
+        json.dumps(value, indent=2 if pretty else None, ensure_ascii=False, allow_nan=False),
+        file=target,
+        flush=True,
+    )
+
+
+def location(parser):
+    parser.add_argument(
+        "--workspace-dir",
+        "--workspace",
+        default=argparse.SUPPRESS,
+        help="Research workspace (otherwise RESEARCH_WORKSPACE_DIR)",
+    )
+    parser.add_argument(
+        "--cache-dir",
+        "--data-home",
+        default=argparse.SUPPRESS,
+        help="Stage 1 cache (otherwise RESEARCH_CACHE_DIR)",
+    )
+
+
+def payload_argument(parser):
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--json", dest="json_body", help="Inline JSON request")
+    group.add_argument("--file", type=Path, help="Read request from a file; use - for stdin")
+
+
+def etag_argument(parser):
+    parser.add_argument("--expected-etag", "--if-match")
+
+
+def model_options(parser):
+    parser.add_argument("--scenario", "--scenario-id", default=None)
+    parser.add_argument("--overrides", help="JSON assumption values")
+    parser.add_argument("--set", action="append", metavar="ID=VALUE", default=[])
+
+
+def parser_for_cli():
+    parser = argparse.ArgumentParser(prog="studio")
+    location(parser)
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("data", help="查询缓存和显式拉取市场数据")
+    server = commands.add_parser("serve", help="启动本地数据和项目 API")
+    location(server)
+    server.add_argument("--host", default="127.0.0.1")
+    server.add_argument("--port", type=int, default=8765)
+
+    def group(name, help_text):
+        parent = commands.add_parser(name, help=help_text)
+        location(parent)
+        subcommands = parent.add_subparsers(dest="operation", required=True)
+
+        def command(operation, *positionals):
+            leaf = subcommands.add_parser(operation)
+            location(leaf)
+            for positional in positionals:
+                leaf.add_argument(positional)
+            return leaf
+
+        return command
+
+    project = group("project", "列出、创建、检查和监听研究项目")
+    project("list")
+    init = project("init")
+    init.add_argument("slug", nargs="?")
+    init.add_argument("--title")
+    payload_argument(init)
+    project("show", "pid")
+    project("check", "pid")
+    project("watch", "pid")
+
+    assets = group("asset", "读取和编辑项目资产")
+    assets("get", "pid", "aid")
+    put = assets("put", "pid", "aid")
+    payload_argument(put)
+    put.add_argument("--csv-file", type=Path)
+    put.add_argument("--meta-file", type=Path)
+    etag_argument(put)
+    etag_argument(assets("delete", "pid", "aid"))
+
+    tables = group("table", "导入本地缓存和查询项目表")
+    import_ = tables("import", "pid", "table_id")
+    import_.add_argument("--title")
+    payload_argument(import_)
+    etag_argument(import_)
+    rows = tables("rows", "pid", "table_id")
+    payload_argument(rows)
+    rows.add_argument("--limit", type=int)
+    rows.add_argument("--offset", type=int)
+    rows.add_argument("--columns", help="Comma-separated col_ids")
+    rows.add_argument("--filters", help="JSON equality filters or filter clauses")
+
+    sources = group("source", "保存和查看来源及锚点")
+    source = sources("add", "pid", "source_id")
+    payload_argument(source)
+    for flag in ("title", "type", "url", "library-sha256", "library-path", "published-at"):
+        source.add_argument(f"--{flag}")
+    etag_argument(source)
+    sources("show", "pid", "source_id")
+
+    models = group("model", "运行、对照和固定经营推演")
+    run = models("run", "pid", "model_id")
+    payload_argument(run)
+    model_options(run)
+    run.add_argument("--waterfall", action="append", metavar="NODE_ID")
+    compare = models("compare", "pid", "model_id")
+    compare.add_argument("scenarios", nargs="*")
+    payload_argument(compare)
+    snapshot = models("pin", "pid", "model_id", "snapshot_id")
+    payload_argument(snapshot)
+    model_options(snapshot)
+    snapshot.add_argument("--run-file", type=Path, help="JSON result of an earlier model run")
+    snapshot.add_argument("--outputs", help="Comma-separated output IDs to pin")
+
+    views = group("view", "解析 Markdown 内嵌视图和证据锚点")
+    view = views("resolve", "pid")
+    view.add_argument("doc_slug", nargs="?")
+    view.add_argument("--markdown")
+    payload_argument(view)
+    return parser
+
+
+def read_text(path):
+    if path != Path("-"):
+        return path.read_bytes().decode("utf-8-sig")
+    if hasattr(sys.stdin, "buffer"):
+        return sys.stdin.buffer.read().decode("utf-8-sig")
+    return sys.stdin.read()
+
+
+def body(args, *, raw=False):
+    if args.json_body is not None:
+        return json.loads(args.json_body)
+    if args.file is not None:
+        text = read_text(args.file)
+        return text if raw else json.loads(text)
+    return None
+
+
+def request_body(args, **flags):
+    data = body(args)
+    if data is not None and not isinstance(data, dict):
+        raise ValueError("request_object_required")
+    return {**(data or {}), **{key: value for key, value in flags.items() if value is not None}}
+
+
+def model_body(args, **flags):
+    data = request_body(args, scenario_id=args.scenario, **flags)
+    if args.overrides is not None or args.set:
+        overrides = json.loads(args.overrides) if args.overrides is not None else data.get("overrides", {})
+        if not isinstance(overrides, dict):
+            raise ValueError("overrides_object_required")
+        for entry in args.set:
+            key, sep, value = entry.partition("=")
+            if not key or not sep:
+                raise ValueError("expected_assumption_id_equals_value")
+            overrides[key] = float(value)
+        data["overrides"] = overrides
+    return data
+
+
+async def watch_project(project):
+    async with aclosing(watch(project)) as events:
+        async for event in events:
+            if event is not None:
+                emit(event, pretty=False)
+
+
+def project_command(workspace, args):
+    if args.operation == "list":
+        return {"projects": workspace.list()}
+    if args.operation == "init":
+        spec = ProjectInit.model_validate(request_body(args, slug=args.slug, title=args.title))
+        return workspace.init(spec.model_dump()).as_dict()
+    project = workspace.project(args.pid)
+    if args.operation == "watch":
+        try:
+            asyncio.run(watch_project(project))
+        except KeyboardInterrupt:
+            pass
+        return None
+    return show_project(project, check=args.operation == "check")
+
+
+def asset_command(project, args):
+    if args.operation == "get":
+        return project.get(args.aid).as_dict()
+    if args.operation == "delete":
+        project.delete(args.aid, args.expected_etag)
+        return {"deleted": args.aid}
+    kind = asset_kind(args.aid)
+    if args.csv_file or args.meta_file:
+        if kind != "table" or not (args.csv_file and args.meta_file) or args.file or args.json_body:
+            raise ValueError("table_requires_csv_and_meta_files")
+        content = {"csv": read_text(args.csv_file), "metadata": json.loads(read_text(args.meta_file))}
+    else:
+        content = body(args, raw=kind == "document")
+    expected = args.expected_etag
+    if isinstance(content, dict) and "content" in content and set(content) <= {"content", "expected_etag"}:
+        expected = expected or content.get("expected_etag")
+        content = content["content"]
+    return project.put(args.aid, content, expected).as_dict()
+
+
+def table_command(project, cache_dir, args):
+    if args.operation == "import":
+        data = request_body(args)
+        if "query" not in data:
+            data = {"query": data}
+        data["table_id"] = args.table_id
+        for key in ("title", "expected_etag"):
+            if getattr(args, key) is not None:
+                data[key] = getattr(args, key)
+        return import_table(project, cache_dir, TableImport.model_validate(data)).as_dict()
+    spec = TableQuery.model_validate(
+        request_body(
+            args,
+            limit=args.limit,
+            offset=args.offset,
+            columns=args.columns.split(",") if args.columns is not None else None,
+            filters=json.loads(args.filters) if args.filters is not None else None,
+        )
+    )
+    return query_rows(project, args.table_id, spec)
+
+
+def model_command(project, args):
+    if args.operation == "pin":
+        spec = PinRequest.model_validate(
+            model_body(
+                args,
+                snapshot_id=args.snapshot_id,
+                run=json.loads(read_text(args.run_file)) if args.run_file else None,
+                outputs=args.outputs.split(",") if args.outputs else None,
+            )
+        )
+        return pin(project, args.model_id, spec).as_dict()
+    model = Model(project, args.model_id)
+    if args.operation == "run":
+        return model.run(RunRequest.model_validate(model_body(args, waterfall=args.waterfall)))
+    spec = CompareRequest.model_validate(request_body(args, scenarios=args.scenarios or None))
+    cases = [CompareCase(scenario_id=case) if isinstance(case, str) else case for case in spec.scenarios]
+    return model.compare(cases)
+
+
+def dispatch(args):
+    cache_dir = getattr(args, "cache_dir", None)
+    workspace_dir = getattr(args, "workspace_dir", None)
+    if args.command == "serve":
+        import uvicorn
+
+        from .api import create_app
+
+        uvicorn.run(create_app(cache_dir, workspace_dir), host=args.host, port=args.port)
+        return None
+    workspace = Workspace(workspace_dir)
+    if args.command == "project":
+        return project_command(workspace, args)
+    project = workspace.project(args.pid)
+    if args.command == "asset":
+        return asset_command(project, args)
+    if args.command == "table":
+        return table_command(project, cache_dir, args)
+    if args.command == "source":
+        sid = identifier(args.source_id)
+        if args.operation == "show":
+            return project.get(f"base/sources/{sid}.json").as_dict()
+        flags = {
+            key: getattr(args, key)
+            for key in (
+                "title",
+                "type",
+                "url",
+                "library_sha256",
+                "library_path",
+                "published_at",
+                "expected_etag",
+            )
+        }
+        spec = SourceAdd.model_validate(request_body(args, source_id=sid, **flags))
+        return add_source(project, spec).as_dict()
+    if args.command == "model":
+        return model_command(project, args)
+    return resolve(
+        project,
+        ResolveRequest.model_validate(request_body(args, doc_slug=args.doc_slug, markdown=args.markdown)),
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
     arguments = list(sys.argv[1:] if argv is None else argv)
     if arguments and arguments[0] == "data":
         return data_main(arguments[1:], legacy=False)
-    parser = argparse.ArgumentParser(prog="studio")
-    subcommands = parser.add_subparsers(dest="command", required=True)
-    subcommands.add_parser("data", help="查询缓存和显式拉取市场数据")
-    server = subcommands.add_parser("serve", help="启动本地数据 API")
-    server.add_argument("--host", default="127.0.0.1")
-    server.add_argument("--port", type=int, default=8765)
-    server.add_argument("--cache-dir", "--data-home", dest="cache_dir")
+    parser = parser_for_cli()
     args = parser.parse_args(arguments)
-
-    import uvicorn
-
-    from .api import create_app
-
-    uvicorn.run(create_app(args.cache_dir), host=args.host, port=args.port)
+    if args.command == "data":
+        parser.error("pass data options after 'studio data'")
+    try:
+        result = dispatch(args)
+        if result is not None:
+            emit(result)
+    except WorkspaceError as exc:
+        emit(exc.payload(), stream=sys.stderr)
+        return 3 if exc.status == 412 else 2
+    except ValidationError as exc:
+        emit(
+            {
+                "error": {
+                    "code": "invalid_request",
+                    "detail": exc.errors(include_context=False, include_input=False),
+                }
+            },
+            stream=sys.stderr,
+        )
+        return 2
+    except (ValueError, OSError) as exc:
+        emit({"error": {"code": str(exc)}}, stream=sys.stderr)
+        return 2
     return 0
 
 

@@ -13,7 +13,9 @@ def main():
         "--output", type=Path, default=Path(__file__).resolve().parents[1] / "docs" / "openapi.v1.json"
     )
     args = parser.parse_args()
-    args.output.write_text(json.dumps(app.openapi(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    args.output.write_text(
+        json.dumps(app.openapi(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
+    )
 
 
 if __name__ == "__main__":
