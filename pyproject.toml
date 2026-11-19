@@ -9,10 +9,6 @@ dependencies = [
   "studio-core",
 ]
 
-[project.scripts]
-studio = "studio_core.cli:main"
-research-data = "research_data.cli:main"
-
 [dependency-groups]
 dev = [
   "pytest>=8.3,<10",
