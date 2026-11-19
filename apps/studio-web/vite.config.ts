@@ -18,6 +18,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
+          'ui-primitives': ['react-aria-components'],
           'market-canvas': ['lightweight-charts'],
           'markdown-prose': ['react-markdown', 'remark-gfm'],
           'd3-viz': ['d3-scale', 'd3-shape', 'd3-array', 'html-to-image'],

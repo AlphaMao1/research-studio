@@ -1,6 +1,8 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { toPng } from 'html-to-image';
 import { Check, Download } from 'lucide-react';
+import { Button } from '../ui/Button';
+import { useStudioToast } from '../ui/ToastProvider';
 
 interface ChartCardProps {
   title: string;
@@ -30,6 +32,7 @@ export function ChartCard({
   const cardRef = useRef<HTMLDivElement>(null);
   const [exporting, setExporting] = useState(false);
   const [exported, setExported] = useState(false);
+  const { notify } = useStudioToast();
 
   const handleExport = async () => {
     if (!cardRef.current || exporting) return;
@@ -47,6 +50,7 @@ export function ChartCard({
       link.href = dataUrl;
       link.click();
       setExported(true);
+      notify(`已保存高清图片 ${slug}.png`);
       window.setTimeout(() => setExported(false), 1800);
     } finally {
       setExporting(false);
@@ -56,7 +60,7 @@ export function ChartCard({
   return (
     <figure
       ref={cardRef}
-      className="m-0 rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5"
+      className="studio-squircle m-0 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5"
       style={{ boxShadow: 'var(--shadow-card)' }}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -103,12 +107,12 @@ export function ChartCard({
           )}
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5" data-export-ignore="true">
           {hasForecastSplit && (
             <div className="flex items-center gap-3 text-[11.5px] text-[var(--ink-tertiary)]">
               <span className="inline-flex items-center gap-1.5">
                 <span className="inline-block h-2.5 w-2.5 rounded-[2px] bg-[var(--chart-series-1)]" />
-                历史实绩 (A)
+                实际
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span
@@ -118,40 +122,36 @@ export function ChartCard({
                       'repeating-linear-gradient(-45deg, transparent, transparent 2px, var(--chart-series-1) 2px, var(--chart-series-1) 3.2px)',
                   }}
                 />
-                推演情景 (E)
+                预测
               </span>
             </div>
           )}
           {headerRight}
-          <button
-            type="button"
-            data-export-ignore="true"
-            onClick={handleExport}
-            disabled={exporting}
-            title="导出 3x 高清分享卡片 (PNG)"
-            className="inline-flex items-center gap-1.5 rounded-[6px] px-2 py-1 text-[11.5px] text-[var(--ink-tertiary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]"
-          >
-            {exported ? (
-              <>
+          <Button
+            variant="ghost"
+            size="xs"
+            loading={exporting}
+            onPress={handleExport}
+            icon={
+              exported ? (
                 <Check className="h-3.5 w-3.5 text-[var(--positive)]" />
-                <span>已导出</span>
-              </>
-            ) : (
-              <>
+              ) : (
                 <Download className="h-3.5 w-3.5" />
-                <span>导出配图</span>
-              </>
-            )}
-          </button>
+              )
+            }
+          >
+            {exported ? '已下载' : '导出图片'}
+          </Button>
         </div>
       </div>
 
       <div className="mt-4">{children}</div>
 
-      <figcaption className="mt-3 flex items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-2.5 text-[11px] text-[var(--ink-muted)]">
-        <span>{sourceNote || '来源：公开财务披露与 Research Studio 确定性模型推演'}</span>
-        <span className="font-mono tracking-tight">Research Studio</span>
-      </figcaption>
+      {sourceNote && (
+        <figcaption className="mt-3 flex items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-2.5 text-[11px] text-[var(--ink-muted)]">
+          <span>{sourceNote}</span>
+        </figcaption>
+      )}
     </figure>
   );
 }

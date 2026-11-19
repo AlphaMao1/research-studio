@@ -35,6 +35,9 @@ export function formatValue(
     currency === 'USD' ? '$' : currency === 'HKD' ? 'HK$' : currency === 'CNY' ? '¥' : '';
 
   // Values already scaled in model/table display units (e.g., scale=1e8 means value is already in 亿)
+  if (scale === 1_000_000_000) {
+    return `${signPrefix}${ccyPrefix}${numFmt2.format(value)}B`;
+  }
   if (scale === 100_000_000) {
     return `${signPrefix}${ccyPrefix}${numFmt2.format(value)}亿`;
   }
@@ -74,29 +77,29 @@ export function scaleSuffix(scale?: number, currency?: string | null, unit?: str
 export function stanceBadgeMeta(kind?: string): { label: string; dotColor: string } {
   switch (kind) {
     case 'fact_bound':
-      return { label: '硬事实约束', dotColor: 'var(--positive)' };
+      return { label: '披露数据', dotColor: 'var(--positive)' };
     case 'judgment':
-      return { label: '研究倾向', dotColor: 'var(--accent)' };
+      return { label: '核心判断', dotColor: 'var(--accent)' };
     case 'working_assumption':
     default:
-      return { label: '工作假设', dotColor: 'var(--assumption)' };
+      return { label: '基准假设', dotColor: 'var(--assumption)' };
   }
 }
 
 export function measureBadgeLabel(kind?: string): string {
   const map: Record<string, string> = {
-    Q_flow: '单季流量',
-    YTD_flow: '累计流量',
-    H1_flow: '上半年流量',
-    H2_flow: '下半年流量',
-    FY_flow: '全年流量',
-    TTM: '滚动12M',
-    run_rate: '年化运行率 ARR',
-    point_balance: '期末时点余额',
+    Q_flow: '单季',
+    YTD_flow: '累计',
+    H1_flow: '半年度',
+    H2_flow: '下半年',
+    FY_flow: '全年',
+    TTM: 'TTM',
+    run_rate: '年化 ARR',
+    point_balance: '期末余额',
     commitment: '合同承诺',
-    per_share: '每股指标',
+    per_share: '每股',
     ratio: '比率',
-    point_price: '收盘价格',
+    point_price: '收盘价',
   };
   return kind ? map[kind] || kind : '';
 }

@@ -16,9 +16,9 @@
 - 未经用户明确指令，禁止擅自 `git push` 到远端或执行 `git reset --hard` / `git clean -fd`。
 
 ## 3. 多模型分工契约
-- **Codex CLI · `gpt-6.2-astra` (`max`)**：负责架构与协议审阅挑刺；其建议由 Antigravity 按个人单机场景筛选采纳。
-- **Codex CLI · `gpt-6.2-sol` (`xhigh`)**：负责后端与命令行包实现（`packages/data-engine`、`packages/studio-core`、CLI、薄 FastAPI 服务）及运行隔离环境下的项目验证 Skill（`.cursor/skills/verify-research-studio/`）。**严禁触碰 `apps/studio-web` 前端源码，严禁生成 HTML/TSX 拼装脚本。**
-- **Antigravity**：负责全局架构把关、**亲自设计与实现 `apps/studio-web` 前端工作台**（执行 `ui-craft` + `modern-web-guidance`，采用原生 SVG/Visx 出版级金融图表与定制 `Lightweight Charts`，**禁用 ECharts 与 PineTS**），并对 `Sol xhigh` 每阶段交付执行**最终代码审查（Code Review）**。
+- **Codex CLI · `gpt-6.2-astra` (`max`)**：负责架构与协议审阅挑刺，以及在实现遇到复杂瓶颈或边界难题时介入攻坚；其建议由 Antigravity 按个人单机场景筛选采纳。
+- **Codex CLI · `gpt-6.2-sol` (`max`)**：主力负责后端与命令行包实现（`packages/data-engine`、`packages/studio-core`、CLI、薄 FastAPI 服务，默认直接启用 `max` 档）及运行隔离环境下的项目验证 Skill（`.cursor/skills/verify-research-studio/`）。**严禁触碰 `apps/studio-web` 前端源码，严禁生成 HTML/TSX 拼装脚本。**
+- **Antigravity**：负责全局架构把关、**亲自设计与实现 `apps/studio-web` 组件化设计系统与工作台**（遵循 `apps/studio-web/DESIGN.md`、`modern-web-guidance` 与 VibeDesign 交互/排版/动效规范，基于 `react-aria-components` 构建可复用原子组件，采用 Strato 复合式 API 风格的原生 SVG/`d3` 出版级金融图表与定制 `Lightweight Charts`，**禁用 ECharts 与 PineTS**），并对 `Sol max` 每阶段交付执行**最终代码审查（Code Review）**。
 
 ## 4. 反过度防御与反形式主义硬约束（后端必读）
 1. **禁止业务层合规式拦截**：投研的核心是在不完全信息下形成合理工作假设与明确倾向。草稿保存与项目加载**绝不拦截**未填完的口径、主观假设、低置信度判断或暂时算不通的公式；仅在执行数值计算（`run`）且存在量纲冲突/除零/缺期时返回结构化单元格级诊断（`null + reason` / `diagnostics`）。
