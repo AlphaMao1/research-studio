@@ -47,10 +47,18 @@
   --font-serif: 'Newsreader', 'Source Serif 4', 'Songti SC', 'STSong', Georgia, serif;
   --font-mono: 'JetBrains Mono', 'Geist Mono', 'Cascadia Mono', ui-monospace, SFMono-Regular, monospace;
 
-  /* Radii Scale (varied intentionally: 6px inputs, 10px cards, 14px modals) */
-  --radius-sm: 6px;
+  /* Concentric Radii Scale (VibeDesign #004: r_inner = R_outer - padding) */
+  --radius-xs: 5px;
+  --radius-sm: 7px;
   --radius-md: 10px;
   --radius-lg: 14px;
+  --radius-xl: 18px;
+
+  /* Semantic Motion Easing Tokens (VibeDesign #011 & #015) */
+  --ease-out-ui: cubic-bezier(0, 0, 0.58, 1);
+  --ease-out-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-exit: cubic-bezier(0.42, 0, 1, 1);
+  --ease-continuity: cubic-bezier(0.32, 0.72, 0, 1);
 
   /* Layer 2: Light defaults + prefers-color-scheme fallback */
   --bg-canvas: var(--stone-25);
@@ -193,10 +201,261 @@ body,
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  /* VibeDesign #007: CJK + Latin auto-spacing & leading punctuation trim */
+  text-autospace: normal;
+  text-spacing-trim: trim-start;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+  word-break: keep-all;
+}
+
+p,
+li {
+  text-wrap: pretty;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Progressive Continuous Curvature (Superellipse, VibeDesign #004) */
+@supports (corner-shape: superellipse(1.25)) {
+  .studio-squircle,
+  dialog.studio-dialog {
+    corner-shape: superellipse(1.25);
+  }
+}
+
+/* ==========================================================================
+   5-Tier Tactile Skeuomorphic Button System (VibeDesign #001)
+   Fixed overhead light source: top highlight, bottom shade, 1px active sink,
+   consistent shadow layer count for smooth interpolation.
+   ========================================================================== */
+.studio-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  user-select: none;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition:
+    transform 120ms var(--ease-out-snappy),
+    box-shadow 140ms var(--ease-out-ui),
+    background 160ms var(--ease-out-ui),
+    border-color 160ms var(--ease-out-ui),
+    color 160ms var(--ease-out-ui);
+}
+
+.studio-btn[data-size="xs"] {
+  height: 26px;
+  padding-inline: 8px;
+  font-size: 11.5px;
+  border-radius: var(--radius-xs);
+}
+
+.studio-btn[data-size="sm"] {
+  height: 30px;
+  padding-inline: 11px;
+  font-size: 12px;
+}
+
+.studio-btn[data-size="md"] {
+  height: 36px;
+  padding-inline: 15px;
+  font-size: 13px;
+}
+
+.studio-btn[data-disabled="true"],
+.studio-btn:disabled {
+  opacity: 0.46;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.studio-btn[data-focus-visible="true"],
+.studio-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Tier 1: Primary (Oxford Slate-Teal, top subtle sheen + grounded shadow) */
+.studio-btn[data-variant="primary"] {
+  color: var(--accent-contrast);
+  border: 1px solid color-mix(in oklch, var(--accent) 82%, black);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--accent) 92%, white) 0%,
+    var(--accent) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -1px 0 rgb(0 0 0 / 0.16),
+    0 1px 2px rgb(15 14 12 / 0.14),
+    0 2px 5px -1px rgb(15 14 12 / 0.10);
+}
+
+.studio-btn[data-variant="primary"]:hover {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--accent-hover) 90%, white) 0%,
+    var(--accent-hover) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    inset 0 -1px 0 rgb(0 0 0 / 0.16),
+    0 2px 4px rgb(15 14 12 / 0.16),
+    0 4px 10px -2px rgb(15 14 12 / 0.12);
+}
+
+.studio-btn[data-variant="primary"][data-pressed="true"],
+.studio-btn[data-variant="primary"]:active {
+  transform: translateY(1px);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--accent) 94%, black) 0%,
+    var(--accent) 100%
+  );
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 0.28),
+    inset 0 -1px 0 rgb(255 255 255 / 0.06),
+    0 0 1px rgb(15 14 12 / 0.12),
+    0 1px 1px rgb(15 14 12 / 0.06);
+}
+
+/* Tier 2: Secondary (Raised Crisp Surface Keycap) */
+.studio-btn[data-variant="secondary"] {
+  color: var(--ink-primary);
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--bg-surface) 95%, white) 0%,
+    color-mix(in oklch, var(--bg-surface) 97%, var(--stone-200)) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.65),
+    inset 0 -1px 0 rgb(0 0 0 / 0.04),
+    0 1px 1.5px rgb(15 14 12 / 0.06),
+    0 2px 4px -1px rgb(15 14 12 / 0.05);
+}
+
+.studio-btn[data-variant="secondary"]:hover {
+  border-color: color-mix(in oklch, var(--border-strong) 80%, var(--ink-tertiary));
+  background: linear-gradient(
+    180deg,
+    var(--bg-surface) 0%,
+    var(--bg-hover) 100%
+  );
+}
+
+.studio-btn[data-variant="secondary"][data-pressed="true"],
+.studio-btn[data-variant="secondary"]:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 0.10),
+    inset 0 -1px 0 transparent,
+    0 0 1px rgb(15 14 12 / 0.05),
+    0 0 0 transparent;
+}
+
+/* Tier 3: Tertiary (Subtle Recessed Tint) */
+.studio-btn[data-variant="tertiary"] {
+  color: var(--ink-primary);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-subtle);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    inset 0 -1px 0 rgb(0 0 0 / 0.03),
+    0 1px 1px rgb(15 14 12 / 0.03),
+    0 0 0 transparent;
+}
+
+.studio-btn[data-variant="tertiary"]:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+
+.studio-btn[data-variant="tertiary"][data-pressed="true"],
+.studio-btn[data-variant="tertiary"]:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 0.08),
+    inset 0 0 0 transparent,
+    0 0 0 transparent,
+    0 0 0 transparent;
+}
+
+/* Tier 4: Ghost (Chromeless until hover) */
+.studio-btn[data-variant="ghost"] {
+  color: var(--ink-secondary);
+  border: 1px solid transparent;
+  background: transparent;
+}
+
+.studio-btn[data-variant="ghost"]:hover {
+  color: var(--ink-primary);
+  background: var(--bg-hover);
+}
+
+.studio-btn[data-variant="ghost"][data-pressed="true"],
+.studio-btn[data-variant="ghost"]:active {
+  transform: translateY(1px);
+  background: var(--bg-subtle);
+}
+
+/* Tier 5: Text (Inline editorial link action with hairline underline) */
+.studio-btn[data-variant="text"] {
+  height: auto;
+  padding-inline: 2px;
+  color: var(--accent);
+  border: 0;
+  background: transparent;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.studio-btn[data-variant="text"]:hover {
+  color: var(--accent-hover);
+}
+
+/* Status Toast & Minimum-1-Turn Spinner Animations (VibeDesign #016 & #017) */
+@keyframes studio-toast-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+.studio-toast-enter {
+  animation: studio-toast-in 380ms var(--ease-out-snappy) forwards;
+}
+
+@keyframes studio-spin-full {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.studio-spin-turn {
+  animation: studio-spin-full 640ms linear infinite;
 }
 
 /* Native accessible <dialog> with ::backdrop */

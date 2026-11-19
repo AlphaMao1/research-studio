@@ -1,6 +1,7 @@
 import type { ChartSpec, ModelOutput, ResolvedViewItem, TableRowsResponse, WaterfallBridge } from '../api/types';
-import { scaleSuffix } from '../lib/format';
+import { formatValue, scaleSuffix } from '../lib/format';
 import { ChartCard } from '../components/charts/ChartCard';
+import { DonutChart } from '../components/charts/DonutChart';
 import { SeriesBarLineChart, type SeriesItem } from '../components/charts/SeriesBarLineChart';
 import { WaterfallBridgeChart } from '../components/charts/WaterfallBridgeChart';
 import { DataTableView } from '../components/ui/DataTableView';
@@ -14,6 +15,33 @@ export function StandaloneChartView({
 }) {
   const rows = (spec.data ?? table?.rows ?? []) as Array<Record<string, string | number | null>>;
   const xKey = spec.x_key || table?.columns[0] || 'period';
+
+  if (spec.chart_type === 'donut') {
+    const valKey = spec.series?.[0]?.key || table?.columns[1] || 'value';
+    return (
+      <ChartCard
+        title={spec.title}
+        subtitle={spec.subtitle}
+        takeaway={spec.takeaway}
+        unitLabel={scaleSuffix(spec.scale, spec.currency, spec.unit)}
+        sourceNote={spec.source_note}
+        exportSlug={spec.chart_id || spec.title}
+      >
+        <DonutChart
+          data={rows}
+          labelAccessor={xKey}
+          valueAccessor={valKey}
+          unit={spec.unit}
+          currency={spec.currency}
+          scale={spec.scale}
+        >
+          <DonutChart.Labels valueType="relative" />
+          <DonutChart.Legend />
+        </DonutChart>
+      </ChartCard>
+    );
+  }
+
   const periods = rows.map((r) => String(r[xKey] ?? ''));
   const series: SeriesItem[] =
     spec.series?.map((s) => ({
@@ -102,8 +130,8 @@ export function ResolvedEmbedRenderer({ item }: { item: ResolvedViewItem }) {
 
   const isPinned = Boolean(mv.snapshot_id);
   const badge = isPinned
-    ? { label: `已固化快照 · ${mv.snapshot_id}`, tone: 'pinned' as const }
-    : { label: `实时推演 · ${mv.scenario_id || 'base'}`, tone: 'live' as const };
+    ? { label: '历史快照', tone: 'pinned' as const }
+    : { label: '实时结果', tone: 'live' as const };
 
   if (mv.view && (mv.view.chart_type === 'waterfall' || mv.view.type === 'waterfall') && mv.waterfall) {
     const targetPeriod =
@@ -166,8 +194,14 @@ export function ResolvedEmbedRenderer({ item }: { item: ResolvedViewItem }) {
               <span className="font-mono text-[10.5px] text-[var(--ink-tertiary)]">{badge.label}</span>
             </div>
             <div className="tabular-nums mt-1.5 text-[24px] font-bold tracking-tight text-[var(--ink-primary)]">
-              {typeof out.value === 'number' ? out.value.toLocaleString('zh-CN', { maximumFractionDigits: 2 }) : '—'}
-              {out.unit && <span className="ml-1 text-[13px] font-normal text-[var(--ink-tertiary)]">{out.unit}</span>}
+              {typeof out.value === 'number'
+                ? formatValue(out.value, {
+                    unit: out.unit,
+                    currency: out.currency,
+                    scale: out.scale,
+                    compact: out.scale === 1,
+                  })
+                : '—'}
             </div>
           </div>
         ))}

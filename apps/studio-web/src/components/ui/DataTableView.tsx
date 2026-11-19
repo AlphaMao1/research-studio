@@ -91,12 +91,7 @@ export function DataTableView({
           <div className="flex items-center gap-2 text-[11.5px] text-[var(--ink-tertiary)]">
             {metadata?.coverage?.from && metadata?.coverage?.through && (
               <span className="tabular-nums">
-                区间 {metadata.coverage.from} — {metadata.coverage.through}
-              </span>
-            )}
-            {metadata?.data_version && (
-              <span className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-[10.5px]">
-                v:{metadata.data_version.slice(0, 8)}
+                {metadata.coverage.from} 至 {metadata.coverage.through}
               </span>
             )}
           </div>
@@ -123,7 +118,11 @@ export function DataTableView({
                 const def = colDefs[col];
                 const numeric = isNumericCol(col);
                 const sorted = sortCol === col ? sortDir : undefined;
-                const unitHint = def ? scaleSuffix(def.scale, def.currency, def.unit) : '';
+                const colLabel = def?.label || col;
+                const unitHint =
+                  def && !colLabel.includes('(') && !colLabel.includes('（')
+                    ? scaleSuffix(def.scale, def.currency, def.unit)
+                    : '';
                 return (
                   <th
                     key={col}
@@ -133,7 +132,7 @@ export function DataTableView({
                   >
                     <button type="button" onClick={() => handleSort(col)}>
                       <span>
-                        {def?.label || col}
+                        {colLabel}
                         {unitHint && (
                           <span className="ml-1 font-normal text-[11px] text-[var(--ink-muted)]">
                             ({unitHint})

@@ -50,6 +50,7 @@ export function SeriesBarLineChart({
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(680);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const [pointer, setPointer] = useState<{ x: number; y: number } | null>(null);
   const patternPrefix = useId().replace(/:/g, '');
 
   useEffect(() => {
@@ -153,7 +154,22 @@ export function SeriesBarLineChart({
   const showDirectBarLabels = orderedRows.length <= 9 && barSeries.length <= 2;
 
   return (
-    <div ref={containerRef} className="relative w-full select-none">
+    <div
+      ref={containerRef}
+      onMouseMove={(e) => {
+        const rect = containerRef.current?.getBoundingClientRect();
+        if (!rect) return;
+        setPointer({
+          x: Math.min(rect.width - 220, Math.max(12, e.clientX - rect.left + 16)),
+          y: Math.max(4, e.clientY - rect.top - 42),
+        });
+      }}
+      onMouseLeave={() => {
+        setHoverIdx(null);
+        setPointer(null);
+      }}
+      className="relative w-full select-none"
+    >
       {series.length > 1 && (
         <div className="mb-2.5 flex flex-wrap items-center gap-4 text-[12px] text-[var(--ink-secondary)]">
           {series.map((s, idx) => {
@@ -474,16 +490,21 @@ export function SeriesBarLineChart({
         </g>
       </svg>
 
-      {/* Precision Hover Callout */}
+      {/* Pointer-Following Precision Cursor Tip (VibeDesign #009) */}
       {hoverIdx !== null && orderedRows[hoverIdx] && (
         <div
           data-export-ignore="true"
-          className="pointer-events-none absolute top-1 right-2 z-10 rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 px-3 py-2 text-[12px] backdrop-blur-xs"
-          style={{ boxShadow: 'var(--shadow-card)' }}
+          className="pointer-events-none absolute z-10 rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 px-3 py-2 text-[12px] backdrop-blur-xs"
+          style={{
+            left: pointer ? pointer.x : undefined,
+            right: pointer ? undefined : 8,
+            top: pointer ? pointer.y : 4,
+            boxShadow: 'var(--shadow-overlay)',
+          }}
         >
           <div className="mb-1 font-mono text-[11px] font-semibold text-[var(--ink-secondary)]">
             {xLabels[hoverIdx]}
-            {actualIndex >= 0 && hoverIdx > actualIndex ? ' · 推演期' : ''}
+            {actualIndex >= 0 && hoverIdx > actualIndex ? ' · 预测' : ''}
           </div>
           <div className="space-y-0.5">
             {series.map((s, idx) => {

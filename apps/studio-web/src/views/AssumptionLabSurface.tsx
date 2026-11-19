@@ -1,13 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, GitCompareArrows, Pin, RotateCcw, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { Code2, GitCompareArrows, Pin, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { studioApi } from '../api/client';
 import type { ModelCompareResult, ModelOutput, ModelRunResult, ProjectShow } from '../api/types';
 import { formatValue, scaleSuffix, stanceBadgeMeta } from '../lib/format';
-import { ChartCard } from '../components/charts/ChartCard';
-import { SensitivityMatrixView } from '../components/charts/SensitivityMatrixView';
-import { SeriesBarLineChart, type SeriesItem } from '../components/charts/SeriesBarLineChart';
-import { WaterfallBridgeChart } from '../components/charts/WaterfallBridgeChart';
-import { StudioDialog } from '../components/ui/StudioDialog';
+import {
+  ChartCard,
+  SensitivityMatrixView,
+  SeriesBarLineChart,
+  SparklineCard,
+  WaterfallBridgeChart,
+  type SeriesItem,
+} from '../components/charts';
+import {
+  Button,
+  NumberInputField,
+  SegmentedControl,
+  StudioDialog,
+  useStudioToast,
+} from '../components/ui';
 
 interface AssumptionLabSurfaceProps {
   projectSlug: string;
@@ -16,26 +26,37 @@ interface AssumptionLabSurfaceProps {
   onProjectMutated: () => void;
 }
 
+function shortScenarioLabel(sid: string, rawTitle?: string): string {
+  if (rawTitle) {
+    const head = rawTitle.split(/[：:]/)[0]?.trim();
+    if (head && head.length <= 12) return head;
+    return rawTitle.length > 12 ? `${rawTitle.slice(0, 11)}…` : rawTitle;
+  }
+  if (sid === 'base') return '基准情景';
+  return sid;
+}
+
 export function AssumptionLabSurface({
   projectSlug,
   projectData,
   syncTick,
   onProjectMutated,
 }: AssumptionLabSurfaceProps) {
+  const { notify } = useStudioToast();
   const modelAssets = projectData.assets.models ?? [];
   const models = useMemo(() => modelAssets.filter((a) => a.kind === 'model'), [modelAssets]);
 
   const [modelId, setModelId] = useState('');
   const [scenarioId, setScenarioId] = useState('base');
+  const [scenarioTitles, setScenarioTitles] = useState<Record<string, string>>({});
   const [overrides, setOverrides] = useState<Record<string, number>>({});
   const [runData, setRunData] = useState<ModelRunResult | null>(null);
   const [compareMode, setCompareMode] = useState(false);
   const [compareData, setCompareData] = useState<ModelCompareResult | null>(null);
+  const [showFormulas, setShowFormulas] = useState(false);
   const [pinOpen, setPinOpen] = useState(false);
   const [snapshotId, setSnapshotId] = useState('');
-  const [pinSaved, setPinSaved] = useState(false);
   const [savingScenario, setSavingScenario] = useState(false);
-  const [scenarioSaved, setScenarioSaved] = useState(false);
 
   const reqSeqRef = useRef(0);
 
@@ -55,6 +76,30 @@ export function AssumptionLabSurface({
     return Array.from(new Set(['base', ...found]));
   }, [modelAssets, modelId]);
 
+  // Load human-readable scenario titles
+  useEffect(() => {
+    if (!modelId) return;
+    let cancelled = false;
+    Promise.all(
+      scenariosForModel.map(async (sid) => {
+        try {
+          const env = await studioApi.getAsset<{ title?: string }>(
+            projectSlug,
+            `models/${modelId}/scenarios/${sid}.json`,
+          );
+          return [sid, shortScenarioLabel(sid, env.content.title)] as const;
+        } catch {
+          return [sid, shortScenarioLabel(sid)] as const;
+        }
+      }),
+    ).then((pairs) => {
+      if (!cancelled) setScenarioTitles(Object.fromEntries(pairs));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [projectSlug, modelId, scenariosForModel, syncTick]);
+
   const snapshotsForModel = useMemo(
     () =>
       modelAssets
@@ -63,14 +108,13 @@ export function AssumptionLabSurface({
     [modelAssets, modelId],
   );
 
-  // Execute deterministic model run (guarded by sequence ID to prevent slider race)
+  // Execute model run
   useEffect(() => {
     if (!modelId) return;
     const seq = ++reqSeqRef.current;
 
     const timer = window.setTimeout(async () => {
       try {
-        // First pass or re-run with waterfall + sensitivity hints from model views
         const initial = await studioApi.runModel(projectSlug, modelId, {
           scenario_id: scenarioId,
           overrides,
@@ -116,42 +160,42 @@ export function AssumptionLabSurface({
       return;
     }
     const cases: Array<string | { scenario_id: string; overrides?: Record<string, number>; label?: string }> =
-      scenariosForModel.slice(0, 4);
+      scenariosForModel.slice(0, 4).map((sid) => ({
+        scenario_id: sid,
+        label: scenarioTitles[sid] || shortScenarioLabel(sid),
+      }));
     if (Object.keys(overrides).length > 0) {
-      cases.splice(1, 0, {
+      cases.push({
         scenario_id: scenarioId,
         overrides,
-        label: `${scenarioId} (当前试探)`,
+        label: `${scenarioTitles[scenarioId] || scenarioId}（当前调整）`,
       });
     }
     studioApi
-      .compareModel(projectSlug, modelId, cases.slice(0, 4))
+      .compareModel(projectSlug, modelId, cases)
       .then((res) => setCompareData(res))
       .catch(() => {});
-  }, [compareMode, projectSlug, modelId, scenariosForModel, scenarioId, overrides, syncTick]);
+  }, [compareMode, projectSlug, modelId, scenariosForModel, scenarioId, overrides, scenarioTitles, syncTick]);
 
   const handlePersistOverridesToScenario = async () => {
-    if (!modelId || !runData || !Object.keys(overrides).length) return;
+    if (!modelId || !Object.keys(overrides).length) return;
     setSavingScenario(true);
     try {
       const aid = `models/${modelId}/scenarios/${scenarioId}.json`;
-      let existing: Record<string, unknown> = {};
+      let existing: Record<string, unknown> = { scenario_id: scenarioId };
       let etag: string | null = null;
       try {
-        const prev = await studioApi.getAsset<Record<string, unknown>>(projectSlug, aid);
-        existing = prev.content;
-        etag = prev.etag;
+        const cur = await studioApi.getAsset<Record<string, unknown>>(projectSlug, aid);
+        existing = cur.content;
+        etag = cur.etag;
       } catch {}
-      const merged = {
-        ...existing,
-        scenario_id: scenarioId,
-        title: existing.title || scenarioId,
-        overrides: { ...(runData.scenario_overrides ?? {}), ...overrides },
+      const mergedOverrides = {
+        ...((existing.overrides as Record<string, number> | undefined) ?? {}),
+        ...overrides,
       };
-      await studioApi.putAsset(projectSlug, aid, merged, etag);
+      await studioApi.putAsset(projectSlug, aid, { ...existing, overrides: mergedOverrides }, etag);
       setOverrides({});
-      setScenarioSaved(true);
-      window.setTimeout(() => setScenarioSaved(false), 1600);
+      notify(`已保存至「${scenarioTitles[scenarioId] || scenarioId}」`);
       onProjectMutated();
     } finally {
       setSavingScenario(false);
@@ -159,19 +203,15 @@ export function AssumptionLabSurface({
   };
 
   const handlePinSnapshot = async () => {
-    const clean = snapshotId.trim();
+    const clean = snapshotId.trim().replace(/[^a-zA-Z0-9_-]/g, '_');
     if (!clean || !modelId) return;
     await studioApi.pinSnapshot(projectSlug, modelId, {
       snapshot_id: clean,
       scenario_id: scenarioId,
       overrides,
     });
-    setPinSaved(true);
-    window.setTimeout(() => {
-      setPinSaved(false);
-      setPinOpen(false);
-      setSnapshotId('');
-    }, 900);
+    setPinOpen(false);
+    notify(`快照 ${clean} 已保存`);
     onProjectMutated();
   };
 
@@ -181,11 +221,10 @@ export function AssumptionLabSurface({
         <div className="max-w-md text-center">
           <SlidersHorizontal className="mx-auto h-7 w-7 text-[var(--ink-muted)]" />
           <h3 className="mt-3 text-[15px] font-semibold text-[var(--ink-primary)]">
-            本项目尚未挂载经营推演模型
+            暂无推演模型
           </h3>
           <p className="mt-1.5 text-[13px] text-[var(--ink-secondary)]">
-            研究项目无需强制建模即可独立在「研究主稿与图谱」沉淀文稿、对比表与图表；当需要推演行业空间、竞争博弈或经营驱动桥时，可在{' '}
-            <code className="font-mono text-[12px]">models/&lt;model_id&gt;/model.json</code> 创建声明式模型。
+            定性研究可直接在「研究」页记录文稿与对比表；需要测算经营驱动、市场空间或价格弹性时，再按需创建模型。
           </p>
         </div>
       </div>
@@ -215,19 +254,42 @@ export function AssumptionLabSurface({
     .sort((a, b) => roleWeight(a[1].chart_role) - roleWeight(b[1].chart_role))
     .slice(0, 4);
 
-  const readFocusNumber = (out: ModelOutput): { val: number | null; periodLabel: string | null } => {
+  const readMetricSummary = (
+    out: ModelOutput,
+  ): {
+    val: number | null;
+    periodLabel: string | null;
+    deltaText: string | null;
+    deltaPositive?: boolean;
+    trend: number[];
+  } => {
     if (typeof out.value === 'number' || out.value === null) {
-      return { val: out.value, periodLabel: null };
+      return { val: out.value, periodLabel: null, deltaText: null, trend: [] };
     }
     const p = firstForecastPeriod || focusPeriod;
-    return { val: p ? (out.value[p] ?? null) : null, periodLabel: p };
+    const val = p ? (out.value[p] ?? null) : null;
+    const trend = periods
+      .map((k) => out.value && typeof out.value === 'object' ? out.value[k] : null)
+      .filter((n): n is number => typeof n === 'number');
+
+    let deltaText: string | null = null;
+    let deltaPositive: boolean | undefined;
+    if (p && val !== null) {
+      const pIdx = periods.indexOf(p);
+      const prevKey = pIdx > 0 ? periods[pIdx - 1] : null;
+      const prevVal = prevKey && typeof out.value === 'object' ? out.value[prevKey] : null;
+      if (typeof prevVal === 'number' && prevVal !== 0) {
+        const pct = ((val - prevVal) / Math.abs(prevVal)) * 100;
+        deltaPositive = pct >= 0;
+        deltaText = `较 ${prevKey} ${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%`;
+      }
+    }
+    return { val, periodLabel: p, deltaText, deltaPositive, trend };
   };
 
   const seriesOutputs = visibleOutputs.filter(([, o]) => o.kind === 'series');
   const explicitPrimarySeries = seriesOutputs.filter(([, o]) => o.chart_role === 'primary');
-  const primaryBarSeries = seriesOutputs.filter(
-    ([, o]) => o.unit !== '%' && o.unit !== 'percent',
-  );
+  const primaryBarSeries = seriesOutputs.filter(([, o]) => o.unit !== '%' && o.unit !== 'percent');
   const primaryChartOutputs = (
     explicitPrimarySeries.length
       ? explicitPrimarySeries
@@ -257,8 +319,8 @@ export function AssumptionLabSurface({
 
   const assumptionList = Object.values(runData?.assumption_specs ?? {});
   const hasDirtyOverrides = Object.keys(overrides).length > 0;
+  const activeScenarioLabel = scenarioTitles[scenarioId] || shortScenarioLabel(scenarioId);
 
-  //Term label lookup for Waterfall
   const termLabels = useMemo(() => {
     const map: Record<string, string> = {};
     for (const [id, out] of outputEntries) map[id] = out.label;
@@ -268,9 +330,9 @@ export function AssumptionLabSurface({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      {/* Top Scenario & Model Control Bar (Ghost toolbar pattern) */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-6 py-3">
-        <div className="flex flex-wrap items-center gap-3">
+      {/* Top Scenario & Action Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-6 py-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           {models.length > 1 && (
             <select
               value={modelId}
@@ -279,116 +341,121 @@ export function AssumptionLabSurface({
                 setScenarioId('base');
                 setOverrides({});
               }}
-              aria-label="选择推演模型"
-              className="rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 py-1 text-[12.5px] font-medium"
+              aria-label="选择模型"
+              className="h-[30px] rounded-[7px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 text-[12.5px] font-medium"
             >
               {models.map((m) => {
                 const id = m.aid.split('/')[1];
                 return (
                   <option key={id} value={id}>
-                    模型 · {id}
+                    {id}
                   </option>
                 );
               })}
             </select>
           )}
 
-          <div role="group" aria-label="商业情景切换" className="inline-flex items-center gap-1">
-            {scenariosForModel.map((sid) => {
-              const active = scenarioId === sid && !compareMode;
-              return (
-                <button
-                  key={sid}
-                  type="button"
-                  onClick={() => {
-                    setCompareMode(false);
-                    setScenarioId(sid);
-                    setOverrides({});
-                  }}
-                  className={`rounded-[6px] px-3 py-1 text-[12.5px] font-medium transition-colors ${
-                    active
-                      ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-                      : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]'
-                  }`}
-                >
-                  {sid === 'base' ? '基准情景 (base)' : sid}
-                </button>
-              );
-            })}
-          </div>
+          {scenariosForModel.length <= 4 ? (
+            <SegmentedControl
+              ariaLabel="情景切换"
+              size="sm"
+              value={scenarioId}
+              onChange={(next) => {
+                setCompareMode(false);
+                setScenarioId(next);
+                setOverrides({});
+              }}
+              options={scenariosForModel.map((sid) => ({
+                id: sid,
+                label: scenarioTitles[sid] || shortScenarioLabel(sid),
+              }))}
+            />
+          ) : (
+            <select
+              value={scenarioId}
+              onChange={(e) => {
+                setCompareMode(false);
+                setScenarioId(e.target.value);
+                setOverrides({});
+              }}
+              aria-label="情景切换"
+              className="h-[30px] rounded-[7px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 text-[12.5px] font-medium"
+            >
+              {scenariosForModel.map((sid) => (
+                <option key={sid} value={sid}>
+                  {scenarioTitles[sid] || shortScenarioLabel(sid)}
+                </option>
+              ))}
+            </select>
+          )}
 
           {scenariosForModel.length >= 2 && (
-            <button
-              type="button"
-              onClick={() => setCompareMode(!compareMode)}
-              className={`inline-flex items-center gap-1.5 rounded-[6px] px-2.5 py-1 text-[12.5px] font-medium transition-colors ${
-                compareMode
-                  ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-                  : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]'
-              }`}
+            <Button
+              variant={compareMode ? 'tertiary' : 'ghost'}
+              size="sm"
+              icon={<GitCompareArrows className="h-3.5 w-3.5" />}
+              onPress={() => setCompareMode(!compareMode)}
             >
-              <GitCompareArrows className="h-3.5 w-3.5" />
-              <span>多情景并列对比</span>
-            </button>
+              情景对比
+            </Button>
           )}
         </div>
 
         <div className="flex items-center gap-2">
           {hasDirtyOverrides && (
             <>
-              <button
-                type="button"
-                onClick={() => setOverrides({})}
-                className="inline-flex items-center gap-1 rounded-[6px] px-2.5 py-1 text-[12px] text-[var(--ink-tertiary)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]"
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={<RotateCcw className="h-3.5 w-3.5" />}
+                onPress={() => setOverrides({})}
               >
-                <RotateCcw className="h-3.5 w-3.5" />
-                <span>重置试探 ({Object.keys(overrides).length})</span>
-              </button>
-              <button
-                type="button"
-                disabled={savingScenario}
-                onClick={handlePersistOverridesToScenario}
-                className="inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-2.5 py-1 text-[12px] font-medium text-[var(--accent)]"
+                重置 ({Object.keys(overrides).length})
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                loading={savingScenario}
+                onPress={handlePersistOverridesToScenario}
               >
-                {scenarioSaved ? <Check className="h-3.5 w-3.5" /> : null}
-                <span>{scenarioSaved ? '已写入情景' : `写入 ${scenarioId}`}</span>
-              </button>
+                保存到「{activeScenarioLabel}」
+              </Button>
             </>
           )}
 
-          <button
-            type="button"
-            onClick={() => {
-              setSnapshotId(`snap_${scenarioId}_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}`);
+          <Button
+            variant="primary"
+            size="sm"
+            icon={<Pin className="h-3.5 w-3.5" />}
+            onPress={() => {
+              setSnapshotId(`${scenarioId}_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}`);
               setPinOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-[6px] bg-[var(--accent)] px-3 py-1 text-[12px] font-medium text-[var(--accent-contrast)] hover:bg-[var(--accent-hover)]"
           >
-            <Pin className="h-3.5 w-3.5" />
-            <span>固化快照</span>
-          </button>
+            保存快照
+          </Button>
         </div>
       </div>
 
-      {/* Main Split Stage: Left Exogenous Assumptions Deck | Right Visual Derivation Canvas */}
+      {/* Main Split Stage */}
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        {/* Left: Exogenous Assumptions & Priors Controls */}
-        <div className="w-[360px] shrink-0 space-y-3.5 overflow-y-auto border-r border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
+        {/* Left: Assumptions Controls */}
+        <div className="w-[364px] shrink-0 space-y-3.5 overflow-y-auto border-r border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
           <div className="flex items-center justify-between">
             <span className="text-[12px] font-semibold text-[var(--ink-secondary)]">
-              外生假设与博弈条件 ({assumptionList.length})
+              关键假设 ({assumptionList.length})
             </span>
             {snapshotsForModel.length > 0 && (
-              <span className="font-mono text-[11px] text-[var(--ink-tertiary)]">
-                已固化 {snapshotsForModel.length} 份快照
+              <span className="text-[11px] text-[var(--ink-tertiary)]">
+                已存快照 {snapshotsForModel.length}
               </span>
             )}
           </div>
 
           {runData?.narrative?.summary && (
-            <div className="rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3 text-[12.5px]">
+            <div className="rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3 text-[12.5px]">
               <div className="font-semibold text-[var(--ink-primary)]">
-                {runData.narrative.title || `情景说明 · ${scenarioId}`}
+                {runData.narrative.title || activeScenarioLabel}
               </div>
               <p className="mt-1 leading-relaxed text-[var(--ink-secondary)]">
                 {String(runData.narrative.summary)}
@@ -409,22 +476,22 @@ export function AssumptionLabSurface({
             return (
               <div
                 key={spec.id}
-                className={`rounded-[10px] border p-3.5 transition-colors ${
+                className={`studio-squircle rounded-[12px] border p-3.5 transition-colors ${
                   isOverridden
                     ? 'border-[var(--accent)]/60 bg-[var(--bg-surface)]'
                     : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]'
                 }`}
                 style={{ boxShadow: 'var(--shadow-card)' }}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="min-w-0">
                     <label
                       htmlFor={sliderId}
-                      className="block text-[13px] font-semibold text-[var(--ink-primary)]"
+                      className="block text-[13px] font-semibold leading-snug text-[var(--ink-primary)]"
                     >
                       {spec.label}
                     </label>
-                    <span className="mt-0.5 inline-flex items-center gap-1.5 text-[11px] text-[var(--ink-tertiary)]">
+                    <span className="mt-1 inline-flex items-center gap-1.5 text-[11px] text-[var(--ink-tertiary)]">
                       <span
                         className="h-1.5 w-1.5 rounded-full"
                         style={{ backgroundColor: badge.dotColor }}
@@ -436,21 +503,14 @@ export function AssumptionLabSurface({
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1">
-                    <input
-                      type="number"
-                      step={step}
-                      value={currentVal}
-                      aria-label={`${spec.label} 数值输入`}
-                      onChange={(e) => {
-                        const next = Number(e.target.value);
-                        if (!Number.isNaN(next)) {
-                          setOverrides((prev) => ({ ...prev, [spec.id]: next }));
-                        }
-                      }}
-                      className="tabular-nums w-[82px] rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2 py-1 text-right text-[13px] font-semibold text-[var(--ink-primary)] focus:border-[var(--accent)] focus:outline-none"
-                    />
-                  </div>
+                  <NumberInputField
+                    ariaLabel={`${spec.label} 数值`}
+                    value={currentVal}
+                    min={min}
+                    max={max}
+                    step={step}
+                    onChange={(next) => setOverrides((prev) => ({ ...prev, [spec.id]: next }))}
+                  />
                 </div>
 
                 <div className="mt-2">
@@ -498,7 +558,7 @@ export function AssumptionLabSurface({
                 )}
                 {spec.falsifier && (
                   <p className="mt-1 text-[11px] text-[var(--ink-tertiary)]">
-                    <span className="font-medium text-[var(--assumption)]">证伪观察：</span>
+                    <span className="font-medium text-[var(--assumption)]">风险与证伪：</span>
                     {spec.falsifier}
                   </p>
                 )}
@@ -507,99 +567,82 @@ export function AssumptionLabSurface({
           })}
         </div>
 
-        {/* Right: Derivation Output Hierarchy, Visual Charts & Formula Audit */}
+        {/* Right: Clean KPI Sparkline Cards + Financial Charts + Summary Table */}
         <div className="flex-1 space-y-6 overflow-y-auto px-7 py-6">
-          {/* Signal-to-Noise Metric Hierarchy: 1 Hero Accent Metric + Supporting Cards */}
           {heroEntry && (
             <div className="grid grid-cols-1 gap-3.5 md:grid-cols-12">
               {(() => {
-                const [heroId, heroOut] = heroEntry;
-                const { val, periodLabel } = readFocusNumber(heroOut);
+                const [, heroOut] = heroEntry;
+                const summary = readMetricSummary(heroOut);
                 return (
-                  <div
-                    key={heroId}
-                    className="rounded-[10px] border border-[var(--accent)]/25 bg-[var(--accent-soft)] p-4 md:col-span-5"
-                  >
-                    <div className="flex items-center justify-between text-[12.5px] font-medium text-[var(--accent)]">
-                      <span className="inline-flex items-center gap-1.5">
-                        <Sparkles className="h-3.5 w-3.5" />
-                        <span>{heroOut.label}</span>
-                      </span>
-                      {periodLabel && <span className="font-mono text-[11.5px]">{periodLabel}</span>}
-                    </div>
-                    <div className="tabular-nums mt-2 text-[32px] font-bold leading-none tracking-[-0.025em] text-[var(--accent)]">
-                      {formatValue(val, {
+                  <div className="md:col-span-5">
+                    <SparklineCard
+                      hero
+                      label={heroOut.label}
+                      periodTag={summary.periodLabel}
+                      valueText={formatValue(summary.val, {
                         unit: heroOut.unit,
                         currency: heroOut.currency,
                         scale: heroOut.scale,
                         compact: heroOut.scale === 1,
                       })}
-                    </div>
-                    <div className="mt-2 font-mono text-[11px] text-[var(--ink-secondary)]">
-                      = {runData?.formulas[heroId]?.expression}
-                    </div>
+                      deltaText={summary.deltaText || activeScenarioLabel}
+                      deltaPositive={summary.deltaPositive}
+                      trendValues={summary.trend}
+                    />
                   </div>
                 );
               })()}
 
               <div className="grid grid-cols-2 gap-3.5 md:col-span-7">
                 {supportEntries.map(([id, out]) => {
-                  const { val, periodLabel } = readFocusNumber(out);
+                  const summary = readMetricSummary(out);
                   return (
-                    <div
+                    <SparklineCard
                       key={id}
-                      className="rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4"
-                      style={{ boxShadow: 'var(--shadow-card)' }}
-                    >
-                      <div className="flex items-center justify-between text-[12px] font-medium text-[var(--ink-secondary)]">
-                        <span className="truncate">{out.label}</span>
-                        {periodLabel && (
-                          <span className="font-mono text-[11px] text-[var(--ink-muted)]">{periodLabel}</span>
-                        )}
-                      </div>
-                      <div className="tabular-nums mt-1.5 text-[24px] font-bold leading-tight tracking-[-0.02em] text-[var(--ink-primary)]">
-                        {formatValue(val, {
-                          unit: out.unit,
-                          currency: out.currency,
-                          scale: out.scale,
-                          compact: out.scale === 1,
-                        })}
-                      </div>
-                      <div className="mt-1 truncate font-mono text-[10.5px] text-[var(--ink-muted)]">
-                        {runData?.formulas[id]?.expression}
-                      </div>
-                    </div>
+                      label={out.label}
+                      periodTag={summary.periodLabel}
+                      valueText={formatValue(summary.val, {
+                        unit: out.unit,
+                        currency: out.currency,
+                        scale: out.scale,
+                        compact: out.scale === 1,
+                      })}
+                      deltaText={summary.deltaText}
+                      deltaPositive={summary.deltaPositive}
+                      trendValues={summary.trend}
+                    />
                   );
                 })}
               </div>
             </div>
           )}
 
-          {/* Side-by-Side Scenario Comparison Matrix when toggled */}
+          {/* Side-by-Side Scenario Comparison Matrix */}
           {compareMode && compareData && (
             <ChartCard
-              title="多商业情景并列对照"
-              subtitle="同一组清洁底表输入下，不同外生假设组合的传导结果与差额"
-              badge={{ label: `${compareData.scenarios.length} 组情景`, tone: 'live' }}
+              title="多情景对比"
+              subtitle="对比不同情景假设下的关键假设与核心产出差异"
+              exportSlug={`${projectSlug}-${modelId}-compare`}
             >
-              <div className="overflow-x-auto">
+              <div className="studio-table-region">
                 <table className="studio-table">
                   <thead>
                     <tr>
-                      <th>假设 / 核心输出</th>
-                      {compareData.scenarios.map((s, idx) => (
-                        <th key={`${s.scenario_id}-${idx}`} data-numeric="true">
-                          {s.label}
+                      <th>指标 / 假设</th>
+                      {compareData.scenarios.map((sc, i) => (
+                        <th key={i} data-numeric="true">
+                          {sc.label}
                         </th>
                       ))}
-                      <th data-numeric="true">末组较基准差额</th>
+                      <th data-numeric="true">较基准差额</th>
                     </tr>
                   </thead>
                   <tbody>
                     {compareData.assumption_differences.map((ad) => (
                       <tr key={`a-${ad.id}`}>
                         <th scope="row">
-                          <span className="text-[var(--ink-secondary)]">[假设] {ad.label || ad.id}</span>
+                          <span className="text-[var(--ink-secondary)]">{ad.label || ad.id}</span>
                         </th>
                         {ad.values.map((v, idx) => (
                           <td key={idx} data-numeric="true">
@@ -616,7 +659,7 @@ export function AssumptionLabSurface({
                         </td>
                       </tr>
                     ))}
-                    {outputEntries.map(([oid, out]) => {
+                    {visibleOutputs.map(([oid, out]) => {
                       const diff = compareData.output_differences[oid];
                       if (!diff) return null;
                       const targetP = firstForecastPeriod || focusPeriod;
@@ -662,18 +705,18 @@ export function AssumptionLabSurface({
             </ChartCard>
           )}
 
-          {/* Primary Trajectory Chart (when time-series calendar exists) */}
+          {/* Primary Trajectory Chart */}
           {periods.length > 0 && primaryChartSeries.length > 0 && (
             <ChartCard
-              title="核心经营指标实绩与多期推演轨迹"
-              subtitle={`当前情景：${scenarioId}${hasDirtyOverrides ? '（含实时试探参数）' : ''}`}
+              title="核心财务预测"
+              subtitle={`${activeScenarioLabel}${hasDirtyOverrides ? ' · 已调整参数' : ''}`}
               unitLabel={scaleSuffix(
                 primaryChartOutputs[0]?.[1].scale,
                 primaryChartOutputs[0]?.[1].currency,
                 primaryChartOutputs[0]?.[1].unit,
               )}
               hasForecastSplit={Boolean(actualThrough)}
-              badge={{ label: hasDirtyOverrides ? '实时调参预览' : `情景 · ${scenarioId}`, tone: 'live' }}
+              badge={hasDirtyOverrides ? { label: '参数未保存', tone: 'pinned' } : undefined}
               exportSlug={`${projectSlug}-${modelId}-trajectory`}
             >
               <SeriesBarLineChart
@@ -689,7 +732,7 @@ export function AssumptionLabSurface({
             </ChartCard>
           )}
 
-          {/* Waterfall Driver Decomposition Bridge */}
+          {/* Waterfall Bridge */}
           {Object.entries(runData?.waterfall ?? {}).map(([nodeId, bridge]) => {
             const viewSpec = runData?.views.find(
               (v) => (v.chart_type || v.type) === 'waterfall' && v.node_id === nodeId,
@@ -703,9 +746,9 @@ export function AssumptionLabSurface({
             return (
               <ChartCard
                 key={nodeId}
-                title={String(viewSpec?.title || `${nodeOut?.label || nodeId} 经营驱动拆解桥`)}
+                title={String(viewSpec?.title || `${nodeOut?.label || nodeId} 构成拆解`)}
                 subtitle={String(
-                  viewSpec?.subtitle || (periodBridge.period_id ? `拆解期间：${periodBridge.period_id}` : '结构传导拆解'),
+                  viewSpec?.subtitle || (periodBridge.period_id ? `期间：${periodBridge.period_id}` : ''),
                 )}
                 unitLabel={scaleSuffix(nodeOut?.scale, nodeOut?.currency, nodeOut?.unit)}
                 exportSlug={`${projectSlug}-${nodeId}-bridge`}
@@ -715,7 +758,7 @@ export function AssumptionLabSurface({
                   end={periodBridge.end}
                   steps={periodBridge.steps}
                   termLabels={termLabels}
-                  endLabel={nodeOut?.label || '合计结果'}
+                  endLabel={nodeOut?.label || '合计'}
                   isAdditiveFromZero={bridge.kind === 'sum'}
                   unit={nodeOut?.unit}
                   currency={nodeOut?.currency}
@@ -725,18 +768,16 @@ export function AssumptionLabSurface({
             );
           })}
 
-          {/* 2D Sensitivity / Game-Theory Matrix */}
+          {/* 2D Sensitivity Matrix */}
           {runData?.sensitivity && (
             <ChartCard
-              title={
-                String(
-                  runData.views.find((v) => (v.chart_type || v.type) === 'sensitivity_heatmap')?.title ||
-                    '双变量弹性与博弈敏感性矩阵',
-                )
-              }
-              subtitle={`目标输出：${runData.outputs[runData.sensitivity.node_id]?.label || runData.sensitivity.node_id}${
+              title={String(
+                runData.views.find((v) => (v.chart_type || v.type) === 'sensitivity_heatmap')?.title ||
+                  '敏感性分析',
+              )}
+              subtitle={`目标指标：${runData.outputs[runData.sensitivity.node_id]?.label || runData.sensitivity.node_id}${
                 runData.sensitivity.period_id ? ` (${runData.sensitivity.period_id})` : ''
-              } · 高亮框为当前参数落点`}
+              }`}
               unitLabel={scaleSuffix(
                 runData.outputs[runData.sensitivity.node_id]?.scale,
                 runData.outputs[runData.sensitivity.node_id]?.currency,
@@ -765,26 +806,31 @@ export function AssumptionLabSurface({
             </ChartCard>
           )}
 
-          {/* Full Transparent Formula & Output Ledger */}
+          {/* Clean Financial Summary Table (with optional formula toggle) */}
           <div
-            className="rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5"
+            className="studio-squircle rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5"
             style={{ boxShadow: 'var(--shadow-card)' }}
           >
             <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-[14px] font-semibold text-[var(--ink-primary)]">
-                确定性推导公式与输出全表（人可逐行复算）
+              <h3 className="text-[14.5px] font-semibold text-[var(--ink-primary)]">
+                预测明细表
               </h3>
-              <span className="font-mono text-[11px] text-[var(--ink-muted)]">
-                run:{runData?.run_id.slice(0, 8)}
-              </span>
+              <Button
+                variant="ghost"
+                size="xs"
+                icon={<Code2 className="h-3.5 w-3.5" />}
+                onPress={() => setShowFormulas(!showFormulas)}
+              >
+                {showFormulas ? '隐藏公式' : '查看公式'}
+              </Button>
             </div>
 
             <div className="studio-table-region">
               <table className="studio-table">
                 <thead>
                   <tr>
-                    <th>节点指标</th>
-                    <th>声明式计算公式</th>
+                    <th>指标</th>
+                    {showFormulas && <th>计算公式</th>}
                     {periods.length > 0 ? (
                       periods.map((p) => (
                         <th key={p} data-numeric="true">
@@ -792,22 +838,26 @@ export function AssumptionLabSurface({
                         </th>
                       ))
                     ) : (
-                      <th data-numeric="true">计算结果</th>
+                      <th data-numeric="true">测算值</th>
                     )}
                   </tr>
                 </thead>
                 <tbody>
-                  {outputEntries.map(([id, out]) => (
+                  {visibleOutputs.map(([id, out]) => (
                     <tr key={id}>
                       <th scope="row">
                         <div>{out.label}</div>
-                        <div className="font-mono text-[10.5px] font-normal text-[var(--ink-muted)]">
-                          {id} {scaleSuffix(out.scale, out.currency, out.unit) ? `(${scaleSuffix(out.scale, out.currency, out.unit)})` : ''}
-                        </div>
+                        {scaleSuffix(out.scale, out.currency, out.unit) && (
+                          <div className="text-[11px] font-normal text-[var(--ink-muted)]">
+                            {scaleSuffix(out.scale, out.currency, out.unit)}
+                          </div>
+                        )}
                       </th>
-                      <td className="font-mono text-[12px] text-[var(--ink-secondary)]">
-                        {runData?.formulas[id]?.expression}
-                      </td>
+                      {showFormulas && (
+                        <td className="max-w-[340px] truncate font-mono text-[11.5px] text-[var(--ink-secondary)]">
+                          {runData?.formulas[id]?.expression}
+                        </td>
+                      )}
                       {periods.length > 0 ? (
                         periods.map((p) => {
                           const cellVal =
@@ -840,24 +890,6 @@ export function AssumptionLabSurface({
                 </tbody>
               </table>
             </div>
-
-            {(runData?.diagnostics.length ?? 0) > 0 && (
-              <div className="mt-3 rounded-[8px] bg-[var(--assumption-soft)] p-3 text-[12px] text-[var(--ink-primary)]">
-                <div className="font-semibold text-[var(--assumption)]">
-                  模型诊断提示 ({runData!.diagnostics.length})
-                </div>
-                <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[var(--ink-secondary)]">
-                  {runData!.diagnostics.map((d, idx) => (
-                    <li key={idx} className="font-mono text-[11.5px]">
-                      {d.code}
-                      {d.node_id ? ` · node=${d.node_id}` : ''}
-                      {d.period_id ? ` · period=${d.period_id}` : ''}
-                      {d.detail ? ` (${d.detail})` : ''}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
           </div>
         </div>
       </div>
@@ -865,45 +897,36 @@ export function AssumptionLabSurface({
       <StudioDialog
         open={pinOpen}
         onClose={() => setPinOpen(false)}
-        title="固化不可变计算快照 (Pin Snapshot)"
-        subtitle="将当前情景参数、底表数据版本哈希与输出切片永久固化到 models/snapshots/，供研究正文稳定引用，后续调参不会篡改历史结论"
+        title="保存结果快照"
+        subtitle="保存当前假设与计算结果，便于在研究文稿中稳定引用"
       >
         <div className="space-y-4">
           <div>
             <label className="block text-[12.5px] font-medium text-[var(--ink-secondary)]">
-              快照标识 (Snapshot ID)
+              快照名称
             </label>
             <input
               type="text"
               value={snapshotId}
               onChange={(e) => setSnapshotId(e.target.value)}
-              className="mt-1 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono text-[13px]"
+              className="mt-1 w-full rounded-[7px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono text-[13px]"
             />
           </div>
           {snapshotId && (
-            <div className="rounded-[6px] bg-[var(--bg-subtle)] p-3 font-mono text-[11.5px] text-[var(--ink-secondary)]">
-              正文引用语法：
+            <div className="rounded-[7px] bg-[var(--bg-subtle)] p-3 font-mono text-[11.5px] text-[var(--ink-secondary)]">
+              文稿内嵌引用代码：
               <div className="mt-1 select-all text-[var(--accent)]">
                 {`::model-view{ref="snap:${modelId}/${snapshotId}#${heroEntry?.[0] || 'output'}"}`}
               </div>
             </div>
           )}
           <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={() => setPinOpen(false)}
-              className="rounded-[6px] px-3 py-1.5 text-[13px] text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)]"
-            >
+            <Button variant="ghost" onPress={() => setPinOpen(false)}>
               取消
-            </button>
-            <button
-              type="button"
-              onClick={handlePinSnapshot}
-              className="inline-flex items-center gap-1.5 rounded-[6px] bg-[var(--accent)] px-4 py-1.5 text-[13px] font-medium text-[var(--accent-contrast)]"
-            >
-              {pinSaved ? <Check className="h-3.5 w-3.5" /> : <Pin className="h-3.5 w-3.5" />}
-              <span>{pinSaved ? '快照已固化' : '确认固化'}</span>
-            </button>
+            </Button>
+            <Button variant="primary" onPress={handlePinSnapshot}>
+              确认保存
+            </Button>
           </div>
         </div>
       </StudioDialog>

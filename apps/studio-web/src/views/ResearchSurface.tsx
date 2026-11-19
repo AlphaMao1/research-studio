@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { BarChart3, BookOpen, Check, Edit3, Eye, FilePlus2, Table2, AlertTriangle } from 'lucide-react';
+import { AlertTriangle, BarChart3, BookOpen, Edit3, Eye, Plus, Table2 } from 'lucide-react';
 import { ApiConflictError, studioApi } from '../api/client';
 import type {
   AssetSummary,
@@ -12,8 +12,7 @@ import type {
   SourceContent,
   TableRowsResponse,
 } from '../api/types';
-import { DataTableView } from '../components/ui/DataTableView';
-import { StudioDialog } from '../components/ui/StudioDialog';
+import { Button, DataTableView, StudioDialog, useStudioToast } from '../components/ui';
 import { ResolvedEmbedRenderer, StandaloneChartView } from './ResolvedEmbedRenderer';
 
 interface ResearchSurfaceProps {
@@ -28,6 +27,14 @@ const DIRECTIVE_LINE_RE = /^ {0,3}::(table|chart|model-view)\{(.*)\}[ \t]*$/;
 const CITATION_SPLIT_RE = /(\[@source:[^\s#\]]+#[^\s\]]+\])/g;
 const CITATION_MATCH_RE = /^\[@source:([^\s#\]]+)#([^\s\]]+)\]$/;
 
+function extractMarkdownTitle(md: string, fallback: string): string {
+  const match = /^#\s+(.+)$/m.exec(md);
+  if (!match) return fallback;
+  const raw = match[1].trim();
+  const short = raw.split(/[：:—–]/)[0]?.trim() || raw;
+  return short.length > 18 ? `${short.slice(0, 17)}…` : short;
+}
+
 export function ResearchSurface({
   projectSlug,
   projectData,
@@ -35,6 +42,7 @@ export function ResearchSurface({
   onOpenCitation,
   onProjectMutated,
 }: ResearchSurfaceProps) {
+  const { notify } = useStudioToast();
   const researchAssets = projectData.assets.research ?? [];
   const docs = useMemo(() => researchAssets.filter((a) => a.kind === 'document'), [researchAssets]);
   const tables = useMemo(() => researchAssets.filter((a) => a.kind === 'table'), [researchAssets]);
@@ -48,8 +56,8 @@ export function ResearchSurface({
   const [resolved, setResolved] = useState<ResolveMarkdownResult | null>(null);
   const [tableView, setTableView] = useState<TableRowsResponse | null>(null);
   const [chartView, setChartView] = useState<{ spec: ChartSpec; table?: TableRowsResponse } | null>(null);
+  const [assetTitles, setAssetTitles] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
-  const [saveDone, setSaveDone] = useState(false);
   const [conflictInfo, setConflictInfo] = useState<{ diskText: string; diskEtag: string | null } | null>(null);
   const [newDocOpen, setNewDocOpen] = useState(false);
   const [newDocSlug, setNewDocSlug] = useState('');
@@ -64,12 +72,45 @@ export function ResearchSurface({
     }
   }, [projectSlug, researchAssets, docs, tables, charts, selectedAid]);
 
+  // Load human-readable titles for sidebar entries instead of exposing raw snake_case filenames
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all(
+      researchAssets.map(async (item) => {
+        const fallback = item.aid
+          .replace(/^research\/(tables|charts)\//, '')
+          .replace(/^research\//, '')
+          .replace(/\.(md|csv|json)$/, '');
+        try {
+          if (item.kind === 'document') {
+            const env = await studioApi.getAsset<string>(projectSlug, item.aid);
+            return [item.aid, extractMarkdownTitle(env.content, fallback)] as const;
+          }
+          if (item.kind === 'chart') {
+            const env = await studioApi.getAsset<ChartSpec>(projectSlug, item.aid);
+            return [item.aid, env.content.title || fallback] as const;
+          }
+          if (item.kind === 'table') {
+            const tid = item.aid.replace(/^research\/tables\//, '').replace(/\.csv$/, '');
+            const tbl = await studioApi.queryTable(projectSlug, tid, { limit: 1 }, 'research');
+            return [item.aid, tbl.metadata?.title || fallback] as const;
+          }
+        } catch {}
+        return [item.aid, fallback] as const;
+      }),
+    ).then((pairs) => {
+      if (!cancelled) setAssetTitles(Object.fromEntries(pairs));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [projectSlug, researchAssets, syncTick]);
+
   const selectedKind = useMemo(
     () => researchAssets.find((a: AssetSummary) => a.aid === selectedAid)?.kind ?? null,
     [researchAssets, selectedAid],
   );
 
-  // Load selected research asset (and live re-fetch on external SSE change if not dirty)
   useEffect(() => {
     if (!selectedAid || !selectedKind) return;
     let cancelled = false;
@@ -107,7 +148,6 @@ export function ResearchSurface({
     };
   }, [projectSlug, selectedAid, selectedKind, syncTick]);
 
-  // Live preview resolve while editing markdown
   useEffect(() => {
     if (!editing || selectedKind !== 'document') return;
     const timer = window.setTimeout(() => {
@@ -132,8 +172,7 @@ export function ResearchSurface({
       setDocContent(saved.content);
       setDocEtag(saved.etag);
       setConflictInfo(null);
-      setSaveDone(true);
-      window.setTimeout(() => setSaveDone(false), 1600);
+      notify('文稿已保存');
       onProjectMutated();
     } catch (err) {
       if (err instanceof ApiConflictError) {
@@ -148,14 +187,15 @@ export function ResearchSurface({
   };
 
   const handleCreateDoc = async () => {
-    const clean = newDocSlug.trim().replace(/\.md$/, '');
+    const clean = newDocSlug.trim().replace(/\.md$/, '').replace(/[^a-zA-Z0-9_-]+/g, '_');
     if (!clean) return;
     const aid = `research/${clean}.md`;
-    const initial = `# ${newDocTitle.trim() || clean}\n\n> **核心倾向（Working Thesis）**：在此直接写下你当前的初步判断、依赖的合理工作假设，以及下一步最值得核实的胜负手。\n\n`;
+    const initial = `# ${newDocTitle.trim() || clean}\n\n在此记录核心判断、竞争拆解与待验证线索。\n`;
     await studioApi.putAsset(projectSlug, aid, initial);
     setNewDocOpen(false);
     setNewDocSlug('');
     setNewDocTitle('');
+    notify('已新建文稿');
     onProjectMutated();
     setSelectedAid(aid);
     setDraftContent(initial);
@@ -215,29 +255,29 @@ export function ResearchSurface({
 
   return (
     <div className="flex h-full min-h-0">
-      {/* Left Asset Index inside Independent Research Section */}
+      {/* Left Research Outline & Assets */}
       <nav
-        aria-label="研究资产目录"
-        className="w-[228px] shrink-0 space-y-5 overflow-y-auto border-r border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4"
+        aria-label="研究内容目录"
+        className="w-[232px] shrink-0 space-y-5 overflow-y-auto border-r border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4"
       >
         <div className="flex items-center justify-between">
-          <span className="text-[11.5px] font-semibold tracking-wide text-[var(--ink-tertiary)]">
-            研究文稿 ({docs.length})
+          <span className="text-[11.5px] font-semibold text-[var(--ink-tertiary)]">
+            文稿 ({docs.length})
           </span>
-          <button
-            type="button"
-            onClick={() => setNewDocOpen(true)}
-            title="新建 Markdown 研究笔记"
-            className="inline-flex items-center gap-1 rounded-[5px] px-1.5 py-0.5 text-[11.5px] text-[var(--accent)] hover:bg-[var(--accent-soft)]"
+          <Button
+            variant="ghost"
+            size="xs"
+            icon={<Plus className="h-3.5 w-3.5" />}
+            onPress={() => setNewDocOpen(true)}
           >
-            <FilePlus2 className="h-3.5 w-3.5" />
-            <span>新建</span>
-          </button>
+            新建
+          </Button>
         </div>
 
         <div className="space-y-1">
           {docs.map((d) => {
-            const name = d.aid.replace(/^research\//, '').replace(/\.md$/, '');
+            const fallback = d.aid.replace(/^research\//, '').replace(/\.md$/, '');
+            const displayTitle = assetTitles[d.aid] || fallback;
             const active = selectedAid === d.aid;
             return (
               <button
@@ -248,14 +288,14 @@ export function ResearchSurface({
                   setSelectedAid(d.aid);
                   setEditing(false);
                 }}
-                className={`flex w-full items-center gap-2 rounded-[6px] px-2.5 py-1.5 text-left text-[13px] transition-colors ${
+                className={`flex w-full min-w-0 items-center gap-2 rounded-[7px] px-2.5 py-1.5 text-left text-[13px] transition-colors ${
                   active
-                    ? 'bg-[var(--accent-soft)] font-medium text-[var(--accent)]'
+                    ? 'bg-[var(--accent-soft)] font-semibold text-[var(--accent)]'
                     : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]'
                 }`}
               >
                 <BookOpen className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">{name}</span>
+                <span className="truncate">{displayTitle}</span>
               </button>
             );
           })}
@@ -263,11 +303,12 @@ export function ResearchSurface({
 
         {tables.length > 0 && (
           <div className="space-y-1.5">
-            <div className="text-[11.5px] font-semibold tracking-wide text-[var(--ink-tertiary)]">
-              独立研究表 ({tables.length})
+            <div className="text-[11.5px] font-semibold text-[var(--ink-tertiary)]">
+              对比表 ({tables.length})
             </div>
             {tables.map((t) => {
-              const name = t.aid.replace(/^research\/tables\//, '').replace(/\.csv$/, '');
+              const fallback = t.aid.replace(/^research\/tables\//, '').replace(/\.csv$/, '');
+              const displayTitle = assetTitles[t.aid] || fallback;
               const active = selectedAid === t.aid;
               return (
                 <button
@@ -277,14 +318,14 @@ export function ResearchSurface({
                     setSelectedAid(t.aid);
                     setEditing(false);
                   }}
-                  className={`flex w-full items-center gap-2 rounded-[6px] px-2.5 py-1.5 text-left text-[13px] transition-colors ${
+                  className={`flex w-full min-w-0 items-center gap-2 rounded-[7px] px-2.5 py-1.5 text-left text-[13px] transition-colors ${
                     active
-                      ? 'bg-[var(--accent-soft)] font-medium text-[var(--accent)]'
+                      ? 'bg-[var(--accent-soft)] font-semibold text-[var(--accent)]'
                       : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
                   <Table2 className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">{name}</span>
+                  <span className="truncate">{displayTitle}</span>
                 </button>
               );
             })}
@@ -293,11 +334,12 @@ export function ResearchSurface({
 
         {charts.length > 0 && (
           <div className="space-y-1.5">
-            <div className="text-[11.5px] font-semibold tracking-wide text-[var(--ink-tertiary)]">
-              独立研究图表 ({charts.length})
+            <div className="text-[11.5px] font-semibold text-[var(--ink-tertiary)]">
+              图表 ({charts.length})
             </div>
             {charts.map((c) => {
-              const name = c.aid.replace(/^research\/charts\//, '').replace(/\.json$/, '');
+              const fallback = c.aid.replace(/^research\/charts\//, '').replace(/\.json$/, '');
+              const displayTitle = assetTitles[c.aid] || fallback;
               const active = selectedAid === c.aid;
               return (
                 <button
@@ -307,14 +349,14 @@ export function ResearchSurface({
                     setSelectedAid(c.aid);
                     setEditing(false);
                   }}
-                  className={`flex w-full items-center gap-2 rounded-[6px] px-2.5 py-1.5 text-left text-[13px] transition-colors ${
+                  className={`flex w-full min-w-0 items-center gap-2 rounded-[7px] px-2.5 py-1.5 text-left text-[13px] transition-colors ${
                     active
-                      ? 'bg-[var(--accent-soft)] font-medium text-[var(--accent)]'
+                      ? 'bg-[var(--accent-soft)] font-semibold text-[var(--accent)]'
                       : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
                   <BarChart3 className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">{name}</span>
+                  <span className="truncate">{displayTitle}</span>
                 </button>
               );
             })}
@@ -324,17 +366,16 @@ export function ResearchSurface({
 
       {/* Main Content Stage */}
       <div className="flex-1 overflow-y-auto px-8 py-6">
-        {/* Top Thesis Stance Banner (Editorial Signature Detail) */}
         {(stanceObj || typeof stance === 'string') && selectedKind === 'document' && (
           <div
-            className="mb-6 max-w-[840px] rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-5 py-4"
+            className="studio-squircle mb-6 max-w-[840px] rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-5 py-4"
             style={{ boxShadow: 'var(--shadow-card)' }}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
                 <span className="text-[12px] font-semibold text-[var(--accent)]">
-                  当前研究倾向 · {stanceObj?.direction || '研究判断'}
+                  核心观点 · {stanceObj?.direction || '当前判断'}
                 </span>
                 {stanceObj?.conviction && (
                   <span className="text-[12px] text-[var(--ink-tertiary)]">
@@ -343,8 +384,8 @@ export function ResearchSurface({
                 )}
               </div>
               {stanceObj?.updated_at && (
-                <span className="font-mono text-[11px] text-[var(--ink-muted)]">
-                  更新于 {String(stanceObj.updated_at)}
+                <span className="tabular-nums text-[11.5px] text-[var(--ink-muted)]">
+                  {String(stanceObj.updated_at)}
                 </span>
               )}
             </div>
@@ -353,7 +394,7 @@ export function ResearchSurface({
             </p>
             {stanceObj?.falsifier && (
               <p className="mt-1 text-[12px] text-[var(--ink-secondary)]">
-                <span className="font-medium text-[var(--assumption)]">关键证伪信号：</span>
+                <span className="font-medium text-[var(--assumption)]">跟踪与证伪：</span>
                 {String(stanceObj.falsifier)}
               </p>
             )}
@@ -362,72 +403,57 @@ export function ResearchSurface({
 
         {selectedKind === 'document' && (
           <div className="max-w-[1260px]">
-            <div className="mb-4 flex items-center justify-between border-b border-[var(--border-hairline)] pb-3 max-w-[840px]">
-              <div className="flex items-center gap-2 font-mono text-[11.5px] text-[var(--ink-tertiary)]">
-                <span>{selectedAid}</span>
-                {docEtag && <span>· ETag {docEtag.slice(0, 8)}</span>}
-              </div>
-              <div className="flex items-center gap-2">
-                {editing && (
-                  <button
-                    type="button"
-                    disabled={saving || draftContent === docContent}
-                    onClick={() => handleSaveDoc()}
-                    className="inline-flex items-center gap-1.5 rounded-[6px] bg-[var(--accent)] px-3 py-1 text-[12px] font-medium text-[var(--accent-contrast)] disabled:opacity-45"
-                  >
-                    {saveDone ? <Check className="h-3.5 w-3.5" /> : null}
-                    <span>{saving ? '保存中…' : saveDone ? '已保存' : '保存修改'}</span>
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!editing) setDraftContent(docContent);
-                    setEditing(!editing);
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-[6px] px-2.5 py-1 text-[12px] text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]"
+            <div className="mb-4 flex max-w-[840px] items-center justify-end gap-2">
+              {editing && (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  loading={saving}
+                  isDisabled={draftContent === docContent}
+                  onPress={() => handleSaveDoc()}
                 >
-                  {editing ? (
-                    <>
-                      <Eye className="h-3.5 w-3.5" />
-                      <span>纯阅读视图</span>
-                    </>
-                  ) : (
-                    <>
-                      <Edit3 className="h-3.5 w-3.5" />
-                      <span>双栏编辑</span>
-                    </>
-                  )}
-                </button>
-              </div>
+                  保存
+                </Button>
+              )}
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={editing ? <Eye className="h-3.5 w-3.5" /> : <Edit3 className="h-3.5 w-3.5" />}
+                onPress={() => {
+                  if (!editing) setDraftContent(docContent);
+                  setEditing(!editing);
+                }}
+              >
+                {editing ? '退出编辑' : '编辑文稿'}
+              </Button>
             </div>
 
             {conflictInfo && (
-              <div className="mb-4 flex items-center justify-between gap-4 rounded-[8px] border border-[var(--assumption)] bg-[var(--assumption-soft)] px-4 py-3 text-[12.5px]">
+              <div className="mb-4 flex max-w-[840px] items-center justify-between gap-4 rounded-[10px] border border-[var(--assumption)] bg-[var(--assumption-soft)] px-4 py-3 text-[12.5px]">
                 <div className="flex items-center gap-2 text-[var(--ink-primary)]">
                   <AlertTriangle className="h-4 w-4 shrink-0 text-[var(--assumption)]" />
-                  <span>外部 Agent 刚刚更新了磁盘上的该文稿（乐观锁拦截了静默覆盖）。</span>
+                  <span>该文稿在外部已被修改，请选择要保留的版本。</span>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
+                  <Button
+                    variant="secondary"
+                    size="xs"
+                    onPress={() => {
                       setDocContent(conflictInfo.diskText);
                       setDraftContent(conflictInfo.diskText);
                       setDocEtag(conflictInfo.diskEtag);
                       setConflictInfo(null);
                     }}
-                    className="rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1 text-[12px] font-medium"
                   >
-                    采用外部新版
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleSaveDoc(conflictInfo.diskEtag)}
-                    className="rounded-[6px] bg-[var(--accent)] px-2.5 py-1 text-[12px] font-medium text-[var(--accent-contrast)]"
+                    加载外部更新
+                  </Button>
+                  <Button
+                    variant="primary"
+                    size="xs"
+                    onPress={() => handleSaveDoc(conflictInfo.diskEtag)}
                   >
-                    保留我的草稿并覆盖
-                  </button>
+                    保留当前草稿
+                  </Button>
                 </div>
               </div>
             )}
@@ -439,8 +465,8 @@ export function ResearchSurface({
                     value={draftContent}
                     onChange={(e) => setDraftContent(e.target.value)}
                     spellCheck={false}
-                    aria-label="Markdown 研究正文编辑器"
-                    className="h-[680px] w-full resize-y rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-4 font-mono text-[13px] leading-relaxed text-[var(--ink-primary)] focus:border-[var(--accent)] focus:outline-none"
+                    aria-label="研究文稿编辑器"
+                    className="h-[680px] w-full resize-y rounded-[12px] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-4 font-mono text-[13px] leading-relaxed text-[var(--ink-primary)] focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
               )}
@@ -467,9 +493,9 @@ export function ResearchSurface({
                             onClick={() => {
                               if (hit?.source) onOpenCitation(hit.source, hit.anchor ?? null);
                             }}
-                            className="mx-0.5 inline-flex items-center gap-1 rounded-[4px] border border-[var(--accent)]/25 bg-[var(--accent-soft)] px-1.5 py-0 text-[11.5px] font-medium text-[var(--accent)] align-baseline hover:border-[var(--accent)]"
+                            className="mx-0.5 inline-flex cursor-pointer items-center gap-1 rounded-[5px] border border-[var(--accent)]/25 bg-[var(--accent-soft)] px-1.5 py-0 text-[11.5px] font-medium text-[var(--accent)] align-baseline transition-colors hover:border-[var(--accent)]"
                           >
-                            <span>出处 · {hit?.anchor?.label || `${sid}#${aid}`}</span>
+                            <span>{hit?.anchor?.label || `${sid}`} ↗</span>
                           </button>
                         );
                       });
@@ -516,22 +542,10 @@ export function ResearchSurface({
       <StudioDialog
         open={newDocOpen}
         onClose={() => setNewDocOpen(false)}
-        title="新建独立研究文稿"
-        subtitle="以原生 Markdown 保存于 research/ 目录，支持随时插入表格、图表、模型快照与出处锚点"
+        title="新建文稿"
+        subtitle="支持标准 Markdown 语法及图表、表格、来源引用内嵌"
       >
         <div className="space-y-4">
-          <div>
-            <label className="block text-[12.5px] font-medium text-[var(--ink-secondary)]">
-              文件标识 (英文/拼音 slug)
-            </label>
-            <input
-              type="text"
-              value={newDocSlug}
-              onChange={(e) => setNewDocSlug(e.target.value)}
-              placeholder="例如：channel_check_2026q4"
-              className="mt-1 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[13.5px]"
-            />
-          </div>
           <div>
             <label className="block text-[12.5px] font-medium text-[var(--ink-secondary)]">
               标题
@@ -540,25 +554,29 @@ export function ResearchSurface({
               type="text"
               value={newDocTitle}
               onChange={(e) => setNewDocTitle(e.target.value)}
-              placeholder="例如：四季度渠道库存与下游排产交叉核验"
-              className="mt-1 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[13.5px]"
+              placeholder="例如：四季度渠道库存与下游排产核实"
+              className="mt-1 w-full rounded-[7px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-[13.5px]"
+            />
+          </div>
+          <div>
+            <label className="block text-[12.5px] font-medium text-[var(--ink-secondary)]">
+              文件名（英文或拼音）
+            </label>
+            <input
+              type="text"
+              value={newDocSlug}
+              onChange={(e) => setNewDocSlug(e.target.value)}
+              placeholder="例如：channel_check_2026q4"
+              className="mt-1 w-full rounded-[7px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 font-mono text-[13px]"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={() => setNewDocOpen(false)}
-              className="rounded-[6px] px-3 py-1.5 text-[13px] text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)]"
-            >
+            <Button variant="ghost" onPress={() => setNewDocOpen(false)}>
               取消
-            </button>
-            <button
-              type="button"
-              onClick={handleCreateDoc}
-              className="rounded-[6px] bg-[var(--accent)] px-4 py-1.5 text-[13px] font-medium text-[var(--accent-contrast)]"
-            >
-              创建文稿
-            </button>
+            </Button>
+            <Button variant="primary" onPress={handleCreateDoc}>
+              创建
+            </Button>
           </div>
         </div>
       </StudioDialog>
