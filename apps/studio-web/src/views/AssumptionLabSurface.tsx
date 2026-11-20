@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button as AriaButton } from 'react-aria-components';
 import {
+  RiChatQuoteLine,
   RiCodeSSlashLine,
+  RiCrosshair2Line,
   RiEqualizer2Line,
   RiGitBranchLine,
   RiInformationLine,
@@ -14,6 +16,7 @@ import { cx } from '@/utils/cx';
 import { studioApi } from '../api/client';
 import type { ModelCompareResult, ModelOutput, ModelRunResult, ProjectShow } from '../api/types';
 import { formatValue, scaleSuffix, stanceBadgeMeta } from '../lib/format';
+import { buildRsUri } from '../lib/rsLinks';
 import {
   ChartCard,
   SensitivityMatrixView,
@@ -34,6 +37,10 @@ interface AssumptionLabSurfaceProps {
   projectSlug: string;
   projectData: ProjectShow;
   syncTick: number;
+  externalModelId?: string | null;
+  highlightedAssumptionId?: string | null;
+  onPinToFocus?: (uri: string, label: string, quote?: string) => void;
+  onAnnotateTarget?: (uri: string, label: string, quote?: string) => void;
   onProjectMutated: () => void;
 }
 
@@ -51,6 +58,10 @@ export function AssumptionLabSurface({
   projectSlug,
   projectData,
   syncTick,
+  externalModelId,
+  highlightedAssumptionId,
+  onPinToFocus,
+  onAnnotateTarget,
   onProjectMutated,
 }: AssumptionLabSurfaceProps) {
   const { notify } = useStudioToast();
@@ -73,12 +84,16 @@ export function AssumptionLabSurface({
 
   useEffect(() => {
     const ids = models.map((m) => m.aid.split('/')[1]);
+    if (externalModelId && ids.includes(externalModelId)) {
+      setModelId(externalModelId);
+      return;
+    }
     if (!modelId || !ids.includes(modelId)) {
       setModelId(ids[0] || '');
       setScenarioId('base');
       setOverrides({});
     }
-  }, [models, modelId]);
+  }, [models, modelId, externalModelId]);
 
   const scenariosForModel = useMemo(() => {
     const found = modelAssets
@@ -474,12 +489,19 @@ export function AssumptionLabSurface({
               const noteExpanded = Boolean(expandedNotes[spec.id]);
               const unitHint = scaleSuffix(spec.scale, spec.currency, spec.unit);
 
+              const isHighlighted = highlightedAssumptionId === spec.id;
+              const assumptionUri = buildRsUri(projectSlug, 'model', modelId, {
+                fragment: `assumption=${spec.id}`,
+              });
+
               return (
                 <div
                   key={spec.id}
                   className={cx(
                     'rounded-2xl bg-background-inner-default p-3.5 shadow-card transition-all duration-150',
-                    isOverridden && 'ring-1 ring-accent-500/50',
+                    isHighlighted
+                      ? 'ring-2 ring-accent-500/70'
+                      : isOverridden && 'ring-1 ring-accent-500/50',
                   )}
                 >
                   <div className="flex items-start justify-between gap-2.5">
@@ -523,6 +545,30 @@ export function AssumptionLabSurface({
                         />
                         <span>{badge.label}</span>
                         {unitHint && <span>· {unitHint}</span>}
+                        {onPinToFocus && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onPinToFocus(assumptionUri, spec.label, spec.rationale || undefined)
+                            }
+                            title="将此假设加入协同焦点"
+                            className="ms-1 inline-flex cursor-pointer items-center text-text-tertiary transition-colors hover:text-accent-600 dark:hover:text-accent-400"
+                          >
+                            <RiCrosshair2Line className="size-3.5" />
+                          </button>
+                        )}
+                        {onAnnotateTarget && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onAnnotateTarget(assumptionUri, spec.label, spec.rationale || undefined)
+                            }
+                            title="针对此假设写页边批注"
+                            className="inline-flex cursor-pointer items-center text-text-tertiary transition-colors hover:text-text-primary"
+                          >
+                            <RiChatQuoteLine className="size-3.5" />
+                          </button>
+                        )}
                       </div>
                     </div>
 

@@ -16,7 +16,7 @@ async def watch(project, *, heartbeat_ms=15000):
         parts = path.parts
         return bool(
             parts
-            and parts[0] in {"base", "research", "models"}
+            and parts[0] in {"base", "research", "models", "ledger", "threads"}
             and not any(part.startswith(".") or part.endswith((".tmp", ".lock")) for part in parts)
         )
 
@@ -26,15 +26,18 @@ async def watch(project, *, heartbeat_ms=15000):
 
     def hashes(aids):
         result = {}
+        failed = set()
         for aid in sorted(aids):
             try:
                 result[aid] = project.etag(aid)
-            except (OSError, ValueError):
+            except OSError:
                 # A locked or inaccessible file isn't evidence of a deletion.
+                failed.add(aid)
+            except ValueError:
                 pass
-        return result
+        return result, failed
 
-    known = await asyncio.to_thread(lambda: hashes(project.ids()))
+    known, retry_aids = await asyncio.to_thread(lambda: hashes(project.ids()))
     seq = 0
     first = True
     last_sent = monotonic()
@@ -49,7 +52,7 @@ async def watch(project, *, heartbeat_ms=15000):
     )
     async with aclosing(events):
         async for changes in events:
-            aids = set()
+            aids = retry_aids.copy()
             rescan = first
             for _, path in changes:
                 relative = Path(path).relative_to(project.root)
@@ -65,7 +68,7 @@ async def watch(project, *, heartbeat_ms=15000):
                 last_sent = monotonic()
                 yield None
             if aids:
-                current = await asyncio.to_thread(hashes, aids)
+                current, retry_aids = await asyncio.to_thread(hashes, aids)
                 changed = {aid: etag for aid, etag in current.items() if etag != known.get(aid)}
                 if changed:
                     for aid, etag in changed.items():

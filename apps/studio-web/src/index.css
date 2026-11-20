@@ -327,3 +327,37 @@ table.studio-table tbody th {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Native accessible <details> disclosure (modern-web-guidance accordion) */
+.studio-disclosure > summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+.studio-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.studio-disclosure > summary .disclosure-chevron {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: rotate(-90deg);
+}
+.studio-disclosure[open] > summary .disclosure-chevron {
+  transform: rotate(0deg);
+}
+.studio-disclosure::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+.studio-disclosure:not([open])::details-content {
+  block-size: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studio-disclosure::details-content {
+    transition: block-size 0.22s ease-out, content-visibility 0.22s ease-out allow-discrete;
+    transition-behavior: allow-discrete;
+  }
+}

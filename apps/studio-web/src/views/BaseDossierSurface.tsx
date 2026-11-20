@@ -15,6 +15,7 @@ interface BaseDossierSurfaceProps {
   projectSlug: string;
   projectData: ProjectShow;
   syncTick: number;
+  externalSelectedAid?: string | null;
   onInspectSource: (source: SourceContent, anchor?: SourceAnchor | null) => void;
   onProjectMutated: () => void;
 }
@@ -23,6 +24,7 @@ export function BaseDossierSurface({
   projectSlug,
   projectData,
   syncTick,
+  externalSelectedAid,
   onInspectSource,
   onProjectMutated,
 }: BaseDossierSurfaceProps) {
@@ -45,10 +47,14 @@ export function BaseDossierSurface({
 
   useEffect(() => {
     const tableIds = tables.map((t) => t.aid);
+    if (externalSelectedAid && tableIds.includes(externalSelectedAid)) {
+      setSelectedAid(externalSelectedAid);
+      return;
+    }
     if (!selectedAid || !tableIds.includes(selectedAid)) {
       setSelectedAid(tableIds[0] || '');
     }
-  }, [tables, selectedAid]);
+  }, [tables, selectedAid, externalSelectedAid]);
 
   useEffect(() => {
     if (!selectedAid) {

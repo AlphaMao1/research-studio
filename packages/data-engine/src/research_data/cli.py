@@ -8,6 +8,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from .contracts import DataRequest, DocumentRequest, FilingsRequest, MetricDefinition, MetricRequest
+from .env import load_studio_env
 from .finance import STATEMENTS
 from .metrics import MetricError, MetricStore, compute
 from .service import VIEWS, DataService
@@ -119,6 +120,7 @@ def dispatch(service, operation, body, argument, legacy):
 
 
 def main(argv: list[str] | None = None, *, legacy=True) -> int:
+    load_studio_env()
     parser = argparse.ArgumentParser(prog="research-data" if legacy else "studio data")
     parser.add_argument("operation", choices=OPERATIONS)
     parser.add_argument("argument", nargs="?", help="搜索文本或指标子命令 list/save/compute")

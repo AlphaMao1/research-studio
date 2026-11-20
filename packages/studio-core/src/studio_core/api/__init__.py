@@ -7,29 +7,35 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from research_data.env import load_studio_env
 from research_data.metrics import MetricError
 from research_data.transport import SourceError
 
 from ..workspace import Workspace, WorkspaceError
 from .data import router as data_router
+from .mcp import LOCAL_ORIGIN, LocalMcpMiddleware
+from .mcp import router as mcp_router
 from .projects import router as project_router
 
 DEFAULT_WEB_DIST = Path(__file__).resolve().parents[5] / "apps" / "studio-web" / "dist"
 
 
 def create_app(cache_dir=None, workspace_dir=None, web_dist_dir=None):
+    load_studio_env()
     app = FastAPI(title="Research Studio", version="1.0.0")
     app.state.cache_dir = cache_dir
     app.state.workspace = Workspace(workspace_dir)
     app.include_router(data_router, prefix="/api/v1/data")
     app.include_router(project_router, prefix="/api/v1/projects")
+    app.include_router(mcp_router)
     app.add_middleware(
         CORSMiddleware,
-        allow_origin_regex=r"http://(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?",
+        allow_origin_regex=LOCAL_ORIGIN,
         allow_methods=["GET", "HEAD", "POST", "PUT", "DELETE"],
-        allow_headers=["Content-Type", "If-Match", "If-Range", "Range"],
+        allow_headers=["Content-Type", "If-Match", "If-Range", "Range", "MCP-Protocol-Version"],
         expose_headers=["ETag", "Content-Range", "Accept-Ranges"],
     )
+    app.add_middleware(LocalMcpMiddleware)
 
     @app.exception_handler(WorkspaceError)
     def workspace_error(request: Request, error: WorkspaceError):

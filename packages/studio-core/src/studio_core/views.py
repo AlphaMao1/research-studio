@@ -7,12 +7,25 @@ from collections import defaultdict
 from .contracts import RunRequest, TableQuery
 from .modeling import Model
 from .tables import open_table, query_rows
-from .workspace import WorkspaceError, asset_kind, identifier
+from .workspace import MARKDOWN_KINDS, WorkspaceError, asset_kind, identifier
 
 DIRECTIVE = re.compile(r"^ {0,3}::(table|chart|model-view)\{(.*)\}[ \t]*$")
 ATTR = re.compile(r'\s*([a-z][a-z0-9_-]*)\s*=\s*("(?:[^"\\]|\\.)*")')
 CITATION = re.compile(r"(?<!\\)\[@source:([^\s#\]]+)#([^\s\]]+)\]")
+RS_URI = re.compile(r"""(?<![A-Za-z0-9_])rs://[^\s<>\[\]()"'\x60\\，。；！？、]*""")
+RS_PATHS = {
+    "belief": "ledger/beliefs/{}.json",
+    "annotation": "ledger/annotations/{}.json",
+    "doc": "research/{}.md",
+    "table": "{}/tables/{}.csv",
+    "chart": "research/charts/{}.json",
+    "source": "base/sources/{}.json",
+    "model": "models/{}/model.json",
+    "thread": "threads/{}/thread.json",
+}
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+INLINE_CODE = re.compile(r"(?<![\\`])(`+)(?!`).*?(?<!`)\1(?!`)", re.DOTALL)
+VIEW_PREFIXES = ("::table{", "::chart{", "::model-view{")
 
 
 def attrs(text):
@@ -40,6 +53,79 @@ def _source_ref(ref):
     raise ValueError("invalid_source_reference")
 
 
+def rs_target(uri, project_slug):
+    if not uri.startswith("rs://") or any(char.isspace() for char in uri):
+        raise ValueError("invalid_rs_uri")
+    path, sep, fragment = uri[5:].partition("#")
+    parts = path.split("/")
+    if len(parts) < 3 or parts[1] not in RS_PATHS or (sep and (not fragment or "#" in fragment)):
+        raise ValueError("invalid_rs_uri")
+    slug, kind, *location = parts
+    if identifier(slug) != project_slug:
+        raise ValueError("rs_project_mismatch")
+    if kind == "table":
+        if len(location) != 2 or location[0] not in {"base", "research"}:
+            raise ValueError("invalid_rs_table_layer")
+    elif len(location) != 1:
+        raise ValueError("invalid_rs_uri")
+    aid = RS_PATHS[kind].format(*[identifier(part) for part in location])
+    return kind, aid, fragment or None
+
+
+def _rs_fragment(fragment):
+    key, sep, value = fragment.partition("=")
+    if not sep or not value:
+        raise ValueError("invalid_rs_fragment")
+    return key, identifier(value)
+
+
+def _source_anchor(source, anchor_id):
+    identifier(anchor_id)
+    anchors = source.get("anchors")
+    matches = [
+        item for item in anchors or [] if isinstance(item, dict) and item.get("anchor_id") == anchor_id
+    ]
+    if len(matches) != 1:
+        raise ValueError("anchor_not_found" if not matches else "duplicate_anchor")
+    if not valid_position(matches[0]):
+        raise ValueError("invalid_anchor_position")
+    return matches[0]
+
+
+def _escaped_rs_uri(text, start):
+    # An escaped Markdown autolink opener also makes the URI literal text.
+    if start and text[start - 1] == "<":
+        start -= 1
+    prefix = text[:start]
+    return (len(prefix) - len(prefix.rstrip("\\"))) % 2 != 0
+
+
+def _mask_code_spans(lines):
+    source = "\n".join(text for _, text in lines)
+    masked = INLINE_CODE.sub(lambda match: re.sub(r"[^\n]", " ", match[0]), source)
+    for (number, original), prose in zip(lines, masked.split("\n"), strict=True):
+        yield number, original, prose
+
+
+def _markdown_lines(markdown):
+    fence, paragraph = None, []
+    for number, text in enumerate(markdown.splitlines(), start=1):
+        if match := FENCE.match(text):
+            marker, tail = match.groups()
+            if fence is None:
+                fence = marker
+            elif marker[0] == fence[0] and len(marker) >= len(fence) and not tail.strip():
+                fence = None
+        if match or fence or not text.strip() or text.startswith(("    ", "\t")):
+            if paragraph:
+                yield from _mask_code_spans(paragraph)
+                paragraph.clear()
+        else:
+            paragraph.append((number, text))
+    if paragraph:
+        yield from _mask_code_spans(paragraph)
+
+
 class Resolver:
     def __init__(self, project):
         self.project = project
@@ -50,16 +136,54 @@ class Resolver:
         asset = self.project.get(f"base/sources/{identifier(sid)}.json")
         if not anchor_id:
             return {"source": asset.as_dict()}
-        identifier(anchor_id)
-        anchors = asset.content.get("anchors")
-        matches = [
-            item for item in anchors or [] if isinstance(item, dict) and item.get("anchor_id") == anchor_id
-        ]
-        if len(matches) != 1:
-            raise ValueError("anchor_not_found" if not matches else "duplicate_anchor")
-        if not valid_position(matches[0]):
-            raise ValueError("invalid_anchor_position")
-        return {"source": asset.as_dict(), "anchor": matches[0]}
+        return {"source": asset.as_dict(), "anchor": _source_anchor(asset.content, anchor_id)}
+
+    def rs_asset(self, kind, aid, fragment):
+        """Read a link's asset and optional addressed object without evaluating models."""
+        asset = self.project.get(aid)
+        detail = None
+        if fragment and kind == "source":
+            detail = _source_anchor(asset.content, fragment.removeprefix("anchor="))
+        elif fragment and kind == "model":
+            key, target = _rs_fragment(fragment)
+            if key in {"assumption", "node"}:
+                entries = asset.content.get({"assumption": "assumptions", "node": "nodes"}[key])
+                detail = next(
+                    (item for item in entries if isinstance(item, dict) and item.get("id") == target),
+                    None,
+                ) if isinstance(entries, list) else None
+                if detail is None:
+                    raise ValueError(f"{key}_not_found")
+            elif key == "scenario":
+                scenario = aid.removesuffix("model.json") + f"scenarios/{target}.json"
+                try:
+                    detail = self.project.get(scenario).content
+                except WorkspaceError as exc:
+                    if target != "base" or exc.status != 404:
+                        raise
+                    # The model protocol provides an implicit base scenario.
+                    detail = {"scenario_id": "base", "overrides": {}}
+            else:
+                raise ValueError("invalid_rs_fragment")
+        elif fragment and kind == "thread":
+            key, target = _rs_fragment(fragment)
+            if key != "item":
+                raise ValueError("invalid_rs_fragment")
+            proposal_aid = aid.removesuffix("thread.json") + "proposal.json"
+            try:
+                items = self.project.get(proposal_aid).content.get("items", [])
+            except WorkspaceError as exc:
+                if exc.status != 404:
+                    raise
+                items = []
+            if isinstance(items, list):
+                detail = next(
+                    (item for item in items if isinstance(item, dict) and item.get("item_id") == target),
+                    None,
+                )
+            if detail is None:
+                raise ValueError("thread_item_not_found")
+        return asset, detail
 
     def chart(self, chart_id):
         chart = self.project.get(f"research/charts/{identifier(chart_id)}.json")
@@ -143,21 +267,11 @@ class Resolver:
         }
 
     def resolve(self, markdown):
-        views, citations, diagnostics = [], [], []
-        fence = None
-        for number, text in enumerate(markdown.splitlines(), start=1):
-            if match := FENCE.match(text):
-                marker, tail = match.groups()
-                if fence is None:
-                    fence = marker
-                    continue
-                if marker[0] == fence[0] and len(marker) >= len(fence) and not tail.strip():
-                    fence = None
-                    continue
-            if fence or text.startswith(("    ", "\t")):
-                continue
-            if match := DIRECTIVE.match(text):
-                kind, parameters = match.groups()
+        views, citations, rs_links, diagnostics = [], [], [], []
+        for number, text, prose in _markdown_lines(markdown):
+            directive = DIRECTIVE.match(text) if prose.lstrip().startswith(VIEW_PREFIXES) else None
+            if directive:
+                kind, parameters = directive.groups()
                 view = {"kind": kind, "line": number}
                 try:
                     options = attrs(parameters)
@@ -186,9 +300,8 @@ class Resolver:
                     diagnostics.append({"code": str(exc), "line": number, "ref": view.get("ref")})
                 views.append(view)
                 continue
-            if text.lstrip().startswith(("::table{", "::chart{", "::model-view{")):
+            if prose.lstrip().startswith(VIEW_PREFIXES):
                 diagnostics.append({"code": "invalid_view_directive", "line": number})
-            prose = re.sub(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)", "", text)
             for citation in CITATION.finditer(prose):
                 sid, anchor_id = citation.groups()
                 item = {"source_id": sid, "anchor_id": anchor_id, "line": number}
@@ -197,7 +310,21 @@ class Resolver:
                 except (ValueError, WorkspaceError, TypeError) as exc:
                     diagnostics.append({"code": str(exc), **item})
                 citations.append(item)
-        return {"views": views, "citations": citations, "diagnostics": diagnostics}
+            for link in RS_URI.finditer(prose):
+                if _escaped_rs_uri(prose, link.start()):
+                    continue
+                uri = link[0].rstrip(".,;!?，。；！？、")
+                item = {"uri": uri, "line": number, "valid": False}
+                try:
+                    kind, aid, fragment = rs_target(uri, self.project.slug)
+                    item.update(kind=kind, aid=aid, fragment=fragment)
+                    self.rs_asset(kind, aid, fragment)
+                    item["valid"] = True
+                except (ValueError, WorkspaceError, TypeError) as exc:
+                    item["reason"] = str(exc)
+                    diagnostics.append({"code": str(exc), "line": number, "uri": uri})
+                rs_links.append(item)
+        return {"views": views, "citations": citations, "rs_links": rs_links, "diagnostics": diagnostics}
 
 
 def resolve(project, request):
@@ -258,7 +385,7 @@ def add_source(project, request):
 
 
 def _asset_title(kind: str, content) -> str | None:
-    if kind == "document" and isinstance(content, str):
+    if kind in MARKDOWN_KINDS and isinstance(content, str):
         for line in content.splitlines():
             stripped = line.strip()
             if stripped.startswith("# "):
@@ -307,7 +434,7 @@ def show_project(project, *, check=False):
                         resolver.source(*_source_ref(ref))
                     except (ValueError, WorkspaceError, TypeError) as exc:
                         issues.append({"code": str(exc), "ref": ref})
-            elif kind == "document":
+            elif kind in MARKDOWN_KINDS:
                 issues = resolver.resolve(content)["diagnostics"]
             elif kind == "chart":
                 resolver.chart(aid.rsplit("/", 1)[1].removesuffix(".json"))
@@ -327,6 +454,6 @@ def show_project(project, *, check=False):
             diagnostics.append({"code": str(exc), "aid": aid})
     return {
         "project": project.get("project.json").content,
-        "assets": {key: assets[key] for key in ("project", "base", "research", "models")},
+        "assets": {key: assets[key] for key in ("project", "base", "research", "models", "ledger", "threads")},
         "diagnostics": diagnostics,
     }
