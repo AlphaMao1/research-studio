@@ -218,7 +218,7 @@ def _rpc(client, method, params=None, *, request_id="req", headers=None):
     return client.post("/mcp", json=envelope, headers=headers)
 
 
-def test_mcp_stateless_handshake_and_nine_tools_share_services(studio):
+def test_mcp_stateless_handshake_and_eleven_tools_share_services(studio):
     client, _, _, _ = studio
     for offered, negotiated in (
         ("2025-03-26", "2025-03-26"),
@@ -252,6 +252,8 @@ def test_mcp_stateless_handshake_and_nine_tools_share_services(studio):
         "studio_thread_save_notes",
         "studio_thread_submit_proposal",
         "studio_thread_status",
+        "studio_model_inspect",
+        "studio_model_diff",
     }
     assert "expected_etag" in tools["studio_thread_submit_proposal"]["inputSchema"]["required"]
 

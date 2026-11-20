@@ -20,6 +20,7 @@ import { ApiConflictError, studioApi } from '../api/client';
 import type {
   BeliefItem,
   BeliefKind,
+  ModelDiffResult,
   ProposalItem,
   ProposalOp,
   ReviewDecisionInput,
@@ -28,6 +29,7 @@ import type {
   ThreadStatus,
   ThreadSummary,
 } from '../api/types';
+import { ModelDiffPanel } from '../components/model/ModelDiffPanel';
 import { Button, SegmentedControl, StudioDialog, useStudioToast } from '../components/ui';
 import { buildRsUri, friendlyErrorMessage } from '../lib/rsLinks';
 
@@ -87,6 +89,7 @@ const OP_LABELS: Record<ProposalOp, string> = {
   challenge_belief: '对判断提出反证',
   propose_belief: '建议新增认知条目',
   address_annotation: '回应页边批注',
+  propose_model_revision: '重构模型结构',
 };
 
 interface DraftDecisionState {
@@ -696,6 +699,7 @@ export function ThreadsReviewSurface({
                           {/* Structured Payload Preview */}
                           <ProposalPayloadPreview
                             projectSlug={projectSlug}
+                            roundId={detail.round_id}
                             item={item}
                             beliefsById={beliefsById}
                             resolveSourceLabel={resolveSourceLabel}
@@ -1005,6 +1009,7 @@ export function ThreadsReviewSurface({
 
 function ProposalPayloadPreview({
   projectSlug,
+  roundId,
   item,
   beliefsById,
   resolveSourceLabel,
@@ -1012,12 +1017,17 @@ function ProposalPayloadPreview({
   onOpenSourceRef,
 }: {
   projectSlug: string;
+  roundId: string;
   item: ProposalItem;
   beliefsById: Map<string, BeliefItem>;
   resolveSourceLabel: (rawRef: string) => string;
   onNavigateRsUri: (uri: string) => void;
   onOpenSourceRef: (ref: string) => void;
 }) {
+  const [diffOpen, setDiffOpen] = useState(false);
+  const [diffLoading, setDiffLoading] = useState(false);
+  const [diffData, setDiffData] = useState<ModelDiffResult | null>(null);
+  const [diffError, setDiffError] = useState<string | null>(null);
   const p = item.payload ?? {};
 
   if (item.op === 'challenge_belief' || item.op === 'attach_evidence_to_belief') {
@@ -1175,6 +1185,88 @@ function ProposalPayloadPreview({
         )}
         {typeof p.response_summary === 'string' && p.response_summary && (
           <p className="leading-relaxed text-text-primary">{p.response_summary}</p>
+        )}
+      </div>
+    );
+  }
+
+  if (item.op === 'propose_model_revision') {
+    const mid = typeof p.model_id === 'string' ? p.model_id : '';
+    const changeSummary = typeof p.change_summary === 'string' ? p.change_summary : '';
+    const candidate =
+      typeof p.model === 'object' && p.model !== null ? (p.model as Record<string, unknown>) : null;
+    const candidateTitle =
+      candidate && typeof candidate.title === 'string' ? candidate.title : mid;
+    const assumptionCount = Array.isArray(candidate?.assumptions) ? candidate.assumptions.length : 0;
+    const nodeCount = Array.isArray(candidate?.nodes) ? candidate.nodes.length : 0;
+
+    const handleToggleDiff = async () => {
+      if (diffOpen) {
+        setDiffOpen(false);
+        return;
+      }
+      setDiffOpen(true);
+      if (diffData || !mid) return;
+      setDiffLoading(true);
+      setDiffError(null);
+      try {
+        const res = await studioApi.diffModel(
+          projectSlug,
+          mid,
+          item.status === 'pending'
+            ? { round_id: roundId, item_id: item.item_id }
+            : { candidate: candidate ?? {} },
+        );
+        setDiffData(res);
+      } catch (err) {
+        setDiffError(friendlyErrorMessage(err));
+      } finally {
+        setDiffLoading(false);
+      }
+    };
+
+    return (
+      <div className="mt-3 space-y-2.5 rounded-xl bg-background-secondary-default/65 p-3.5 text-caption-1-regular text-text-secondary">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {mid && (
+              <button
+                type="button"
+                onClick={() => onNavigateRsUri(buildRsUri(projectSlug, 'model', mid))}
+                className="inline-flex cursor-pointer items-center gap-1 font-semibold text-accent-700 hover:underline dark:text-accent-300"
+              >
+                <RiGitBranchLine className="size-3.5" />
+                <span>目标模型：{candidateTitle || mid}</span>
+              </button>
+            )}
+            <span className="rounded-full bg-background-inner-default px-2 py-0.5 text-[11px] text-text-tertiary">
+              {assumptionCount} 项假设 · {nodeCount} 个节点
+            </span>
+          </div>
+
+          {mid && (
+            <Button variant="secondary" size="xs" onPress={handleToggleDiff}>
+              {diffOpen ? '收起沙盘对比' : '查看沙盘结构与结果对比'}
+            </Button>
+          )}
+        </div>
+
+        {changeSummary && <p className="leading-relaxed text-text-primary">{changeSummary}</p>}
+
+        {diffOpen && (
+          <div className="pt-1">
+            {diffLoading ? (
+              <div className="rounded-xl bg-background-inner-default py-6 text-center text-caption-1-regular text-text-tertiary">
+                正在同一份底表数据上测算结构与结果差异…
+              </div>
+            ) : diffError ? (
+              <div className="rounded-xl border border-rose-200 bg-rose-50/70 px-3 py-2 text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+                无法生成沙盘预览：{diffError}
+              </div>
+            ) : diffData ? (
+              <ModelDiffPanel diff={diffData} compact />
+            ) : null}
+          </div>
         )}
       </div>
     );

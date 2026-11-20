@@ -1,22 +1,40 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button as AriaButton } from 'react-aria-components';
 import {
+  RiAddLine,
+  RiAlertLine,
   RiChatQuoteLine,
   RiCodeSSlashLine,
   RiCrosshair2Line,
+  RiEditLine,
   RiEqualizer2Line,
+  RiFileTextLine,
   RiGitBranchLine,
   RiInformationLine,
+  RiLinksLine,
   RiPushpinLine,
   RiRestartLine,
+  RiSparkling2Line,
 } from '@remixicon/react';
 import { Slider } from '@/components/base/slider/slider';
 import { Tooltip, TooltipTrigger } from '@/components/base/tooltip/tooltip';
 import { cx } from '@/utils/cx';
-import { studioApi } from '../api/client';
-import type { ModelCompareResult, ModelOutput, ModelRunResult, ProjectShow } from '../api/types';
+import { ApiConflictError, studioApi } from '../api/client';
+import type {
+  AssumptionSpec,
+  BeliefAlert,
+  BeliefItem,
+  ElasticityItem,
+  ModelCompareResult,
+  ModelDiffResult,
+  ModelFormulaNode,
+  ModelOutput,
+  ModelRunResult,
+  ProjectShow,
+  ThreadSummary,
+} from '../api/types';
 import { formatValue, scaleSuffix, stanceBadgeMeta } from '../lib/format';
-import { buildRsUri } from '../lib/rsLinks';
+import { buildRsUri, friendlyErrorMessage } from '../lib/rsLinks';
 import {
   ChartCard,
   SensitivityMatrixView,
@@ -25,6 +43,13 @@ import {
   WaterfallBridgeChart,
   type SeriesItem,
 } from '../components/charts';
+import { CausalMechanismGraph } from '../components/model/CausalMechanismGraph';
+import { ElasticityTornadoCard } from '../components/model/ElasticityTornadoCard';
+import { ModelDiffPanel } from '../components/model/ModelDiffPanel';
+import {
+  AssumptionEditorDialog,
+  QualitativeNodeDialog,
+} from '../components/model/ModelNodeEditors';
 import {
   Button,
   NumberInputField,
@@ -36,12 +61,26 @@ import {
 interface AssumptionLabSurfaceProps {
   projectSlug: string;
   projectData: ProjectShow;
+  beliefs?: BeliefItem[];
+  threads?: ThreadSummary[];
   syncTick: number;
   externalModelId?: string | null;
   highlightedAssumptionId?: string | null;
+  highlightedNodeId?: string | null;
   onPinToFocus?: (uri: string, label: string, quote?: string) => void;
   onAnnotateTarget?: (uri: string, label: string, quote?: string) => void;
+  onNavigateRsUri?: (uri: string) => void;
+  onOpenSourceRef?: (ref: string) => void;
+  onOpenThread?: (roundId: string, itemId?: string) => void;
   onProjectMutated: () => void;
+}
+
+interface PendingModelRevision {
+  roundId: string;
+  roundTitle: string;
+  itemId: string;
+  itemTitle: string;
+  changeSummary: string;
 }
 
 function shortScenarioLabel(sid: string, rawTitle?: string): string {
@@ -54,14 +93,34 @@ function shortScenarioLabel(sid: string, rawTitle?: string): string {
   return sid;
 }
 
+function summarizeFormulaSpec(spec: ModelFormulaNode | undefined): string {
+  if (!spec) return '—';
+  const parts: string[] = [];
+  if (spec.actuals) parts.push(`实绩: ${spec.actuals}`);
+  if (spec.forecast) parts.push(`预测: ${spec.forecast}`);
+  if (spec.period_expressions && typeof spec.period_expressions === 'object') {
+    for (const [p, expr] of Object.entries(spec.period_expressions)) {
+      if (expr) parts.push(`${p}: ${expr}`);
+    }
+  }
+  if (spec.expression) parts.push(spec.expression);
+  return parts.join(' | ') || '—';
+}
+
 export function AssumptionLabSurface({
   projectSlug,
   projectData,
+  beliefs = [],
+  threads = [],
   syncTick,
   externalModelId,
   highlightedAssumptionId,
+  highlightedNodeId,
   onPinToFocus,
   onAnnotateTarget,
+  onNavigateRsUri,
+  onOpenSourceRef,
+  onOpenThread,
   onProjectMutated,
 }: AssumptionLabSurfaceProps) {
   const { notify } = useStudioToast();
@@ -80,7 +139,25 @@ export function AssumptionLabSurface({
   const [snapshotId, setSnapshotId] = useState('');
   const [savingScenario, setSavingScenario] = useState(false);
 
+  // Stage B state: Causal Graph selection, Elasticity targeting, Editors & Pending Revision Sandbox Diff
+  const [selectedGraphNodeId, setSelectedGraphNodeId] = useState<string | null>(null);
+  const [elasticityTargetId, setElasticityTargetId] = useState('');
+  const [elasticityPeriodId, setElasticityPeriodId] = useState('');
+  const [elasticityLoading, setElasticityLoading] = useState(false);
+
+  const [editingAssumption, setEditingAssumption] = useState<AssumptionSpec | null>(null);
+  const [qualDialogOpen, setQualDialogOpen] = useState(false);
+  const [editingQualNode, setEditingQualNode] = useState<ModelFormulaNode | null>(null);
+  const [savingModelMeta, setSavingModelMeta] = useState(false);
+
+  const [pendingRevisions, setPendingRevisions] = useState<PendingModelRevision[]>([]);
+  const [activeDiffTarget, setActiveDiffTarget] = useState<PendingModelRevision | null>(null);
+  const [diffLoading, setDiffLoading] = useState(false);
+  const [diffResult, setDiffResult] = useState<ModelDiffResult | null>(null);
+  const [diffError, setDiffError] = useState<string | null>(null);
+
   const reqSeqRef = useRef(0);
+  const elastSeqRef = useRef(0);
 
   useEffect(() => {
     const ids = models.map((m) => m.aid.split('/')[1]);
@@ -92,8 +169,19 @@ export function AssumptionLabSurface({
       setModelId(ids[0] || '');
       setScenarioId('base');
       setOverrides({});
+      setSelectedGraphNodeId(null);
+      setElasticityTargetId('');
+      setElasticityPeriodId('');
     }
   }, [models, modelId, externalModelId]);
+
+  useEffect(() => {
+    if (highlightedNodeId) {
+      setSelectedGraphNodeId(highlightedNodeId);
+    }
+  }, [highlightedNodeId]);
+
+  const beliefsById = useMemo(() => new Map(beliefs.map((b) => [b.belief_id, b])), [beliefs]);
 
   const scenariosForModel = useMemo(() => {
     const found = modelAssets
@@ -121,6 +209,54 @@ export function AssumptionLabSurface({
     [modelAssets, modelId],
   );
 
+  // Detect open/ready threads with pending `propose_model_revision` items for active modelId
+  useEffect(() => {
+    if (!modelId) {
+      setPendingRevisions([]);
+      return;
+    }
+    const candidates = threads.filter(
+      (t) => (t.status === 'ready_for_review' || t.status === 'open') && t.counts.pending > 0,
+    );
+    if (!candidates.length) {
+      setPendingRevisions([]);
+      return;
+    }
+    let cancelled = false;
+    Promise.all(
+      candidates.slice(0, 6).map((t) => studioApi.getThread(projectSlug, t.round_id).catch(() => null)),
+    ).then((details) => {
+      if (cancelled) return;
+      const found: PendingModelRevision[] = [];
+      for (const detail of details) {
+        if (!detail?.proposal?.items) continue;
+        for (const item of detail.proposal.items) {
+          if (
+            item.status === 'pending' &&
+            item.op === 'propose_model_revision' &&
+            item.payload?.model_id === modelId
+          ) {
+            found.push({
+              roundId: detail.round_id,
+              roundTitle: detail.title || detail.round_id,
+              itemId: item.item_id,
+              itemTitle: item.title || '模型结构重构建议',
+              changeSummary:
+                typeof item.payload?.change_summary === 'string'
+                  ? item.payload.change_summary
+                  : item.summary || '',
+            });
+          }
+        }
+      }
+      setPendingRevisions(found);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [projectSlug, modelId, threads, syncTick]);
+
+  // Core interactive model run (fast 35ms debounce for sliders) + deferred elasticity scan (220ms)
   useEffect(() => {
     if (!modelId) return;
     const seq = ++reqSeqRef.current;
@@ -155,15 +291,58 @@ export function AssumptionLabSurface({
             waterfall: wfNodes,
             sensitivity: sensView ?? null,
           });
-          if (seq === reqSeqRef.current) setRunData(enriched);
+          if (seq === reqSeqRef.current) {
+            setRunData((prev) => ({
+              ...enriched,
+              elasticity: prev?.model_id === enriched.model_id ? prev.elasticity : null,
+            }));
+          }
         } else {
-          setRunData(initial);
+          setRunData((prev) => ({
+            ...initial,
+            elasticity: prev?.model_id === initial.model_id ? prev.elasticity : null,
+          }));
         }
       } catch {}
     }, 35);
 
     return () => window.clearTimeout(timer);
   }, [projectSlug, modelId, scenarioId, overrides, syncTick]);
+
+  // Decoupled One-at-a-Time Range Impact (Elasticity) Scan — avoids slider lag
+  useEffect(() => {
+    if (!modelId) return;
+    const seq = ++elastSeqRef.current;
+    const timer = window.setTimeout(async () => {
+      setElasticityLoading(true);
+      try {
+        const elasticityParam =
+          elasticityTargetId
+            ? {
+                target_node_id: elasticityTargetId,
+                ...(elasticityPeriodId ? { period_id: elasticityPeriodId } : {}),
+              }
+            : true;
+        const res = await studioApi.runModel(projectSlug, modelId, {
+          scenario_id: scenarioId,
+          overrides,
+          elasticity: elasticityParam,
+        });
+        if (seq !== elastSeqRef.current) return;
+        setRunData((prev) =>
+          prev && prev.model_id === modelId
+            ? { ...prev, elasticity: res.elasticity ?? null, belief_alerts: res.belief_alerts ?? prev.belief_alerts }
+            : res,
+        );
+      } catch {
+        // Keep base run intact if elasticity fails
+      } finally {
+        if (seq === elastSeqRef.current) setElasticityLoading(false);
+      }
+    }, 220);
+
+    return () => window.clearTimeout(timer);
+  }, [projectSlug, modelId, scenarioId, overrides, elasticityTargetId, elasticityPeriodId, syncTick]);
 
   useEffect(() => {
     if (!compareMode || !modelId || scenariosForModel.length < 2) {
@@ -226,6 +405,138 @@ export function AssumptionLabSurface({
     onProjectMutated();
   };
 
+  // Mutate model.json cleanly with optimistic ETag lock
+  const mutateModelDefinition = useCallback(
+    async (
+      updater: (doc: Record<string, unknown>) => Record<string, unknown>,
+      successMsg: string,
+    ) => {
+      if (!modelId) return;
+      setSavingModelMeta(true);
+      try {
+        const aid = `models/${modelId}/model.json`;
+        const current = await studioApi.getAsset<Record<string, unknown>>(projectSlug, aid);
+        const nextDoc = updater(current.content);
+        await studioApi.putAsset(projectSlug, aid, nextDoc, current.etag);
+        notify(successMsg);
+        onProjectMutated();
+      } catch (err) {
+        if (err instanceof ApiConflictError) {
+          notify('模型文件刚在外部发生变动，已自动刷新，请重新保存', 'error');
+          onProjectMutated();
+        } else {
+          notify(friendlyErrorMessage(err), 'error');
+        }
+        throw err;
+      } finally {
+        setSavingModelMeta(false);
+      }
+    },
+    [modelId, projectSlug, notify, onProjectMutated],
+  );
+
+  const handleSaveAssumptionMeta = async (patch: {
+    rationale: string;
+    falsifier: string;
+    mechanism: string;
+    stance_kind: string;
+    belief_refs: string[];
+    range_hint?: { min: number; max: number; step?: number };
+  }) => {
+    if (!editingAssumption) return;
+    const targetId = editingAssumption.id;
+    await mutateModelDefinition((doc) => {
+      const list = Array.isArray(doc.assumptions)
+        ? (doc.assumptions as Array<Record<string, unknown>>)
+        : [];
+      const nextList = list.map((item) => {
+        if (item.id !== targetId) return item;
+        const updated: Record<string, unknown> = {
+          ...item,
+          stance_kind: patch.stance_kind,
+        };
+        if (patch.rationale) updated.rationale = patch.rationale;
+        else delete updated.rationale;
+        if (patch.falsifier) updated.falsifier = patch.falsifier;
+        else delete updated.falsifier;
+        if (patch.mechanism) updated.mechanism = patch.mechanism;
+        else delete updated.mechanism;
+        if (patch.belief_refs.length) updated.belief_refs = patch.belief_refs;
+        else delete updated.belief_refs;
+        if (patch.range_hint) updated.range_hint = patch.range_hint;
+        else delete updated.range_hint;
+        return updated;
+      });
+      return { ...doc, assumptions: nextList };
+    }, `已更新「${editingAssumption.label}」的逻辑与绑定判断`);
+    setEditingAssumption(null);
+  };
+
+  const handleSaveQualitativeNode = async (payload: {
+    id: string;
+    label: string;
+    mechanism: string;
+    open_question: string;
+    depends_on: string[];
+    affects: string[];
+    belief_refs: string[];
+  }) => {
+    await mutateModelDefinition((doc) => {
+      const nodes = Array.isArray(doc.nodes)
+        ? (doc.nodes as Array<Record<string, unknown>>)
+        : [];
+      const nextNode: Record<string, unknown> = {
+        id: payload.id,
+        label: payload.label,
+        kind: 'qualitative',
+        ...(payload.mechanism ? { mechanism: payload.mechanism } : {}),
+        ...(payload.open_question ? { open_question: payload.open_question } : {}),
+        ...(payload.depends_on.length ? { depends_on: payload.depends_on } : {}),
+        ...(payload.affects.length ? { affects: payload.affects } : {}),
+        ...(payload.belief_refs.length ? { belief_refs: payload.belief_refs } : {}),
+      };
+      const exists = nodes.some((n) => n.id === payload.id);
+      const nextNodes = exists
+        ? nodes.map((n) => (n.id === payload.id ? nextNode : n))
+        : [...nodes, nextNode];
+      return { ...doc, nodes: nextNodes };
+    }, editingQualNode ? `已更新定性骨架「${payload.label}」` : `已将定性骨架「${payload.label}」加入因果图谱`);
+    setQualDialogOpen(false);
+    setEditingQualNode(null);
+    setSelectedGraphNodeId(payload.id);
+  };
+
+  const handleDeleteQualitativeNode = async (nodeId: string) => {
+    await mutateModelDefinition((doc) => {
+      const nodes = Array.isArray(doc.nodes)
+        ? (doc.nodes as Array<Record<string, unknown>>)
+        : [];
+      return { ...doc, nodes: nodes.filter((n) => n.id !== nodeId) };
+    }, '已移除该定性骨架节点');
+    setQualDialogOpen(false);
+    setEditingQualNode(null);
+    if (selectedGraphNodeId === nodeId) setSelectedGraphNodeId(null);
+  };
+
+  const handleOpenPendingDiff = async (rev: PendingModelRevision) => {
+    setActiveDiffTarget(rev);
+    setDiffResult(null);
+    setDiffError(null);
+    setDiffLoading(true);
+    try {
+      const res = await studioApi.diffModel(projectSlug, modelId, {
+        round_id: rev.roundId,
+        item_id: rev.itemId,
+        scenario_id: scenarioId,
+      });
+      setDiffResult(res);
+    } catch (err) {
+      setDiffError(friendlyErrorMessage(err));
+    } finally {
+      setDiffLoading(false);
+    }
+  };
+
   if (!models.length) {
     return (
       <div className="flex h-full items-center justify-center p-10">
@@ -236,7 +547,7 @@ export function AssumptionLabSurface({
               暂无推演模型
             </h3>
             <p className="mt-1.5 text-body-2-regular leading-relaxed text-text-secondary">
-              定性研究可直接在「研究」页记录文稿与对比表；需要测算经营驱动、市场空间或价格弹性时，再按需创建模型。
+              定性研究可直接在「认知」与「文稿」页记录判断与表格；需要测算经营驱动、因果骨架或情景弹性时，再按需创建模型。
             </p>
           </div>
         </div>
@@ -245,7 +556,13 @@ export function AssumptionLabSurface({
   }
 
   const outputEntries = Object.entries(runData?.outputs ?? {});
-  const visibleOutputs = outputEntries.filter(([, o]) => o.chart_role !== 'hidden');
+  const visibleOutputs = outputEntries.filter(
+    ([, o]) => o.chart_role !== 'hidden' && o.kind !== 'qualitative',
+  );
+  const qualitativeNodes = useMemo(
+    () => Object.values(runData?.formulas ?? {}).filter((n) => n.kind === 'qualitative'),
+    [runData?.formulas],
+  );
   const periods = runData?.calendar?.period_ids ?? [];
   const actualThrough = runData?.calendar?.actual_through;
   const focusPeriod = periods.length ? periods[periods.length - 1] : null;
@@ -334,12 +651,67 @@ export function AssumptionLabSurface({
   const hasDirtyOverrides = Object.keys(overrides).length > 0;
   const activeScenarioLabel = scenarioTitles[scenarioId] || shortScenarioLabel(scenarioId);
 
+  const alertsByAssumption = useMemo(() => {
+    const map = new Map<string, BeliefAlert[]>();
+    for (const alert of runData?.belief_alerts ?? []) {
+      if (alert.target_kind === 'assumption') {
+        const list = map.get(alert.target_id) ?? [];
+        list.push(alert);
+        map.set(alert.target_id, list);
+      }
+    }
+    return map;
+  }, [runData?.belief_alerts]);
+
+  const highBeliefAlerts = useMemo(
+    () => (runData?.belief_alerts ?? []).filter((a) => a.severity === 'high'),
+    [runData?.belief_alerts],
+  );
+
+  const fragileAssumptionIds = useMemo(
+    () =>
+      new Set(
+        (runData?.elasticity?.items ?? [])
+          .filter((i) => i.fragile && ((i.impact_rank ?? 99) <= 3 || i.evidence_tier === 'contested'))
+          .map((i) => i.assumption_id),
+      ),
+    [runData?.elasticity],
+  );
+
   const termLabels = useMemo(() => {
     const map: Record<string, string> = {};
     for (const [id, out] of outputEntries) map[id] = out.label;
     for (const a of assumptionList) map[a.id] = a.label;
     return map;
   }, [outputEntries, assumptionList]);
+
+  const availableAffects = useMemo(
+    () => [
+      ...assumptionList.map((a) => ({ id: a.id, label: `假设 · ${a.label}` })),
+      ...Object.values(runData?.formulas ?? {})
+        .filter((n) => n.chart_role !== 'hidden')
+        .map((n) => ({ id: n.id, label: `节点 · ${n.label || n.id}` })),
+    ],
+    [assumptionList, runData?.formulas],
+  );
+
+  const availableUpstream = useMemo(
+    () =>
+      (runData?.graph?.nodes ?? [])
+        .filter((n) => !n.hidden)
+        .map((n) => ({ id: n.id, label: n.label })),
+    [runData?.graph],
+  );
+
+  const handleVerifyFragileAssumption = (item: ElasticityItem) => {
+    const uri = buildRsUri(projectSlug, 'model', modelId, {
+      fragment: `assumption=${item.assumption_id}`,
+    });
+    const spec = runData?.assumption_specs[item.assumption_id];
+    const quote = `单因素区间影响排名 #${item.impact_rank ?? '-'}（${item.swing_pct !== null ? `波动 ${(item.swing_pct * 100).toFixed(1)}%` : '显著影响'}），请核验依据与证伪边界：${spec?.falsifier || spec?.rationale || item.label}`;
+    onPinToFocus?.(uri, item.label, quote);
+    onAnnotateTarget?.(uri, item.label, quote);
+  };
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -353,6 +725,9 @@ export function AssumptionLabSurface({
                 setModelId(e.target.value);
                 setScenarioId('base');
                 setOverrides({});
+                setSelectedGraphNodeId(null);
+                setElasticityTargetId('');
+                setElasticityPeriodId('');
               }}
               aria-label="选择模型"
               className="h-8 rounded-xl border border-border-button-default bg-background-primary-default px-3 text-caption-1-medium text-text-primary shadow-2xs"
@@ -361,7 +736,7 @@ export function AssumptionLabSurface({
                 const id = m.aid.split('/')[1];
                 return (
                   <option key={id} value={id}>
-                    {id}
+                    {m.title || id}
                   </option>
                 );
               })}
@@ -414,7 +789,19 @@ export function AssumptionLabSurface({
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<RiSparkling2Line className="size-3.5" />}
+            onPress={() => {
+              setEditingQualNode(null);
+              setQualDialogOpen(true);
+            }}
+          >
+            新增定性骨架
+          </Button>
+
           {hasDirtyOverrides && (
             <>
               <Button
@@ -450,19 +837,63 @@ export function AssumptionLabSurface({
         </div>
       </div>
 
+      {/* Non-blocking Pending Model Structural Revision Banner */}
+      {pendingRevisions.length > 0 && (
+        <div className="shrink-0 px-7 pb-3">
+          {pendingRevisions.slice(0, 1).map((rev) => (
+            <div
+              key={`${rev.roundId}-${rev.itemId}`}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-accent-200 bg-accent-50/70 px-4 py-2.5 dark:border-accent-800/60 dark:bg-accent-950/40"
+            >
+              <div className="flex min-w-0 items-center gap-2.5">
+                <RiGitBranchLine className="size-4 shrink-0 text-accent-600 dark:text-accent-400" />
+                <div className="min-w-0 text-body-2-regular text-text-primary">
+                  <span className="font-semibold">待审结构重构建议：</span>
+                  <span className="text-text-secondary">
+                    探索回合「{rev.roundTitle}」提交了「{rev.itemTitle}」
+                    {rev.changeSummary ? ` — ${rev.changeSummary}` : ''}
+                  </span>
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <Button variant="primary" size="xs" onPress={() => handleOpenPendingDiff(rev)}>
+                  查看沙盘结构与结果对比
+                </Button>
+                {onOpenThread && (
+                  <Button
+                    variant="secondary"
+                    size="xs"
+                    onPress={() => onOpenThread(rev.roundId, rev.itemId)}
+                  >
+                    前往审阅
+                  </Button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* Main Split Stage */}
       <div className="flex min-h-0 flex-1 gap-6 overflow-hidden px-7 pb-6">
-        {/* Left: BoardUI Soft Assumption Panel with Official Sliders & Progressive Disclosure */}
-        <div className="w-[364px] shrink-0 overflow-y-auto rounded-3xl bg-background-secondary-default p-2.5">
+        {/* Left: Live Assumptions + Belief Alerts + Qualitative Skeleton */}
+        <div className="w-[372px] shrink-0 overflow-y-auto rounded-3xl bg-background-secondary-default p-2.5">
           <div className="flex items-center justify-between px-2.5 pt-1.5 pb-2.5">
             <span className="text-caption-1-semibold text-text-secondary">
               关键假设 ({assumptionList.length})
             </span>
-            {snapshotsForModel.length > 0 && (
-              <span className="rounded-full bg-background-inner-default px-2 py-0.5 text-caption-2-medium text-text-tertiary shadow-2xs">
-                已存快照 {snapshotsForModel.length}
-              </span>
-            )}
+            <div className="flex items-center gap-1.5">
+              {highBeliefAlerts.length > 0 && (
+                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10.5px] font-semibold text-amber-800 dark:bg-amber-950/80 dark:text-amber-300">
+                  {highBeliefAlerts.length} 项判断预警
+                </span>
+              )}
+              {snapshotsForModel.length > 0 && (
+                <span className="rounded-full bg-background-inner-default px-2 py-0.5 text-caption-2-medium text-text-tertiary shadow-2xs">
+                  快照 {snapshotsForModel.length}
+                </span>
+              )}
+            </div>
           </div>
 
           <div className="space-y-2.5">
@@ -485,11 +916,17 @@ export function AssumptionLabSurface({
               const step = spec.range_hint?.step ?? (max - min <= 2 ? 0.05 : max - min <= 20 ? 0.5 : 1);
               const badge = stanceBadgeMeta(spec.stance_kind);
               const isOverridden = Object.prototype.hasOwnProperty.call(overrides, spec.id);
-              const hasNote = Boolean(spec.rationale || spec.falsifier);
+              const hasNote = Boolean(
+                spec.rationale || spec.falsifier || spec.mechanism || (spec.source_refs?.length ?? 0) > 0,
+              );
               const noteExpanded = Boolean(expandedNotes[spec.id]);
               const unitHint = scaleSuffix(spec.scale, spec.currency, spec.unit);
+              const aAlerts = alertsByAssumption.get(spec.id) ?? [];
+              const highAlerts = aAlerts.filter((a) => a.severity === 'high');
+              const isFragile = fragileAssumptionIds.has(spec.id);
 
-              const isHighlighted = highlightedAssumptionId === spec.id;
+              const isHighlighted =
+                highlightedAssumptionId === spec.id || selectedGraphNodeId === spec.id;
               const assumptionUri = buildRsUri(projectSlug, 'model', modelId, {
                 fragment: `assumption=${spec.id}`,
               });
@@ -501,7 +938,9 @@ export function AssumptionLabSurface({
                     'rounded-2xl bg-background-inner-default p-3.5 shadow-card transition-all duration-150',
                     isHighlighted
                       ? 'ring-2 ring-accent-500/70'
-                      : isOverridden && 'ring-1 ring-accent-500/50',
+                      : highAlerts.length > 0
+                        ? 'ring-1 ring-amber-400/70 dark:ring-amber-600/60'
+                        : isOverridden && 'ring-1 ring-accent-500/50',
                   )}
                 >
                   <div className="flex items-start justify-between gap-2.5">
@@ -538,13 +977,26 @@ export function AssumptionLabSurface({
                         )}
                       </div>
 
-                      <div className="mt-0.5 flex items-center gap-1.5 text-caption-2-regular text-text-tertiary">
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-caption-2-regular text-text-tertiary">
                         <span
                           className="size-1.5 rounded-full"
                           style={{ backgroundColor: badge.dotColor }}
                         />
                         <span>{badge.label}</span>
                         {unitHint && <span>· {unitHint}</span>}
+                        {isFragile && (
+                          <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-medium leading-none text-red-700 ring-1 ring-red-200/80 dark:bg-red-950/70 dark:text-red-200 dark:ring-red-800/70">
+                            优先核验
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setEditingAssumption(spec)}
+                          title="编辑假设逻辑、证伪条件与绑定判断"
+                          className="ms-0.5 inline-flex cursor-pointer items-center text-text-tertiary transition-colors hover:text-text-primary"
+                        >
+                          <RiEditLine className="size-3.5" />
+                        </button>
                         {onPinToFocus && (
                           <button
                             type="button"
@@ -552,7 +1004,7 @@ export function AssumptionLabSurface({
                               onPinToFocus(assumptionUri, spec.label, spec.rationale || undefined)
                             }
                             title="将此假设加入协同焦点"
-                            className="ms-1 inline-flex cursor-pointer items-center text-text-tertiary transition-colors hover:text-accent-600 dark:hover:text-accent-400"
+                            className="inline-flex cursor-pointer items-center text-text-tertiary transition-colors hover:text-accent-600 dark:hover:text-accent-400"
                           >
                             <RiCrosshair2Line className="size-3.5" />
                           </button>
@@ -582,6 +1034,61 @@ export function AssumptionLabSurface({
                     />
                   </div>
 
+                  {/* Live Research → Model Belief Alert Pills */}
+                  {highAlerts.length > 0 && (
+                    <div className="mt-2 space-y-1">
+                      {highAlerts.map((alert, idx) => {
+                        const targetBeliefId = alert.latest_belief_id || alert.belief_id;
+                        const beliefTitle =
+                          alert.latest_belief_title ||
+                          beliefsById.get(alert.belief_id)?.title ||
+                          '关联认知判断';
+                        return (
+                          <button
+                            key={`${alert.belief_id}-${idx}`}
+                            type="button"
+                            onClick={() =>
+                              onNavigateRsUri?.(buildRsUri(projectSlug, 'belief', targetBeliefId))
+                            }
+                            className={cx(
+                              'flex w-full cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-left text-[11px] font-medium transition-colors',
+                              alert.code === 'belief_superseded'
+                                ? 'bg-amber-100/90 text-amber-900 hover:bg-amber-200/80 dark:bg-amber-950/70 dark:text-amber-200'
+                                : 'bg-rose-100/80 text-rose-800 hover:bg-rose-200/70 dark:bg-rose-950/70 dark:text-rose-200',
+                            )}
+                          >
+                            <RiAlertLine className="size-3.5 shrink-0" />
+                            <span className="truncate">
+                              {alert.code === 'belief_superseded'
+                                ? `前提已修订 → 查看新版「${beliefTitle}」`
+                                : `关联判断存疑：「${beliefTitle}」`}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {/* Linked Non-Alert Beliefs */}
+                  {(spec.belief_refs?.length ?? 0) > 0 && highAlerts.length === 0 && (
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                      {spec.belief_refs!.map((bid) => {
+                        const b = beliefsById.get(bid);
+                        return (
+                          <button
+                            key={bid}
+                            type="button"
+                            onClick={() => onNavigateRsUri?.(buildRsUri(projectSlug, 'belief', bid))}
+                            className="inline-flex max-w-full cursor-pointer items-center gap-1 rounded-full bg-background-secondary-default px-2 py-0.5 text-[10.5px] text-text-secondary transition-colors hover:text-accent-600"
+                          >
+                            <RiLinksLine className="size-2.5 shrink-0" />
+                            <span className="truncate">{b?.title || '关联判断'}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
                   {/* Official BoardUI Precision Slider */}
                   <div className="mt-1.5">
                     <Slider
@@ -600,8 +1107,14 @@ export function AssumptionLabSurface({
                   </div>
 
                   {hasNote && noteExpanded && (
-                    <div className="mt-2.5 space-y-1 rounded-xl bg-background-secondary-default/75 px-3 py-2 text-caption-1-regular leading-relaxed text-text-secondary">
+                    <div className="mt-2.5 space-y-1.5 rounded-xl bg-background-secondary-default/75 px-3 py-2 text-caption-1-regular leading-relaxed text-text-secondary">
                       {spec.rationale && <p>{spec.rationale}</p>}
+                      {spec.mechanism && (
+                        <p className="text-caption-2-regular">
+                          <span className="font-semibold text-text-primary">因果机制：</span>
+                          {spec.mechanism}
+                        </p>
+                      )}
                       {spec.falsifier && (
                         <p className="text-caption-2-regular text-text-tertiary">
                           <span className="font-semibold text-indigo-600 dark:text-indigo-400">
@@ -610,15 +1123,102 @@ export function AssumptionLabSurface({
                           {spec.falsifier}
                         </p>
                       )}
+                      {spec.source_refs && spec.source_refs.length > 0 && onOpenSourceRef && (
+                        <div className="flex flex-wrap gap-1 pt-0.5">
+                          {spec.source_refs.map((ref, idx) => {
+                            const raw = typeof ref === 'string' ? ref : String(ref);
+                            return (
+                              <button
+                                key={idx}
+                                type="button"
+                                onClick={() => onOpenSourceRef(raw)}
+                                className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-background-inner-default px-2 py-0.5 text-[10.5px] font-medium text-accent-700 hover:underline dark:text-accent-300"
+                              >
+                                <RiFileTextLine className="size-3" />
+                                <span>查看依据原文</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
               );
             })}
+
+            {/* Qualitative Skeleton Nodes Section */}
+            <div className="pt-2">
+              <div className="flex items-center justify-between px-2 pb-1.5">
+                <span className="text-caption-1-semibold text-text-secondary">
+                  定性因果骨架 ({qualitativeNodes.length})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingQualNode(null);
+                    setQualDialogOpen(true);
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-0.5 rounded-lg px-1.5 py-0.5 text-[11px] font-medium text-violet-700 transition-colors hover:bg-violet-100/70 dark:text-violet-300 dark:hover:bg-violet-950/60"
+                >
+                  <RiAddLine className="size-3.5" />
+                  <span>新增</span>
+                </button>
+              </div>
+
+              {qualitativeNodes.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-border-card-default px-3.5 py-3 text-caption-2-regular leading-relaxed text-text-tertiary">
+                  尚未添加定性骨架。研究早期可先放入尚未量化的竞争约束或行业变量，不影响数值推演。
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {qualitativeNodes.map((qNode) => (
+                    <div
+                      key={qNode.id}
+                      onClick={() => setSelectedGraphNodeId(qNode.id)}
+                      className={cx(
+                        'cursor-pointer rounded-2xl border border-dashed border-violet-300/80 bg-background-inner-default p-3 transition-all hover:border-violet-400 dark:border-violet-800/70',
+                        selectedGraphNodeId === qNode.id && 'ring-2 ring-violet-500/70',
+                      )}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="text-body-2-semibold text-text-primary">
+                            {qNode.label || qNode.id}
+                          </div>
+                          {qNode.mechanism && (
+                            <p className="mt-1 line-clamp-2 text-[11.5px] leading-relaxed text-text-secondary">
+                              {qNode.mechanism}
+                            </p>
+                          )}
+                          {qNode.open_question && (
+                            <p className="mt-1 text-[11px] text-violet-700 dark:text-violet-300">
+                              待量化：{qNode.open_question}
+                            </p>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          aria-label={`编辑定性骨架 ${qNode.label || qNode.id}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setEditingQualNode(qNode);
+                            setQualDialogOpen(true);
+                          }}
+                          className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-lg text-text-tertiary hover:bg-background-secondary-default hover:text-text-primary"
+                        >
+                          <RiEditLine className="size-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
-        {/* Right: KPI Sparkline Cards + Financial Charts + Summary Table */}
+        {/* Right: KPI Sparklines + Causal Mechanism Graph + Single-Factor Range Impact + Charts + Summary Table */}
         <div className="@container min-w-0 flex-1 space-y-5 overflow-y-auto pe-1 pb-6">
           {heroEntry && (
             <div className="grid grid-cols-1 gap-3.5 @[820px]:grid-cols-12">
@@ -667,6 +1267,52 @@ export function AssumptionLabSurface({
                 })}
               </div>
             </div>
+          )}
+
+          {/* Stage B: Interactive Operating Causal Mechanism Graph */}
+          {runData?.graph && (
+            <CausalMechanismGraph
+              projectSlug={projectSlug}
+              modelId={modelId}
+              runData={runData}
+              beliefsById={beliefsById}
+              fragileAssumptionIds={fragileAssumptionIds}
+              selectedNodeId={selectedGraphNodeId}
+              onSelectNode={setSelectedGraphNodeId}
+              onPinToFocus={onPinToFocus}
+              onAnnotateTarget={onAnnotateTarget}
+              onNavigateRsUri={onNavigateRsUri}
+              onEditQualitativeNode={(nid) => {
+                const node = runData.formulas[nid];
+                if (node) {
+                  setEditingQualNode(node);
+                  setQualDialogOpen(true);
+                }
+              }}
+              onEditAssumption={(aid) => {
+                const spec = runData.assumption_specs[aid];
+                if (spec) setEditingAssumption(spec);
+              }}
+            />
+          )}
+
+          {/* Stage B: Model → Research Single-Factor Range Impact (Elasticity Tornado) */}
+          {runData && (
+            <ElasticityTornadoCard
+              elasticity={runData.elasticity ?? null}
+              loading={elasticityLoading}
+              outputs={runData.outputs}
+              assumptionSpecs={runData.assumption_specs}
+              periods={periods}
+              selectedTargetId={elasticityTargetId}
+              selectedPeriodId={elasticityPeriodId}
+              onChangeTarget={(nid, pid) => {
+                setElasticityTargetId(nid);
+                setElasticityPeriodId(pid);
+              }}
+              onVerifyAssumption={handleVerifyFragileAssumption}
+              onSelectAssumption={(aid) => setSelectedGraphNodeId(aid)}
+            />
           )}
 
           {/* Side-by-Side Scenario Comparison Matrix */}
@@ -783,15 +1429,15 @@ export function AssumptionLabSurface({
             </ChartCard>
           )}
 
-          {/* Waterfall Bridge */}
+          {/* Waterfall Bridge (Supports Stage B Mixed-Period Kind) */}
           {Object.entries(runData?.waterfall ?? {}).map(([nodeId, bridge]) => {
             const viewSpec = runData?.views.find(
               (v) => (v.chart_type || v.type) === 'waterfall' && v.node_id === nodeId,
             );
             const targetP = (viewSpec?.period_id as string | undefined) || firstForecastPeriod || focusPeriod;
             const periodBridge =
-              bridge.periods.find((p) => p.period_id === targetP) ||
-              bridge.periods[bridge.periods.length - 1];
+              bridge.periods.find((p) => p.period_id === targetP && p.start !== null) ||
+              [...bridge.periods].reverse().find((p) => p.start !== null && p.end !== null);
             const nodeOut = runData?.outputs[nodeId];
             if (!periodBridge || periodBridge.start === null || periodBridge.end === null) return null;
             return (
@@ -810,7 +1456,7 @@ export function AssumptionLabSurface({
                   steps={periodBridge.steps}
                   termLabels={termLabels}
                   endLabel={nodeOut?.label || '合计'}
-                  isAdditiveFromZero={bridge.kind === 'sum'}
+                  isAdditiveFromZero={(periodBridge.kind ?? bridge.kind) === 'sum'}
                   unit={nodeOut?.unit}
                   currency={nodeOut?.currency}
                   scale={nodeOut?.scale}
@@ -904,7 +1550,7 @@ export function AssumptionLabSurface({
                         </th>
                         {showFormulas && (
                           <td className="max-w-[340px] truncate font-mono text-[11.5px] text-text-secondary">
-                            {runData?.formulas[id]?.expression}
+                            {summarizeFormulaSpec(runData?.formulas[id])}
                           </td>
                         )}
                         {periods.length > 0 ? (
@@ -944,6 +1590,7 @@ export function AssumptionLabSurface({
         </div>
       </div>
 
+      {/* Pin Snapshot Dialog */}
       <StudioDialog
         open={pinOpen}
         onClose={() => setPinOpen(false)}
@@ -977,6 +1624,81 @@ export function AssumptionLabSurface({
             <Button variant="primary" onPress={handlePinSnapshot}>
               确认保存
             </Button>
+          </div>
+        </div>
+      </StudioDialog>
+
+      {/* Inline Assumption Logic & Belief Binding Editor */}
+      <AssumptionEditorDialog
+        open={Boolean(editingAssumption)}
+        spec={editingAssumption}
+        beliefs={beliefs}
+        saving={savingModelMeta}
+        onClose={() => setEditingAssumption(null)}
+        onSave={handleSaveAssumptionMeta}
+      />
+
+      {/* Qualitative Skeleton Node Editor */}
+      <QualitativeNodeDialog
+        open={qualDialogOpen}
+        editingNode={editingQualNode}
+        availableUpstream={availableUpstream}
+        availableAffects={availableAffects}
+        beliefs={beliefs}
+        saving={savingModelMeta}
+        onClose={() => {
+          setQualDialogOpen(false);
+          setEditingQualNode(null);
+        }}
+        onSave={handleSaveQualitativeNode}
+        onDelete={handleDeleteQualitativeNode}
+      />
+
+      {/* Pending Model Revision Sandbox Diff Modal */}
+      <StudioDialog
+        open={Boolean(activeDiffTarget)}
+        onClose={() => setActiveDiffTarget(null)}
+        title={activeDiffTarget ? `模型结构重构沙盘对比 · ${activeDiffTarget.itemTitle}` : '模型结构重构对比'}
+        subtitle={
+          activeDiffTarget
+            ? `来自探索回合「${activeDiffTarget.roundTitle}」`
+            : undefined
+        }
+        widthClass="max-w-4xl"
+      >
+        <div className="max-h-[72vh] space-y-4 overflow-y-auto pe-1">
+          {diffLoading ? (
+            <div className="py-10 text-center text-body-2-regular text-text-tertiary">
+              正在同一份底表数据上对比重构前后的因果结构与核心产出…
+            </div>
+          ) : diffError ? (
+            <div className="rounded-xl border border-rose-200 bg-rose-50/70 px-4 py-3 text-body-2-regular text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+              沙盘对比失败：{diffError}
+            </div>
+          ) : diffResult ? (
+            <ModelDiffPanel
+              diff={diffResult}
+              changeSummary={activeDiffTarget?.changeSummary}
+              labelMap={termLabels}
+            />
+          ) : null}
+
+          <div className="flex justify-end gap-2 border-t border-separator-border/60 pt-3">
+            <Button variant="ghost" onPress={() => setActiveDiffTarget(null)}>
+              关闭预览
+            </Button>
+            {activeDiffTarget && onOpenThread && (
+              <Button
+                variant="primary"
+                onPress={() => {
+                  const target = activeDiffTarget;
+                  setActiveDiffTarget(null);
+                  onOpenThread(target.roundId, target.itemId);
+                }}
+              >
+                前往探索回合接受或反驳
+              </Button>
+            )}
           </div>
         </div>
       </StudioDialog>

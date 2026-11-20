@@ -6,10 +6,12 @@ import type {
   BeliefItem,
   BeliefKind,
   ConvictionLevel,
+  ElasticityRequest,
   EvidenceStatus,
   FocusState,
   InstrumentInfo,
   ModelCompareResult,
+  ModelDiffResult,
   ModelRunResult,
   PinnedRef,
   ProjectMeta,
@@ -148,6 +150,7 @@ export const studioApi = {
       scenario_id?: string;
       overrides?: Record<string, number>;
       waterfall?: string[];
+      elasticity?: ElasticityRequest | boolean | null;
       sensitivity?: {
         x: { assumption_id: string; values: number[] };
         y: { assumption_id: string; values: number[] };
@@ -158,6 +161,27 @@ export const studioApi = {
   ) =>
     request<ModelRunResult>(
       `/projects/${encodeURIComponent(pid)}/models/${encodeURIComponent(mid)}/run`,
+      { method: 'POST', body: JSON.stringify(payload) },
+    ),
+
+  diffModel: (
+    pid: string,
+    mid: string,
+    payload:
+      | {
+          candidate: Record<string, unknown>;
+          scenario_id?: string;
+          overrides?: Record<string, number>;
+        }
+      | {
+          round_id: string;
+          item_id: string;
+          scenario_id?: string;
+          overrides?: Record<string, number>;
+        },
+  ) =>
+    request<ModelDiffResult>(
+      `/projects/${encodeURIComponent(pid)}/models/${encodeURIComponent(mid)}/diff`,
       { method: 'POST', body: JSON.stringify(payload) },
     ),
 

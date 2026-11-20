@@ -80,7 +80,7 @@ export function SeriesBarLineChart({
   const barSeries = series.filter((s) => (s.kind ?? 'bar') === 'bar');
   const lineSeries = series.filter((s) => s.kind === 'line');
 
-  const margin = { top: 26, right: lineSeries.length > 0 ? 52 : 16, bottom: 34, left: 56 };
+  const margin = { top: 36, right: lineSeries.length > 0 ? 52 : 16, bottom: 34, left: 56 };
   const innerW = Math.max(120, width - margin.left - margin.right);
   const innerH = Math.max(100, height - margin.top - margin.bottom);
 
@@ -122,7 +122,7 @@ export function SeriesBarLineChart({
       if (ref.value < minVal) minVal = ref.value;
     }
     if (maxVal === minVal) maxVal = minVal + 10;
-    return [minVal < 0 ? minVal * 1.12 : 0, maxVal * 1.16];
+    return [minVal < 0 ? minVal * 1.12 : 0, maxVal * 1.24];
   }, [orderedRows, primaryItems, referenceLines, stacked, barSeries]);
 
   const yScale = useMemo(

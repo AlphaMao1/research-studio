@@ -1269,6 +1269,76 @@
         }
       }
     },
+    "/api/v1/projects/{pid}/models/{mid}/diff": {
+      "post": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Preview Model Revision",
+        "operationId": "preview_model_revision_api_v1_projects__pid__models__mid__diff_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          },
+          {
+            "name": "mid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Mid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelDiffRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelDiffResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The proposal item has a different operation or model ID."
+          },
+          "404": {
+            "description": "The round, proposal item or selected scenario could not be found."
+          },
+          "409": {
+            "description": "The round is archived or the proposal item has already been decided."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects/{pid}/models/{mid}/compare": {
       "post": {
         "tags": [
@@ -2968,6 +3038,9 @@
           },
           "403": {
             "description": "Host or Origin is outside the allowed loopback addresses"
+          },
+          "413": {
+            "description": "Request body exceeds the 2 MB limit"
           }
         }
       }
@@ -4742,6 +4815,42 @@
         ],
         "title": "DocumentRequest"
       },
+      "ElasticityRequest": {
+        "properties": {
+          "target_node_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Node Id"
+          },
+          "period_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Id"
+          },
+          "fallback_delta_pct": {
+            "type": "number",
+            "maximum": 100.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Fallback Delta Pct",
+            "default": 10.0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ElasticityRequest"
+      },
       "FactRecord": {
         "properties": {
           "provider": {
@@ -5840,6 +5949,214 @@
         ],
         "title": "MetricSubject"
       },
+      "ModelDiffRequest": {
+        "oneOf": [
+          {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "round_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "item_id"
+                  ]
+                }
+              ]
+            },
+            "properties": {
+              "candidate": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "candidate"
+            ]
+          },
+          {
+            "not": {
+              "required": [
+                "candidate"
+              ]
+            },
+            "properties": {
+              "round_id": {
+                "type": "string"
+              },
+              "item_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "round_id",
+              "item_id"
+            ]
+          }
+        ],
+        "properties": {
+          "candidate": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate"
+          },
+          "round_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Round Id"
+          },
+          "item_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Id"
+          },
+          "scenario_id": {
+            "type": "string",
+            "title": "Scenario Id",
+            "default": "base"
+          },
+          "overrides": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Overrides"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ModelDiffRequest"
+      },
+      "ModelDiffResult": {
+        "properties": {
+          "model_id": {
+            "type": "string",
+            "title": "Model Id"
+          },
+          "scenario_id": {
+            "type": "string",
+            "title": "Scenario Id"
+          },
+          "is_new_model": {
+            "type": "boolean",
+            "title": "Is New Model"
+          },
+          "before_etag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before Etag"
+          },
+          "proposal_etag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposal Etag"
+          },
+          "preview_scope": {
+            "type": "string",
+            "const": "single_item_same_data",
+            "title": "Preview Scope",
+            "default": "single_item_same_data"
+          },
+          "related_table_items": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Related Table Items"
+          },
+          "data_etags": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Data Etags"
+          },
+          "structure": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Structure"
+          },
+          "output_deltas": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Output Deltas"
+          },
+          "affected_scenarios": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Affected Scenarios"
+          },
+          "candidate_diagnostics": {
+            "items": {
+              "$ref": "#/components/schemas/Diagnostic"
+            },
+            "type": "array",
+            "title": "Candidate Diagnostics"
+          },
+          "candidate_belief_alerts": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Candidate Belief Alerts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model_id",
+          "scenario_id",
+          "is_new_model",
+          "before_etag",
+          "related_table_items",
+          "data_etags",
+          "structure",
+          "output_deltas",
+          "affected_scenarios",
+          "candidate_diagnostics",
+          "candidate_belief_alerts"
+        ],
+        "title": "ModelDiffResult"
+      },
       "Output": {
         "properties": {
           "label": {
@@ -5850,7 +6167,8 @@
             "type": "string",
             "enum": [
               "scalar",
-              "series"
+              "series",
+              "qualitative"
             ],
             "title": "Kind"
           },
@@ -6242,7 +6560,8 @@
               "attach_evidence_to_belief",
               "challenge_belief",
               "propose_belief",
-              "address_annotation"
+              "address_annotation",
+              "propose_model_revision"
             ],
             "title": "Op"
           },
@@ -6260,7 +6579,7 @@
             "additionalProperties": true,
             "type": "object",
             "title": "Payload",
-            "description": "Draft operation fields. add_source uses source_id and source fields. upsert_document uses doc_slug, markdown and mode. upsert_table uses table_id, csv and metadata. upsert_chart uses chart_id and spec. attach_evidence_to_belief uses belief_id, source_refs and evidence_status. challenge_belief uses belief_id, counter_evidence, source_refs and suggested_statement. propose_belief uses belief_id and belief fields. address_annotation uses annotation_id and response_summary."
+            "description": "Draft operation fields. add_source uses source_id and source fields. upsert_document uses doc_slug, markdown and mode. upsert_table uses table_id, csv and metadata. upsert_chart uses chart_id and spec. attach_evidence_to_belief uses belief_id, source_refs and evidence_status. challenge_belief uses belief_id, counter_evidence, source_refs and suggested_statement. propose_belief uses belief_id and belief fields. address_annotation uses annotation_id and response_summary. propose_model_revision uses model_id, model and change_summary."
           },
           "status": {
             "type": "string",
@@ -6761,6 +7080,20 @@
             },
             "type": "array",
             "title": "Waterfall"
+          },
+          "elasticity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ElasticityRequest"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elasticity"
           }
         },
         "type": "object",
@@ -6889,6 +7222,31 @@
             "additionalProperties": true,
             "type": "object",
             "title": "Waterfall"
+          },
+          "graph": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Graph"
+          },
+          "belief_alerts": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Belief Alerts"
+          },
+          "elasticity": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elasticity"
           }
         },
         "type": "object",

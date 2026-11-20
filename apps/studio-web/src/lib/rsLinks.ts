@@ -103,6 +103,11 @@ export function friendlyErrorMessage(err: unknown): string {
     human_revision_statement_required: '修正原判断时请亲笔写下新的判断正文',
     thread_archived: '该探索回合已归档，不可再修改',
     annotation_already_resolved: '该批注已标记为已解决',
+    duplicate_model_revision_in_batch: '同一批次不能同时接受两条针对同一模型的结构重构建议，请择一采纳',
+    model_id_mismatch: '重构建议中的模型标识与目标模型不一致',
+    invalid_model_candidate: '候选模型结构不合法，无法解析',
+    qualitative_target_unsupported: '定性骨架节点尚未量化，不支持作为数值敏感性或瀑布目标',
+    elasticity_budget_exceeded: '假设项超过单因素区间扫描上限，已保留基础测算结果',
   };
   return map[code] || (code && !code.includes('_') ? code : '操作未能完成，请刷新后重试');
 }

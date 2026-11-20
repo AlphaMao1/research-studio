@@ -17,6 +17,7 @@ from .contracts import (
     AnnotationStatus,
     CompareCase,
     CompareRequest,
+    ModelDiffRequest,
     PinRequest,
     ProjectInit,
     ResolveRequest,
@@ -26,7 +27,7 @@ from .contracts import (
     TableQuery,
 )
 from .events import watch
-from .modeling import Model, pin
+from .modeling import Model, diff_model, pin
 from .tables import import_table, query_rows
 from .views import add_source, resolve, show_project
 from .workspace import (
@@ -69,6 +70,7 @@ def payload_argument(parser):
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--json", dest="json_body", help="Inline JSON request")
     group.add_argument("--file", type=Path, help="Read request from a file; use - for stdin")
+    return group
 
 
 def etag_argument(parser):
@@ -149,6 +151,17 @@ def parser_for_cli():
     payload_argument(run)
     model_options(run)
     run.add_argument("--waterfall", action="append", metavar="NODE_ID")
+    run.add_argument("--elasticity", action="store_true")
+    run.add_argument("--target-node")
+    run.add_argument("--period-id")
+    run.add_argument("--fallback-delta-pct", type=float)
+    diff = models("diff", "pid", "model_id")
+    payload_argument(diff).add_argument(
+        "--candidate", type=Path, help="Read the candidate model definition"
+    )
+    diff.add_argument("--round", dest="round_id")
+    diff.add_argument("--item", dest="item_id")
+    model_options(diff)
     compare = models("compare", "pid", "model_id")
     compare.add_argument("scenarios", nargs="*")
     payload_argument(compare)
@@ -242,8 +255,12 @@ def request_body(args, **flags):
     return {**(data or {}), **{key: value for key, value in flags.items() if value is not None}}
 
 
-def model_body(args, **flags):
-    data = request_body(args, scenario_id=args.scenario, **flags)
+def model_body(args, *, data=None, **flags):
+    if data is None:
+        data = request_body(args)
+    data.update(
+        {key: value for key, value in {"scenario_id": args.scenario, **flags}.items() if value is not None}
+    )
     if args.overrides is not None or args.set:
         overrides = json.loads(args.overrides) if args.overrides is not None else data.get("overrides", {})
         if not isinstance(overrides, dict):
@@ -324,6 +341,20 @@ def table_command(project, cache_dir, args):
 
 
 def model_command(project, args):
+    if args.operation == "diff":
+        data = {}
+        if args.candidate is not None:
+            data["candidate"] = json.loads(read_text(args.candidate))
+        elif args.json_body is not None or args.file is not None:
+            payload = body(args)
+            if isinstance(payload, dict) and payload.keys() & {"candidate", "round_id", "item_id"}:
+                data = payload
+            else:
+                data = {"candidate": payload}
+        spec = ModelDiffRequest.model_validate(
+            model_body(args, data=data, round_id=args.round_id, item_id=args.item_id)
+        )
+        return diff_model(project, args.model_id, spec).model_dump(mode="json", exclude_unset=True)
     if args.operation == "pin":
         spec = PinRequest.model_validate(
             model_body(
@@ -336,7 +367,19 @@ def model_command(project, args):
         return pin(project, args.model_id, spec).as_dict()
     model = Model(project, args.model_id)
     if args.operation == "run":
-        return model.run(RunRequest.model_validate(model_body(args, waterfall=args.waterfall)))
+        data = model_body(args, waterfall=args.waterfall)
+        flags = {
+            "target_node_id": args.target_node,
+            "period_id": args.period_id,
+            "fallback_delta_pct": args.fallback_delta_pct,
+        }
+        flags = {key: value for key, value in flags.items() if value is not None}
+        options = data.get("elasticity")
+        if flags:
+            data["elasticity"] = {**(options if isinstance(options, dict) else {}), **flags}
+        elif args.elasticity and not isinstance(options, dict):
+            data["elasticity"] = True
+        return model.run(RunRequest.model_validate(data))
     spec = CompareRequest.model_validate(request_body(args, scenarios=args.scenarios or None))
     cases = [CompareCase(scenario_id=case) if isinstance(case, str) else case for case in spec.scenarios]
     return model.compare(cases)

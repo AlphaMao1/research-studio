@@ -1,6 +1,7 @@
 """Resolve Markdown embeds without rewriting the research document."""
 
 import json
+import keyword
 import re
 from collections import defaultdict
 
@@ -72,10 +73,12 @@ def rs_target(uri, project_slug):
     return kind, aid, fragment or None
 
 
-def _rs_fragment(fragment):
+def _rs_fragment(fragment, kind=None):
     key, sep, value = fragment.partition("=")
     if not sep or not value:
         raise ValueError("invalid_rs_fragment")
+    if kind == "model" and key in {"assumption", "node"} and value.isidentifier() and not keyword.iskeyword(value):
+        return key, value
     return key, identifier(value)
 
 
@@ -145,13 +148,17 @@ class Resolver:
         if fragment and kind == "source":
             detail = _source_anchor(asset.content, fragment.removeprefix("anchor="))
         elif fragment and kind == "model":
-            key, target = _rs_fragment(fragment)
+            key, target = _rs_fragment(fragment, kind)
             if key in {"assumption", "node"}:
                 entries = asset.content.get({"assumption": "assumptions", "node": "nodes"}[key])
-                detail = next(
-                    (item for item in entries if isinstance(item, dict) and item.get("id") == target),
-                    None,
-                ) if isinstance(entries, list) else None
+                detail = (
+                    next(
+                        (item for item in entries if isinstance(item, dict) and item.get("id") == target),
+                        None,
+                    )
+                    if isinstance(entries, list)
+                    else None
+                )
                 if detail is None:
                     raise ValueError(f"{key}_not_found")
             elif key == "scenario":
@@ -166,7 +173,7 @@ class Resolver:
             else:
                 raise ValueError("invalid_rs_fragment")
         elif fragment and kind == "thread":
-            key, target = _rs_fragment(fragment)
+            key, target = _rs_fragment(fragment, kind)
             if key != "item":
                 raise ValueError("invalid_rs_fragment")
             proposal_aid = aid.removesuffix("thread.json") + "proposal.json"
@@ -253,7 +260,11 @@ class Resolver:
         view = next((v for v in payload.get("views", []) if v.get("id") == name), None)
         if view is None:
             raise ValueError("model_view_not_found")
-        selection = view.get("outputs") or ([view["node_id"]] if view.get("node_id") else list(outputs))
+        selection = view.get("outputs") or (
+            [view["node_id"]]
+            if view.get("node_id")
+            else [key for key, output in outputs.items() if output.get("kind") != "qualitative"]
+        )
         if not isinstance(selection, list) or any(not isinstance(item, str) for item in selection):
             raise ValueError("invalid_model_view_outputs")
         if missing := next((item for item in selection if item not in outputs), None):
