@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import ReactMarkdown from 'react-markdown';
+import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import {
   RiAddLine,
   RiAlertLine,
   RiArticleLine,
+  RiChatQuoteLine,
+  RiCrosshair2Line,
   RiEditLine,
   RiEyeLine,
+  RiLinkM,
   RiPieChart2Line,
   RiTableLine,
 } from '@remixicon/react';
@@ -22,13 +25,18 @@ import type {
   TableRowsResponse,
 } from '../api/types';
 import { Button, DataTableView, StudioDialog, useStudioToast } from '../components/ui';
+import { buildRsUri } from '../lib/rsLinks';
 import { ResolvedEmbedRenderer, StandaloneChartView } from './ResolvedEmbedRenderer';
 
 interface ResearchSurfaceProps {
   projectSlug: string;
   projectData: ProjectShow;
   syncTick: number;
+  externalSelectedAid?: string | null;
   onOpenCitation: (source: SourceContent, anchor?: SourceAnchor | null) => void;
+  onNavigateRsUri?: (uri: string) => void;
+  onPinToFocus?: (uri: string, label: string, quote?: string) => void;
+  onAnnotateTarget?: (uri: string, label: string, quote?: string) => void;
   onProjectMutated: () => void;
 }
 
@@ -46,7 +54,11 @@ export function ResearchSurface({
   projectSlug,
   projectData,
   syncTick,
+  externalSelectedAid,
   onOpenCitation,
+  onNavigateRsUri,
+  onPinToFocus,
+  onAnnotateTarget,
   onProjectMutated,
 }: ResearchSurfaceProps) {
   const { notify } = useStudioToast();
@@ -73,6 +85,13 @@ export function ResearchSurface({
   const [newDocOpen, setNewDocOpen] = useState(false);
   const [newDocSlug, setNewDocSlug] = useState('');
   const [newDocTitle, setNewDocTitle] = useState('');
+
+  useEffect(() => {
+    if (externalSelectedAid && orderedItems.some((a) => a.aid === externalSelectedAid)) {
+      setSelectedAid(externalSelectedAid);
+      setEditing(false);
+    }
+  }, [externalSelectedAid, orderedItems]);
 
   useEffect(() => {
     const allAids = orderedItems.map((a) => a.aid);
@@ -283,6 +302,46 @@ export function ResearchSurface({
           </nav>
 
           <div className="flex shrink-0 items-center gap-2">
+            {selectedAid && selectedKind && (onPinToFocus || onAnnotateTarget) && (() => {
+              const currentMeta = orderedItems.find((a) => a.aid === selectedAid);
+              const slugId = selectedAid
+                .replace(/^research\/(tables|charts)\//, '')
+                .replace(/^research\//, '')
+                .replace(/\.(md|csv|json)$/, '');
+              const targetUri =
+                selectedKind === 'document'
+                  ? buildRsUri(projectSlug, 'doc', slugId)
+                  : selectedKind === 'chart'
+                    ? buildRsUri(projectSlug, 'chart', slugId)
+                    : buildRsUri(projectSlug, 'table', slugId, { layer: 'research' });
+              const targetLabel = currentMeta?.title || slugId;
+              return (
+                <>
+                  {onPinToFocus && (
+                    <button
+                      type="button"
+                      onClick={() => onPinToFocus(targetUri, targetLabel)}
+                      title="将当前内容加入协同焦点"
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-xl px-2.5 py-1.5 text-caption-1-medium text-text-secondary transition-colors hover:bg-background-secondary-default hover:text-accent-600 dark:hover:text-accent-400"
+                    >
+                      <RiCrosshair2Line className="size-3.5" />
+                      <span>加入焦点</span>
+                    </button>
+                  )}
+                  {onAnnotateTarget && (
+                    <button
+                      type="button"
+                      onClick={() => onAnnotateTarget(targetUri, targetLabel)}
+                      title="针对当前内容写页边批注"
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-xl px-2.5 py-1.5 text-caption-1-medium text-text-secondary transition-colors hover:bg-background-secondary-default hover:text-text-primary"
+                    >
+                      <RiChatQuoteLine className="size-3.5" />
+                      <span>写批注</span>
+                    </button>
+                  )}
+                </>
+              );
+            })()}
             {selectedKind === 'document' && editing && (
               <Button
                 variant="primary"
@@ -433,10 +492,35 @@ export function ResearchSurface({
                     <ReactMarkdown
                       key={seg.key}
                       remarkPlugins={[remarkGfm]}
+                      urlTransform={(url) => (url.startsWith('rs://') ? url : defaultUrlTransform(url))}
                       components={{
                         p: ({ children }) => <p>{renderWithCitations(children)}</p>,
                         li: ({ children }) => <li>{renderWithCitations(children)}</li>,
                         td: ({ children }) => <td>{renderWithCitations(children)}</td>,
+                        a: ({ href, children }) => {
+                          if (href && href.startsWith('rs://') && onNavigateRsUri) {
+                            return (
+                              <button
+                                type="button"
+                                onClick={() => onNavigateRsUri(href)}
+                                className="mx-0.5 inline-flex cursor-pointer items-center gap-1 rounded-full bg-accent-50 px-2.5 py-0.5 text-[12.5px] font-medium text-accent-700 align-baseline transition-colors hover:bg-accent-100 dark:bg-accent-950/70 dark:text-accent-300"
+                              >
+                                <RiLinkM className="size-3" />
+                                <span>{children}</span>
+                              </button>
+                            );
+                          }
+                          return (
+                            <a
+                              href={href}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-accent-600 underline hover:opacity-80 dark:text-accent-400"
+                            >
+                              {children}
+                            </a>
+                          );
+                        },
                       }}
                     >
                       {seg.text}

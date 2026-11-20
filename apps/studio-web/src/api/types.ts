@@ -47,6 +47,8 @@ export interface ProjectShow {
     base: AssetSummary[];
     research: AssetSummary[];
     models: AssetSummary[];
+    ledger?: AssetSummary[];
+    threads?: AssetSummary[];
   };
   diagnostics: Diagnostic[];
 }
@@ -259,10 +261,195 @@ export interface ResolvedCitation {
   anchor?: SourceAnchor;
 }
 
+export interface RsLink {
+  uri: string;
+  line: number;
+  valid: boolean;
+  kind?: string | null;
+  aid?: string | null;
+  fragment?: string | null;
+  reason?: string | null;
+}
+
 export interface ResolveMarkdownResult {
   views: ResolvedViewItem[];
   citations: ResolvedCitation[];
+  rs_links?: RsLink[];
   diagnostics: Diagnostic[];
+}
+
+export type BeliefKind = 'my_call' | 'hunch' | 'open_question';
+export type EvidenceStatus = 'verified' | 'partial' | 'contested' | 'unverified';
+export type ConvictionLevel = 'high' | 'medium' | 'low';
+
+export interface CounterEvidenceItem {
+  round_id?: string;
+  item_id?: string;
+  counter_evidence?: string | null;
+  source_refs?: Array<string | Record<string, unknown>>;
+  suggested_statement?: string | null;
+}
+
+export interface BeliefItem {
+  belief_id: string;
+  title: string;
+  kind: BeliefKind;
+  statement: string;
+  reasoning: string;
+  falsifier: string;
+  conviction: ConvictionLevel | null;
+  evidence_status: EvidenceStatus;
+  source_refs: Array<string | Record<string, unknown>>;
+  linked_targets: string[];
+  supersedes: string | null;
+  revision_note: string | null;
+  origin_thread_id: string | null;
+  created_at: string;
+  updated_at: string;
+  superseded_by: string | null;
+  is_revised: boolean;
+  etag: string;
+  counter_evidence: CounterEvidenceItem[];
+}
+
+export type AnnotationIntent = 'question' | 'challenge' | 'note' | 'todo';
+export type AnnotationStatus = 'active' | 'addressed' | 'resolved';
+
+export interface AnnotationItem {
+  annotation_id: string;
+  target_uri: string;
+  target_label: string;
+  quote: string;
+  body: string;
+  intent: AnnotationIntent;
+  status: AnnotationStatus;
+  addressed_by_thread: string | null;
+  response_summary: string | null;
+  created_at: string;
+  updated_at: string;
+  etag: string;
+}
+
+export interface PinnedRef {
+  uri: string;
+  label?: string;
+  quote?: string;
+  kind?: string;
+}
+
+export interface SourceIndexItem {
+  source_id: string;
+  aid: string;
+  etag: string;
+  title?: string | null;
+  type?: string | null;
+  url?: string | null;
+  library_sha256?: string | null;
+  published_at?: string | null;
+  anchor_ids: string[];
+}
+
+export type ThreadRelationKind = 'opens' | 'supports' | 'drills_into' | 'challenges';
+export type ThreadStatus = 'open' | 'ready_for_review' | 'reviewed' | 'archived';
+export type ProposalItemStatus = 'pending' | 'accepted' | 'rejected' | 'rebutted';
+export type ProposalOp =
+  | 'add_source'
+  | 'upsert_document'
+  | 'upsert_table'
+  | 'upsert_chart'
+  | 'attach_evidence_to_belief'
+  | 'challenge_belief'
+  | 'propose_belief'
+  | 'address_annotation';
+
+export interface ThreadCounts {
+  pending: number;
+  accepted: number;
+  rejected: number;
+  rebutted: number;
+}
+
+export interface ProposalItem {
+  item_id: string;
+  op: ProposalOp;
+  title: string;
+  summary: string;
+  payload: Record<string, unknown>;
+  status: ProposalItemStatus;
+  decision_at: string | null;
+  rebuttal_annotation_id: string | null;
+  applied_promote_id: string | null;
+}
+
+export interface ProposalPayload {
+  round_id: string;
+  summary: string;
+  base_etags: Record<string, string | null>;
+  items: ProposalItem[];
+}
+
+export interface ThreadSummary {
+  round_id: string;
+  title: string;
+  question: string;
+  relation_kind: ThreadRelationKind;
+  parent_uris: string[];
+  owner_agent: string | null;
+  status: ThreadStatus;
+  counts: ThreadCounts;
+  promote_history: Array<{
+    promote_id: string;
+    timestamp: string;
+    item_ids: string[];
+    undone?: boolean;
+  }>;
+  last_promote_id: string | null;
+  created_at: string;
+  updated_at: string;
+  proposal_etag: string | null;
+}
+
+export interface ThreadDetail extends ThreadSummary {
+  notes: string | null;
+  notes_etag: string | null;
+  proposal: ProposalPayload | null;
+}
+
+export interface ReviewDecisionInput {
+  item_id: string;
+  action: 'accept' | 'reject' | 'rebut';
+  rebuttal_text?: string;
+  human_override?: Record<string, unknown>;
+}
+
+export interface ReviewResult {
+  round_id: string;
+  promote_id: string;
+  timestamp: string;
+  item_ids: string[];
+  status: ThreadStatus;
+  counts: ThreadCounts;
+  proposal_etag: string;
+}
+
+export interface UndoResult {
+  round_id: string;
+  promote_id: string;
+  undone: boolean;
+  thread: ThreadDetail;
+}
+
+export interface FocusState {
+  active_surface: string | null;
+  active_target: string | null;
+  pinned_refs: Array<string | PinnedRef>;
+  user_note: string;
+  focus_seq: number;
+  updated_at: string | null;
+  active_annotations: AnnotationItem[];
+  active_beliefs: BeliefItem[];
+  source_index: SourceIndexItem[];
+  active_threads: ThreadSummary[];
 }
 
 export interface InstrumentInfo {

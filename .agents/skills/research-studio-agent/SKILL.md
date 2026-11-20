@@ -1,16 +1,31 @@
 ---
 name: research-studio-agent
-description: Work with Research Studio projects, evidence, Markdown, comparison tables and operating models through the studio CLI and file protocol.
+description: Read Research Studio context and work with evidence, models and human-reviewed exploration through local MCP or the studio CLI.
 ---
 
 # Research Studio projects
 
-Use `studio project list` and `studio project show <pid>` to find the project and its asset paths. Use `studio project init <slug> --title <title>` to start a project. Pass `--workspace-dir <path>` or set `RESEARCH_WORKSPACE_DIR` for a different workspace. The service shares the CLI's behavior. Start it with `studio serve --workspace-dir <path> --cache-dir <path>` and consult `docs/openapi.v1.json` for HTTP requests.
+## Get focus before research
+
+- Connect to `http://127.0.0.1:8765/mcp` or use the `studio` CLI. Find the project with `studio_list_projects` or `studio project list`.
+- Read `studio_get_focus` or `studio focus get <pid>` first. Start with the user's pinned references, active annotations and current beliefs. Check `source_index` and active rounds before searching for evidence or reopening a line of inquiry.
+- Use `studio_get_project` or `studio project show <pid>` for the asset tree. Use `studio_read_asset` or `studio asset get <pid> <aid>` for content and ETags.
+
+Choose a relevant Skill under `D:\AI_Skills\` from the research question, such as a source verification, data retrieval or modeling task. For a cloud agent, `studio handoff pack <pid>` supplies Markdown with the current focus, referenced content and research context.
+
+## Explore and submit
+
+1. Open a round with `studio_thread_open` or `studio thread open <pid> [round_id]`. Record the question, `relation_kind` and `parent_uris` so its relationship to the user's work is visible.
+2. Save Markdown with `studio_thread_save_notes` or `studio thread notes <pid> <round_id> --file <notes.md> --expected-etag null`. First saves declare `expected_etag: null`. For later saves, copy `notes_etag` or `proposal_etag` from `studio_thread_status` or `studio thread show <pid> <round_id>`.
+3. Submit suggestions with `studio_thread_submit_proposal` or `studio thread propose <pid> <round_id> --file <proposal.json>`. Give each item a stable `item_id` and one atomic `op`. Put the last read ETag in `base_etags[aid]` for every existing write target, or `null` when the target must be absent. Use the combined ETag at the CSV asset path for a table. Read and merge again after a conflict. Use new item IDs when following up on decided items.
+4. Read human decisions and any active rebuttal annotations on the next pass. A rebuttal links to `rs://<slug>/thread/<round_id>#item=<item_id>` and becomes visible in focus immediately. Changes to beliefs and annotations belong to human endpoints or the human review flow. Keep alternative statements and evidence in proposals until review.
+
+Use `studio project init <slug> --title <title>` when asked to create a project. Set `--workspace-dir <path>` or `RESEARCH_WORKSPACE_DIR` to select a workspace. Start the local service with `studio serve --workspace-dir <path> --cache-dir <path>`. See `docs/openapi.v1.json` for HTTP requests and proposal fields.
 
 ## Evidence and research
 
 - Keep project work in `projects/<slug>/`. A project may contain only `project.json` and a Markdown note under `research/`. Record a clear research stance and the evidence or working assumptions behind it. Use models when a numerical relationship helps the research.
-- Read the current asset with `studio asset get <pid> <aid>`. Write one asset at a time with `studio asset put <pid> <aid> --file <path> --expected-etag <etag>`. Pass Markdown as text and JSON assets as JSON objects. Paths are relative to the project and use forward slashes. For a table, use the CSV path as the asset ID and pass `--csv-file` and `--meta-file` together. An ETag conflict exits with code 3 and returns the latest asset. Re-read and merge the intended change before retrying.
+- Paths are relative to the project and use forward slashes. For an explicitly requested direct edit of a research asset, use `studio asset put <pid> <aid> --file <path> --expected-etag <etag>`. Pass Markdown as text and JSON as objects. For a table, use the CSV path and pass `--csv-file` and `--meta-file` together. An ETag conflict exits with code 3 and returns the latest asset.
 - For evidence, use `studio source add <pid> <source_id> --file <source.json>` and `studio source show <pid> <source_id>`. A source can hold a URL, a content-addressed library reference, and anchors with stable IDs, quotes and page or time positions. Cite a specific anchor with `[@source:<source_id>#<anchor_id>]`. Use `pdf_page` as a positive integer or an object of positive page numbers, and `time_range_ms` as `[start, end]` in milliseconds.
 - Put independently editable comparisons in `research/tables/`. Preserve stable CSV column IDs and record display labels, types, units and scale in the companion `.meta.json`. For mixed evidence tables, declare e.g. `"row_dimensions":{"measure_kind":"basis","unit":"units","qualifier":"bound"}` and optionally scope it with `"row_dimension_columns":["value"]`. This preserves distinctions among recognized flow, annualized run rate, point balances and contractual bounds. Use `studio table import <pid> <table_id> --file <data-query.json>` for Stage 1 cache results. The import records the query, coverage and data version in `base/tables/`. `studio table rows <pid> <table_id> --filters <json> --limit 40` reads selected rows.
 - Save chart specs in `research/charts/<chart_id>.json`, with `chart_type`, `table_ref` or inline `series`, and axis/series encodings. A chart can reference either table layer. Save optional display fields such as `actual_through`, reference lines, labels and source notes in the chart spec. Use `::table{ref="peers" columns="company,measure"}` and `::chart{ref="market_map"}` on their own Markdown lines. Use a layer-qualified table path if the short ID is shared by both layers.
@@ -25,4 +40,4 @@ A node has an `id`, `expression` and an optional `kind`, unit, currency, scale a
 - Compare `studio model compare <pid> <model_id> base upside`. For two cases of the same scenario with different overrides, pass a request file with a `scenarios` list of objects containing `scenario_id`, `label` and `overrides`.
 - Capture a run's JSON output and pass it to `studio model pin <pid> <model_id> <snapshot_id> --run-file <run.json>` to preserve the original inputs, formulas and outputs. Use an optional `--outputs` list for a slice. Render a live result with `::model-view{ref="operating#cash_close" scenario="upside"}`. Cite a pinned output or view with `::model-view{ref="snap:operating/review_01#cash_close"}`.
 
-Use `studio project check <pid>` or `studio view resolve <pid> <doc_slug>` to inspect draft diagnostics. Use `studio project watch <pid>` or the project's SSE endpoint to observe durable edits. Keep each edit scoped to the relevant evidence, note, table, chart or model.
+Use `studio project check <pid>` or `studio view resolve <pid> <doc_slug>` to inspect draft diagnostics. Use `rs://<slug>/<kind>/<id>` for navigation, for example `rs://<slug>/model/operating#assumption=growth`. Keep source citations and pinned model embeds in their existing syntax. Use `studio project watch <pid>` or the project's SSE endpoint to observe durable edits and re-read current round status after reconnecting.

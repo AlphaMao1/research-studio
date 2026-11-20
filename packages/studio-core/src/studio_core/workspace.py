@@ -20,19 +20,27 @@ ASSET_PATTERNS = (
     (r"models/([^/]+)/model\.json", "model"),
     (r"models/([^/]+)/scenarios/([^/]+)\.json", "scenario"),
     (r"models/([^/]+)/snapshots/([^/]+)\.json", "snapshot"),
+    (r"ledger/beliefs/([^/]+)\.json", "belief"),
+    (r"ledger/annotations/([^/]+)\.json", "annotation"),
+    (r"threads/([^/]+)/thread\.json", "thread"),
+    (r"threads/([^/]+)/notes\.md", "thread_notes"),
+    (r"threads/([^/]+)/proposal\.json", "proposal"),
 )
+MARKDOWN_KINDS = {"document", "thread_notes"}
+MANAGED_LAYERS = {"ledger", "threads"}
 WINDOWS_RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"{p}{n}" for p in ("COM", "LPT") for n in range(1, 10))}
 
 
 class WorkspaceError(Exception):
-    def __init__(self, code, status, latest=None):
+    def __init__(self, code, status, latest=None, **details):
         super().__init__(code)
         self.code = code
         self.status = status
         self.latest = latest
+        self.details = details
 
     def payload(self):
-        result = {"error": {"code": self.code}}
+        result = {"error": {"code": self.code}, **self.details}
         if self.status == 412:
             result.update(
                 etag=self.latest.etag if self.latest else None,
@@ -65,6 +73,20 @@ def inside(root, relative):
     return target
 
 
+def runtime_path(project, cache_dir, relative):
+    cache = Cache(cache_dir).root
+    target = inside(cache, f"studio-runtime/{relative}")
+    if target.resolve().is_relative_to(project.root.parent.parent.resolve()):
+        raise ValueError("studio_runtime_inside_workspace")
+    return target
+
+
+def require_generic_write(aid: str):
+    layer = aid.replace("\\", "/").partition("/")[0]
+    if layer.casefold() in MANAGED_LAYERS:
+        raise WorkspaceError("asset_managed_endpoint_required", 403)
+
+
 def asset_kind(aid):
     for pattern, kind in ASSET_PATTERNS:
         if match := re.fullmatch(pattern, aid):
@@ -76,7 +98,7 @@ def asset_kind(aid):
 
 def asset_for_file(relative):
     aid = relative.as_posix()
-    if aid.endswith(".meta.json"):
+    if re.fullmatch(r"(?:base|research)/tables/[^/]+\.meta\.json", aid):
         aid = aid.removesuffix(".meta.json") + ".csv"
     try:
         asset_kind(aid)
@@ -118,6 +140,7 @@ class Asset:
 class Project:
     def __init__(self, root):
         self.root = root
+        self.slug = root.resolve().name
         self.lock = inside(root, ".studio.lock")
 
     def paths(self, aid):
@@ -128,6 +151,19 @@ class Project:
             if kind == "table"
             else (primary,)
         )
+
+    def _write_paths(self, aid):
+        paths = self.paths(aid)
+        root = self.root.resolve()
+        for path in paths:
+            logical = path.relative_to(self.root)
+            # Replacing a leaf is atomic even for a symlink. A junction in its parent
+            # can redirect the write into or away from a managed directory.
+            physical = (path.parent.resolve() / path.name).relative_to(root)
+            layers = {logical.parts[0].casefold(), physical.parts[0].casefold()}
+            if physical != logical and layers & MANAGED_LAYERS:
+                raise WorkspaceError("asset_managed_endpoint_required", 403)
+        return paths
 
     def _read(self, aid):
         paths = self.paths(aid)
@@ -143,6 +179,9 @@ class Project:
                 return parts
         with write_lock(self.lock):
             return tuple(map(read_bytes, paths))
+
+    def _read_raw_unlocked(self, aid):
+        return tuple(map(read_bytes, self.paths(aid)))
 
     @staticmethod
     def _etag(parts):
@@ -175,11 +214,29 @@ class Project:
             )
         raw = parts[0]
         return Asset(
-            aid, kind, digest(raw), raw.decode("utf-8-sig") if kind == "document" else read_json(raw)
+            aid, kind, digest(raw), raw.decode("utf-8-sig") if kind in MARKDOWN_KINDS else read_json(raw)
         )
 
     def get(self, aid):
         return self._asset(aid, self._read(aid))
+
+    def _get_unlocked(self, aid):
+        return self._asset(aid, self._read_raw_unlocked(aid))
+
+    def _conflict(self, asset_id, parts, code="etag_mismatch", **details):
+        tag = self._etag(parts)
+        current = None
+        if tag is not None:
+            try:
+                current = self._asset(asset_id, parts)
+            except ValueError:
+                raw = [
+                    part.decode("utf-8-sig", errors="replace") if part is not None else None
+                    for part in parts
+                ]
+                content = raw[0] if len(raw) == 1 else {"csv": raw[0], "metadata": raw[1]}
+                current = Asset(asset_id, asset_kind(asset_id), tag, content)
+        return WorkspaceError(code, 412, current, **details)
 
     def _previous(self, aid, paths, expected_etag):
         previous = tuple(map(read_bytes, paths))
@@ -187,18 +244,7 @@ class Project:
             tag = self._etag(previous)
             candidates = {candidate.strip() for candidate in expected_etag.split(",")}
             if tag is None or not ({"*", tag, f'"{tag}"'} & candidates):
-                current = None
-                if tag is not None:
-                    try:
-                        current = self._asset(aid, previous)
-                    except ValueError:
-                        raw = [
-                            part.decode("utf-8-sig", errors="replace") if part is not None else None
-                            for part in previous
-                        ]
-                        content = raw[0] if len(raw) == 1 else {"csv": raw[0], "metadata": raw[1]}
-                        current = Asset(aid, asset_kind(aid), tag, content)
-                raise WorkspaceError("etag_mismatch", 412, current)
+                raise self._conflict(aid, previous)
         return previous
 
     def _replace(self, paths, previous, parts):
@@ -220,31 +266,35 @@ class Project:
             raise
 
     def put(self, aid, content, expected_etag=None, *, create_only=False):
-        paths = self.paths(aid)
+        require_generic_write(aid)
+        with write_lock(self.lock):
+            return self._put_unlocked(aid, content, expected_etag, create_only=create_only)
+
+    def _put_unlocked(self, aid, content, expected_etag=None, *, create_only=False):
+        paths = self._write_paths(aid)
         kind = asset_kind(aid)
         if kind == "snapshot" and not create_only:
             raise WorkspaceError("snapshot_immutable", 409)
         parts = self._encode(kind, content)
-        with write_lock(self.lock):
-            previous = self._previous(aid, paths, expected_etag)
-            if create_only and any(p is not None for p in previous):
-                raise WorkspaceError("asset_already_exists", 409)
-            if kind == "project" and previous[0] is not None:
-                old = read_json(previous[0])
-                merged = {**old, **content, "updated_at": now()}
-                for field in ("schema_version", "project_id", "slug", "created_at"):
-                    if merged.get(field) != old.get(field):
-                        raise ValueError(f"project_identity_immutable:{field}")
-                parts = (json_bytes(merged),)
-            self._replace(paths, previous, parts)
-            return self._asset(aid, parts)
+        previous = self._previous(aid, paths, expected_etag)
+        if create_only and any(p is not None for p in previous):
+            raise WorkspaceError("asset_already_exists", 409)
+        if kind == "project" and previous[0] is not None:
+            old = read_json(previous[0])
+            merged = {**old, **content, "updated_at": now()}
+            for field in ("schema_version", "project_id", "slug", "created_at"):
+                if merged.get(field) != old.get(field):
+                    raise ValueError(f"project_identity_immutable:{field}")
+            parts = (json_bytes(merged),)
+        self._replace(paths, previous, parts)
+        return self._asset(aid, parts)
 
     @staticmethod
     def _encode(kind, content):
-        if kind == "document":
+        if kind in MARKDOWN_KINDS:
             if not isinstance(content, str):
                 raise ValueError("markdown_text_required")
-            return (content.encode(),)
+            return (content.encode("utf-8"),)
         if not isinstance(content, dict):
             raise ValueError("asset_object_required")  # noqa: TRY004
         if kind != "table":
@@ -255,18 +305,22 @@ class Project:
         return (csv.encode(), json_bytes(metadata))
 
     def delete(self, aid, expected_etag=None):
+        require_generic_write(aid)
+        with write_lock(self.lock):
+            self._delete_unlocked(aid, expected_etag)
+
+    def _delete_unlocked(self, aid, expected_etag=None):
         kind = asset_kind(aid)
         if kind in {"snapshot", "project"}:
             raise WorkspaceError(f"{kind}_immutable", 409)
-        paths = self.paths(aid)
-        with write_lock(self.lock):
-            previous = self._previous(aid, paths, expected_etag)
-            if all(p is None for p in previous):
-                raise WorkspaceError("asset_not_found", 404)
-            self._replace(paths, previous, (None,) * len(paths))
+        paths = self._write_paths(aid)
+        previous = self._previous(aid, paths, expected_etag)
+        if all(p is None for p in previous):
+            raise WorkspaceError("asset_not_found", 404)
+        self._replace(paths, previous, (None,) * len(paths))
 
-    def ids(self):
-        patterns = (
+    def ids(self, *patterns):
+        patterns = patterns or (
             "project.json",
             "base/sources/*.json",
             "base/tables/*",
@@ -276,6 +330,11 @@ class Project:
             "models/*/model.json",
             "models/*/scenarios/*.json",
             "models/*/snapshots/*.json",
+            "ledger/beliefs/*.json",
+            "ledger/annotations/*.json",
+            "threads/*/thread.json",
+            "threads/*/notes.md",
+            "threads/*/proposal.json",
         )
         return sorted(
             {

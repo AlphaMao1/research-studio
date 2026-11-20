@@ -1,24 +1,51 @@
 import type {
+  AnnotationIntent,
+  AnnotationItem,
+  AnnotationStatus,
   AssetEnvelope,
+  BeliefItem,
+  BeliefKind,
+  ConvictionLevel,
+  EvidenceStatus,
+  FocusState,
   InstrumentInfo,
   ModelCompareResult,
   ModelRunResult,
+  PinnedRef,
   ProjectMeta,
   ProjectShow,
   ResolveMarkdownResult,
+  ReviewDecisionInput,
+  ReviewResult,
   SensitivityResult,
   TableRowsResponse,
+  ThreadDetail,
+  ThreadRelationKind,
+  ThreadSummary,
+  UndoResult,
 } from './types';
 
 export class ApiConflictError extends Error {
   status = 412;
+  code: string;
   etag: string | null;
   latest: AssetEnvelope | null;
+  aid: string | null;
+  drifted_paths: string[] | null;
 
-  constructor(etag: string | null, latest: AssetEnvelope | null) {
-    super('磁盘文件已被外部 Agent 或其他窗口更新（ETag 冲突）');
-    this.etag = etag;
-    this.latest = latest;
+  constructor(payload: {
+    code?: string;
+    etag?: string | null;
+    latest?: AssetEnvelope | null;
+    aid?: string | null;
+    drifted_paths?: string[] | null;
+  }) {
+    super(payload.code || 'conflict');
+    this.code = payload.code || 'conflict';
+    this.etag = payload.etag ?? null;
+    this.latest = payload.latest ?? null;
+    this.aid = payload.aid ?? null;
+    this.drifted_paths = payload.drifted_paths ?? null;
   }
 }
 
@@ -30,7 +57,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api/v1${path}`, { ...init, headers });
   if (res.status === 412) {
     const body = await res.json().catch(() => ({}));
-    throw new ApiConflictError(body.etag ?? null, body.latest ?? null);
+    throw new ApiConflictError({
+      code: body?.error?.code,
+      etag: body.etag ?? null,
+      latest: body.latest ?? null,
+      aid: body.aid ?? null,
+      drifted_paths: body.drifted_paths ?? null,
+    });
   }
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
@@ -41,6 +74,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     return undefined as T;
   }
   return res.json() as Promise<T>;
+}
+
+async function requestText(path: string, init?: RequestInit): Promise<string> {
+  const res = await fetch(`/api/v1${path}`, init);
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body?.error?.code || `HTTP_${res.status}`);
+  }
+  return res.text();
 }
 
 export const studioApi = {
@@ -146,6 +188,204 @@ export const studioApi = {
 
   sourceFileUrl: (pid: string, sid: string, page?: number) =>
     `/api/v1/projects/${encodeURIComponent(pid)}/sources/${encodeURIComponent(sid)}/file${page ? `#page=${page}` : ''}`,
+
+  // Stage A: Beliefs, Annotations, Live Focus, Handoff Pack & Exploration Threads
+  listBeliefs: (pid: string) =>
+    request<{ beliefs: BeliefItem[] }>(`/projects/${encodeURIComponent(pid)}/beliefs`),
+
+  createBelief: (
+    pid: string,
+    payload: {
+      belief_id?: string;
+      title: string;
+      kind: BeliefKind;
+      statement: string;
+      reasoning?: string;
+      falsifier?: string;
+      conviction?: ConvictionLevel | null;
+      evidence_status?: EvidenceStatus;
+      source_refs?: string[];
+      linked_targets?: string[];
+    },
+  ) =>
+    request<BeliefItem>(`/projects/${encodeURIComponent(pid)}/beliefs`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  updateBelief: (
+    pid: string,
+    bid: string,
+    payload: Partial<{
+      title: string;
+      kind: BeliefKind;
+      statement: string;
+      reasoning: string;
+      falsifier: string;
+      conviction: ConvictionLevel | null;
+      evidence_status: EvidenceStatus;
+      source_refs: Array<string | Record<string, unknown>>;
+      linked_targets: string[];
+    }>,
+    expectedEtag?: string | null,
+  ) =>
+    request<BeliefItem>(`/projects/${encodeURIComponent(pid)}/beliefs/${encodeURIComponent(bid)}`, {
+      method: 'PUT',
+      headers: expectedEtag ? { 'If-Match': expectedEtag } : undefined,
+      body: JSON.stringify({ ...payload, expected_etag: expectedEtag ?? undefined }),
+    }),
+
+  deleteBelief: (pid: string, bid: string, expectedEtag?: string | null) =>
+    request<void>(`/projects/${encodeURIComponent(pid)}/beliefs/${encodeURIComponent(bid)}`, {
+      method: 'DELETE',
+      headers: expectedEtag ? { 'If-Match': expectedEtag } : undefined,
+    }),
+
+  reviseBelief: (
+    pid: string,
+    bid: string,
+    payload: {
+      new_belief_id: string;
+      title?: string;
+      kind?: BeliefKind;
+      statement: string;
+      reasoning?: string;
+      falsifier?: string;
+      conviction?: ConvictionLevel | null;
+      evidence_status?: EvidenceStatus;
+      revision_note?: string;
+    },
+    expectedEtag?: string | null,
+  ) =>
+    request<BeliefItem>(
+      `/projects/${encodeURIComponent(pid)}/beliefs/${encodeURIComponent(bid)}/revise`,
+      {
+        method: 'POST',
+        headers: expectedEtag ? { 'If-Match': expectedEtag } : undefined,
+        body: JSON.stringify({ ...payload, expected_etag: expectedEtag ?? undefined }),
+      },
+    ),
+
+  listAnnotations: (pid: string, params?: { status?: AnnotationStatus; target_uri?: string }) => {
+    const qs = new URLSearchParams();
+    if (params?.status) qs.set('status', params.status);
+    if (params?.target_uri) qs.set('target_uri', params.target_uri);
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return request<{ annotations: AnnotationItem[] }>(
+      `/projects/${encodeURIComponent(pid)}/annotations${suffix}`,
+    );
+  },
+
+  createAnnotation: (
+    pid: string,
+    payload: {
+      target_uri?: string;
+      target_label?: string;
+      quote?: string;
+      body: string;
+      intent?: AnnotationIntent;
+    },
+  ) =>
+    request<AnnotationItem>(`/projects/${encodeURIComponent(pid)}/annotations`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  updateAnnotation: (
+    pid: string,
+    aid: string,
+    payload: Partial<{
+      body: string;
+      intent: AnnotationIntent;
+      status: AnnotationStatus;
+      quote: string;
+    }>,
+    expectedEtag?: string | null,
+  ) =>
+    request<AnnotationItem>(
+      `/projects/${encodeURIComponent(pid)}/annotations/${encodeURIComponent(aid)}`,
+      {
+        method: 'PUT',
+        headers: expectedEtag ? { 'If-Match': expectedEtag } : undefined,
+        body: JSON.stringify({ ...payload, expected_etag: expectedEtag ?? undefined }),
+      },
+    ),
+
+  deleteAnnotation: (pid: string, aid: string, expectedEtag?: string | null) =>
+    request<void>(`/projects/${encodeURIComponent(pid)}/annotations/${encodeURIComponent(aid)}`, {
+      method: 'DELETE',
+      headers: expectedEtag ? { 'If-Match': expectedEtag } : undefined,
+    }),
+
+  getFocus: (pid: string) => request<FocusState>(`/projects/${encodeURIComponent(pid)}/focus`),
+
+  setFocus: (
+    pid: string,
+    payload: Partial<{
+      active_surface: string | null;
+      active_target: string | null;
+      pinned_refs: Array<string | PinnedRef>;
+      user_note: string;
+    }>,
+  ) =>
+    request<FocusState>(`/projects/${encodeURIComponent(pid)}/focus`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+
+  clearFocus: (pid: string) =>
+    request<FocusState>(`/projects/${encodeURIComponent(pid)}/focus/clear`, { method: 'POST' }),
+
+  getHandoffPack: (pid: string) =>
+    requestText(`/projects/${encodeURIComponent(pid)}/handoff-pack`),
+
+  listThreads: (pid: string) =>
+    request<{ threads: ThreadSummary[] }>(`/projects/${encodeURIComponent(pid)}/threads`),
+
+  openThread: (
+    pid: string,
+    payload: {
+      round_id?: string;
+      title: string;
+      question: string;
+      relation_kind?: ThreadRelationKind;
+      parent_uris?: string[];
+    },
+  ) =>
+    request<ThreadDetail>(`/projects/${encodeURIComponent(pid)}/threads`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  getThread: (pid: string, rid: string) =>
+    request<ThreadDetail>(`/projects/${encodeURIComponent(pid)}/threads/${encodeURIComponent(rid)}`),
+
+  reviewThread: (
+    pid: string,
+    rid: string,
+    payload: {
+      promote_id: string;
+      proposal_etag: string;
+      decisions: ReviewDecisionInput[];
+      force?: boolean;
+    },
+  ) =>
+    request<ReviewResult>(
+      `/projects/${encodeURIComponent(pid)}/threads/${encodeURIComponent(rid)}/review`,
+      { method: 'POST', body: JSON.stringify(payload) },
+    ),
+
+  archiveThread: (pid: string, rid: string) =>
+    request<ThreadDetail>(
+      `/projects/${encodeURIComponent(pid)}/threads/${encodeURIComponent(rid)}/archive`,
+      { method: 'POST' },
+    ),
+
+  undoThread: (pid: string, rid: string, promoteId: string) =>
+    request<UndoResult>(
+      `/projects/${encodeURIComponent(pid)}/threads/${encodeURIComponent(rid)}/undo`,
+      { method: 'POST', body: JSON.stringify({ promote_id: promoteId }) },
+    ),
 
   // Stage 1 Market Data Endpoints
   catalog: () => request<Record<string, unknown>>('/data/catalog'),

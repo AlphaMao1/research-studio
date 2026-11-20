@@ -672,6 +672,9 @@
               }
             }
           },
+          "403": {
+            "description": "This asset requires its dedicated write endpoint."
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -757,6 +760,9 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "This asset requires its dedicated write endpoint."
           },
           "422": {
             "description": "Validation Error",
@@ -1487,6 +1493,1484 @@
           }
         }
       }
+    },
+    "/api/v1/projects/{pid}/beliefs": {
+      "get": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "List Beliefs",
+        "operationId": "list_beliefs_api_v1_projects__pid__beliefs_get",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BeliefsResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Create Belief",
+        "operationId": "create_belief_api_v1_projects__pid__beliefs_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BeliefCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BeliefResult"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quoted SHA-256."
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{pid}/beliefs/{bid}": {
+      "put": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Update Belief",
+        "operationId": "update_belief_api_v1_projects__pid__beliefs__bid__put",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          },
+          {
+            "name": "bid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Bid"
+            }
+          },
+          {
+            "name": "if-match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Strong ETag from the last read, or * for an existing asset.",
+              "title": "If-Match"
+            },
+            "description": "Strong ETag from the last read, or * for an existing asset."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BeliefUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BeliefResult"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quoted SHA-256."
+              }
+            }
+          },
+          "412": {
+            "description": "The asset changed on disk.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Delete Belief",
+        "operationId": "delete_belief_api_v1_projects__pid__beliefs__bid__delete",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          },
+          {
+            "name": "bid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Bid"
+            }
+          },
+          {
+            "name": "expected_etag",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Etag"
+            }
+          },
+          {
+            "name": "if-match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Strong ETag from the last read, or * for an existing asset.",
+              "title": "If-Match"
+            },
+            "description": "Strong ETag from the last read, or * for an existing asset."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "412": {
+            "description": "The asset changed on disk.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{pid}/beliefs/{bid}/revise": {
+      "post": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Revise Belief",
+        "operationId": "revise_belief_api_v1_projects__pid__beliefs__bid__revise_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          },
+          {
+            "name": "bid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Bid"
+            }
+          },
+          {
+            "name": "if-match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Strong ETag from the last read, or * for an existing asset.",
+              "title": "If-Match"
+            },
+            "description": "Strong ETag from the last read, or * for an existing asset."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BeliefRevise"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BeliefResult"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quoted SHA-256."
+              }
+            }
+          },
+          "412": {
+            "description": "The asset changed on disk.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{pid}/annotations": {
+      "get": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "List Annotations",
+        "operationId": "list_annotations_api_v1_projects__pid__annotations_get",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "active",
+                    "addressed",
+                    "resolved"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "target_uri",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Target Uri"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnnotationsResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Create Annotation",
+        "operationId": "create_annotation_api_v1_projects__pid__annotations_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnnotationCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnnotationResult"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quoted SHA-256."
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{pid}/annotations/{aid}": {
+      "put": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Update Annotation",
+        "operationId": "update_annotation_api_v1_projects__pid__annotations__aid__put",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          },
+          {
+            "name": "aid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Aid"
+            }
+          },
+          {
+            "name": "if-match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Strong ETag from the last read, or * for an existing asset.",
+              "title": "If-Match"
+            },
+            "description": "Strong ETag from the last read, or * for an existing asset."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnnotationUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnnotationResult"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quoted SHA-256."
+              }
+            }
+          },
+          "412": {
+            "description": "The asset changed on disk.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Delete Annotation",
+        "operationId": "delete_annotation_api_v1_projects__pid__annotations__aid__delete",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          },
+          {
+            "name": "aid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Aid"
+            }
+          },
+          {
+            "name": "expected_etag",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Etag"
+            }
+          },
+          {
+            "name": "if-match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Strong ETag from the last read, or * for an existing asset.",
+              "title": "If-Match"
+            },
+            "description": "Strong ETag from the last read, or * for an existing asset."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "412": {
+            "description": "The asset changed on disk.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{pid}/focus": {
+      "get": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Get Focus",
+        "operationId": "get_focus_api_v1_projects__pid__focus_get",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Set Focus",
+        "operationId": "set_focus_api_v1_projects__pid__focus_put",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FocusSet"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{pid}/focus/clear": {
+      "post": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Clear Focus",
+        "operationId": "clear_focus_api_v1_projects__pid__focus_clear_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FocusResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{pid}/handoff-pack": {
+      "get": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Handoff Pack",
+        "operationId": "handoff_pack_api_v1_projects__pid__handoff_pack_get",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{pid}/threads": {
+      "get": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "List Threads",
+        "operationId": "list_threads_api_v1_projects__pid__threads_get",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreadsResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Open Thread",
+        "operationId": "open_thread_api_v1_projects__pid__threads_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThreadOpen"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreadDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{pid}/threads/{rid}": {
+      "get": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Get Thread",
+        "operationId": "get_thread_api_v1_projects__pid__threads__rid__get",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          },
+          {
+            "name": "rid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreadDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{pid}/threads/{rid}/notes": {
+      "put": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Save Notes",
+        "operationId": "save_notes_api_v1_projects__pid__threads__rid__notes_put",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          },
+          {
+            "name": "rid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rid"
+            }
+          },
+          {
+            "name": "if-match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Strong ETag from the last read, or * for an existing asset.",
+              "title": "If-Match"
+            },
+            "description": "Strong ETag from the last read, or * for an existing asset."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThreadNotes"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetResult"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quoted SHA-256."
+              }
+            }
+          },
+          "412": {
+            "description": "The asset changed on disk.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponse"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "An expected ETag or explicit null is required."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{pid}/threads/{rid}/proposal": {
+      "put": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Submit Proposal",
+        "operationId": "submit_proposal_api_v1_projects__pid__threads__rid__proposal_put",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          },
+          {
+            "name": "rid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rid"
+            }
+          },
+          {
+            "name": "if-match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Strong ETag from the last read, or * for an existing asset.",
+              "title": "If-Match"
+            },
+            "description": "Strong ETag from the last read, or * for an existing asset."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposalSubmit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreadDetail"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Quoted SHA-256."
+              }
+            }
+          },
+          "412": {
+            "description": "The asset changed on disk.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponse"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "An expected ETag or explicit null is required."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{pid}/threads/{rid}/review": {
+      "post": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Review Thread",
+        "operationId": "review_thread_api_v1_projects__pid__threads__rid__review_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          },
+          {
+            "name": "rid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewResult"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The asset changed on disk.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The round, decision or undo snapshot does not permit the operation."
+          },
+          "500": {
+            "description": "Atomic file replacement or compensation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WriteFailure"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{pid}/threads/{rid}/archive": {
+      "post": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Archive Thread",
+        "operationId": "archive_thread_api_v1_projects__pid__threads__rid__archive_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          },
+          {
+            "name": "rid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreadDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{pid}/threads/{rid}/undo": {
+      "post": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Undo Thread",
+        "operationId": "undo_thread_api_v1_projects__pid__threads__rid__undo_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          },
+          {
+            "name": "rid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UndoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UndoResult"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The asset changed on disk.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The round, decision or undo snapshot does not permit the operation."
+          },
+          "500": {
+            "description": "Atomic file replacement or compensation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WriteFailure"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mcp": {
+      "get": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "No Server Stream",
+        "operationId": "no_server_stream_mcp_get",
+        "responses": {
+          "405": {
+            "description": "Successful Response"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Message",
+        "operationId": "message_mcp_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "202": {
+            "description": "Notification accepted"
+          },
+          "400": {
+            "description": "Invalid JSON-RPC request"
+          },
+          "403": {
+            "description": "Host or Origin is outside the allowed loopback addresses"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1538,6 +3022,273 @@
           "code"
         ],
         "title": "Alias"
+      },
+      "AnnotationCreate": {
+        "properties": {
+          "target_uri": {
+            "type": "string",
+            "title": "Target Uri",
+            "default": ""
+          },
+          "target_label": {
+            "type": "string",
+            "title": "Target Label",
+            "default": ""
+          },
+          "quote": {
+            "type": "string",
+            "title": "Quote",
+            "default": ""
+          },
+          "body": {
+            "type": "string",
+            "title": "Body",
+            "default": ""
+          },
+          "intent": {
+            "type": "string",
+            "enum": [
+              "question",
+              "challenge",
+              "note",
+              "todo"
+            ],
+            "title": "Intent",
+            "default": "note"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "addressed",
+              "resolved"
+            ],
+            "title": "Status",
+            "default": "active"
+          },
+          "addressed_by_thread": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Addressed By Thread"
+          },
+          "response_summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Summary"
+          },
+          "annotation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annotation Id"
+          }
+        },
+        "type": "object",
+        "title": "AnnotationCreate"
+      },
+      "AnnotationResult": {
+        "properties": {
+          "target_uri": {
+            "type": "string",
+            "title": "Target Uri",
+            "default": ""
+          },
+          "target_label": {
+            "type": "string",
+            "title": "Target Label",
+            "default": ""
+          },
+          "quote": {
+            "type": "string",
+            "title": "Quote",
+            "default": ""
+          },
+          "body": {
+            "type": "string",
+            "title": "Body",
+            "default": ""
+          },
+          "intent": {
+            "type": "string",
+            "enum": [
+              "question",
+              "challenge",
+              "note",
+              "todo"
+            ],
+            "title": "Intent",
+            "default": "note"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "addressed",
+              "resolved"
+            ],
+            "title": "Status",
+            "default": "active"
+          },
+          "addressed_by_thread": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Addressed By Thread"
+          },
+          "response_summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Summary"
+          },
+          "annotation_id": {
+            "type": "string",
+            "title": "Annotation Id"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "title": "Updated At"
+          },
+          "etag": {
+            "type": "string",
+            "title": "Etag"
+          }
+        },
+        "type": "object",
+        "required": [
+          "annotation_id",
+          "created_at",
+          "updated_at",
+          "etag"
+        ],
+        "title": "AnnotationResult"
+      },
+      "AnnotationUpdate": {
+        "properties": {
+          "target_uri": {
+            "type": "string",
+            "title": "Target Uri",
+            "default": ""
+          },
+          "target_label": {
+            "type": "string",
+            "title": "Target Label",
+            "default": ""
+          },
+          "quote": {
+            "type": "string",
+            "title": "Quote",
+            "default": ""
+          },
+          "body": {
+            "type": "string",
+            "title": "Body",
+            "default": ""
+          },
+          "intent": {
+            "type": "string",
+            "enum": [
+              "question",
+              "challenge",
+              "note",
+              "todo"
+            ],
+            "title": "Intent",
+            "default": "note"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "addressed",
+              "resolved"
+            ],
+            "title": "Status",
+            "default": "active"
+          },
+          "addressed_by_thread": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Addressed By Thread"
+          },
+          "response_summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Summary"
+          },
+          "expected_etag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Etag"
+          }
+        },
+        "type": "object",
+        "title": "AnnotationUpdate"
+      },
+      "AnnotationsResult": {
+        "properties": {
+          "annotations": {
+            "items": {
+              "$ref": "#/components/schemas/AnnotationResult"
+            },
+            "type": "array",
+            "title": "Annotations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "annotations"
+        ],
+        "title": "AnnotationsResult"
       },
       "AssetPut": {
         "properties": {
@@ -1646,6 +3397,581 @@
           "kind"
         ],
         "title": "AssetSummary"
+      },
+      "BeliefCreate": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": ""
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "my_call",
+              "hunch",
+              "open_question"
+            ],
+            "title": "Kind",
+            "default": "open_question"
+          },
+          "statement": {
+            "type": "string",
+            "title": "Statement",
+            "default": ""
+          },
+          "reasoning": {
+            "type": "string",
+            "title": "Reasoning",
+            "default": ""
+          },
+          "falsifier": {
+            "type": "string",
+            "title": "Falsifier",
+            "default": ""
+          },
+          "conviction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conviction"
+          },
+          "evidence_status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "partial",
+              "contested",
+              "unverified"
+            ],
+            "title": "Evidence Status",
+            "default": "unverified"
+          },
+          "source_refs": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Source Refs"
+          },
+          "linked_targets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Linked Targets"
+          },
+          "supersedes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes"
+          },
+          "revision_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision Note"
+          },
+          "origin_thread_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin Thread Id"
+          },
+          "belief_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Belief Id"
+          }
+        },
+        "type": "object",
+        "title": "BeliefCreate"
+      },
+      "BeliefResult": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": ""
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "my_call",
+              "hunch",
+              "open_question"
+            ],
+            "title": "Kind",
+            "default": "open_question"
+          },
+          "statement": {
+            "type": "string",
+            "title": "Statement",
+            "default": ""
+          },
+          "reasoning": {
+            "type": "string",
+            "title": "Reasoning",
+            "default": ""
+          },
+          "falsifier": {
+            "type": "string",
+            "title": "Falsifier",
+            "default": ""
+          },
+          "conviction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conviction"
+          },
+          "evidence_status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "partial",
+              "contested",
+              "unverified"
+            ],
+            "title": "Evidence Status",
+            "default": "unverified"
+          },
+          "source_refs": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Source Refs"
+          },
+          "linked_targets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Linked Targets"
+          },
+          "supersedes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes"
+          },
+          "revision_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision Note"
+          },
+          "origin_thread_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin Thread Id"
+          },
+          "belief_id": {
+            "type": "string",
+            "title": "Belief Id"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "title": "Updated At"
+          },
+          "superseded_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded By"
+          },
+          "is_revised": {
+            "type": "boolean",
+            "title": "Is Revised"
+          },
+          "etag": {
+            "type": "string",
+            "title": "Etag"
+          },
+          "counter_evidence": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Counter Evidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "belief_id",
+          "created_at",
+          "updated_at",
+          "superseded_by",
+          "is_revised",
+          "etag"
+        ],
+        "title": "BeliefResult"
+      },
+      "BeliefRevise": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": ""
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "my_call",
+              "hunch",
+              "open_question"
+            ],
+            "title": "Kind",
+            "default": "open_question"
+          },
+          "statement": {
+            "type": "string",
+            "title": "Statement",
+            "default": ""
+          },
+          "reasoning": {
+            "type": "string",
+            "title": "Reasoning",
+            "default": ""
+          },
+          "falsifier": {
+            "type": "string",
+            "title": "Falsifier",
+            "default": ""
+          },
+          "conviction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conviction"
+          },
+          "evidence_status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "partial",
+              "contested",
+              "unverified"
+            ],
+            "title": "Evidence Status",
+            "default": "unverified"
+          },
+          "source_refs": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Source Refs"
+          },
+          "linked_targets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Linked Targets"
+          },
+          "supersedes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes"
+          },
+          "revision_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision Note"
+          },
+          "origin_thread_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin Thread Id"
+          },
+          "expected_etag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Etag"
+          },
+          "new_belief_id": {
+            "type": "string",
+            "title": "New Belief Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "new_belief_id"
+        ],
+        "title": "BeliefRevise"
+      },
+      "BeliefUpdate": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": ""
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "my_call",
+              "hunch",
+              "open_question"
+            ],
+            "title": "Kind",
+            "default": "open_question"
+          },
+          "statement": {
+            "type": "string",
+            "title": "Statement",
+            "default": ""
+          },
+          "reasoning": {
+            "type": "string",
+            "title": "Reasoning",
+            "default": ""
+          },
+          "falsifier": {
+            "type": "string",
+            "title": "Falsifier",
+            "default": ""
+          },
+          "conviction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conviction"
+          },
+          "evidence_status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "partial",
+              "contested",
+              "unverified"
+            ],
+            "title": "Evidence Status",
+            "default": "unverified"
+          },
+          "source_refs": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Source Refs"
+          },
+          "linked_targets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Linked Targets"
+          },
+          "supersedes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes"
+          },
+          "revision_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision Note"
+          },
+          "origin_thread_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin Thread Id"
+          },
+          "expected_etag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Etag"
+          }
+        },
+        "type": "object",
+        "title": "BeliefUpdate"
+      },
+      "BeliefsResult": {
+        "properties": {
+          "beliefs": {
+            "items": {
+              "$ref": "#/components/schemas/BeliefResult"
+            },
+            "type": "array",
+            "title": "Beliefs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "beliefs"
+        ],
+        "title": "BeliefsResult"
       },
       "CatalogResult": {
         "properties": {
@@ -1956,6 +4282,31 @@
                 "type": "null"
               }
             ]
+          },
+          "aid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aid"
+          },
+          "drifted_paths": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drifted Paths"
           }
         },
         "type": "object",
@@ -2837,6 +5188,155 @@
           "metadata"
         ],
         "title": "FilingsResult"
+      },
+      "FocusResult": {
+        "properties": {
+          "active_surface": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Surface"
+          },
+          "active_target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Target"
+          },
+          "pinned_refs": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Pinned Refs"
+          },
+          "user_note": {
+            "type": "string",
+            "title": "User Note",
+            "default": ""
+          },
+          "focus_seq": {
+            "type": "integer",
+            "title": "Focus Seq"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "active_annotations": {
+            "items": {
+              "$ref": "#/components/schemas/AnnotationResult"
+            },
+            "type": "array",
+            "title": "Active Annotations"
+          },
+          "active_beliefs": {
+            "items": {
+              "$ref": "#/components/schemas/BeliefResult"
+            },
+            "type": "array",
+            "title": "Active Beliefs"
+          },
+          "source_index": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Source Index"
+          },
+          "active_threads": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Active Threads"
+          }
+        },
+        "type": "object",
+        "required": [
+          "focus_seq",
+          "updated_at",
+          "active_annotations",
+          "active_beliefs",
+          "source_index",
+          "active_threads"
+        ],
+        "title": "FocusResult"
+      },
+      "FocusSet": {
+        "properties": {
+          "active_surface": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Surface"
+          },
+          "active_target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Target"
+          },
+          "pinned_refs": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Pinned Refs"
+          },
+          "user_note": {
+            "type": "string",
+            "title": "User Note",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "FocusSet"
       },
       "HTTPValidationError": {
         "properties": {
@@ -3726,6 +6226,180 @@
         ],
         "title": "Projects"
       },
+      "ProposalItem": {
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "title": "Item Id"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "add_source",
+              "upsert_document",
+              "upsert_table",
+              "upsert_chart",
+              "attach_evidence_to_belief",
+              "challenge_belief",
+              "propose_belief",
+              "address_annotation"
+            ],
+            "title": "Op"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": ""
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary",
+            "default": ""
+          },
+          "payload": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Payload",
+            "description": "Draft operation fields. add_source uses source_id and source fields. upsert_document uses doc_slug, markdown and mode. upsert_table uses table_id, csv and metadata. upsert_chart uses chart_id and spec. attach_evidence_to_belief uses belief_id, source_refs and evidence_status. challenge_belief uses belief_id, counter_evidence, source_refs and suggested_statement. propose_belief uses belief_id and belief fields. address_annotation uses annotation_id and response_summary."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "accepted",
+              "rejected",
+              "rebutted"
+            ],
+            "title": "Status",
+            "default": "pending"
+          },
+          "decision_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision At"
+          },
+          "rebuttal_annotation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rebuttal Annotation Id"
+          },
+          "applied_promote_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applied Promote Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_id",
+          "op"
+        ],
+        "title": "ProposalItem"
+      },
+      "ProposalResult": {
+        "properties": {
+          "round_id": {
+            "type": "string",
+            "title": "Round Id"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "base_etags": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Base Etags"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "round_id",
+          "summary",
+          "base_etags",
+          "items"
+        ],
+        "title": "ProposalResult"
+      },
+      "ProposalSubmit": {
+        "properties": {
+          "expected_etag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Etag",
+            "description": "Exact current ETag or an explicit null for an absent draft. If-Match can supply the ETag."
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary",
+            "default": ""
+          },
+          "base_etags": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Base Etags",
+            "description": "Keyed by logical asset path. Omission permits creation. Null requires absence. A hash must match the current asset exactly. Use the combined ETag at a table's CSV path."
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "title": "ProposalSubmit"
+      },
       "Record": {
         "properties": {
           "provider": {
@@ -3844,6 +6518,13 @@
             "type": "array",
             "title": "Citations"
           },
+          "rs_links": {
+            "items": {
+              "$ref": "#/components/schemas/RsLink"
+            },
+            "type": "array",
+            "title": "Rs Links"
+          },
           "diagnostics": {
             "items": {
               "$ref": "#/components/schemas/Diagnostic"
@@ -3856,9 +6537,199 @@
         "required": [
           "views",
           "citations",
+          "rs_links",
           "diagnostics"
         ],
         "title": "ResolveResult"
+      },
+      "ReviewDecision": {
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "title": "Item Id"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "accept",
+              "reject",
+              "rebut"
+            ],
+            "title": "Action"
+          },
+          "rebuttal_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rebuttal Text"
+          },
+          "human_override": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Human Override"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_id",
+          "action"
+        ],
+        "title": "ReviewDecision"
+      },
+      "ReviewRequest": {
+        "properties": {
+          "promote_id": {
+            "type": "string",
+            "title": "Promote Id"
+          },
+          "proposal_etag": {
+            "type": "string",
+            "title": "Proposal Etag"
+          },
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewDecision"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Decisions"
+          },
+          "force": {
+            "type": "boolean",
+            "title": "Force",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "promote_id",
+          "proposal_etag",
+          "decisions"
+        ],
+        "title": "ReviewRequest"
+      },
+      "ReviewResult": {
+        "properties": {
+          "round_id": {
+            "type": "string",
+            "title": "Round Id"
+          },
+          "promote_id": {
+            "type": "string",
+            "title": "Promote Id"
+          },
+          "timestamp": {
+            "type": "string",
+            "title": "Timestamp"
+          },
+          "item_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Item Ids"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "ready_for_review",
+              "reviewed",
+              "archived"
+            ],
+            "title": "Status"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/ThreadCounts"
+          },
+          "proposal_etag": {
+            "type": "string",
+            "title": "Proposal Etag"
+          }
+        },
+        "type": "object",
+        "required": [
+          "round_id",
+          "promote_id",
+          "timestamp",
+          "item_ids",
+          "status",
+          "counts",
+          "proposal_etag"
+        ],
+        "title": "ReviewResult"
+      },
+      "RsLink": {
+        "properties": {
+          "uri": {
+            "type": "string",
+            "title": "Uri"
+          },
+          "line": {
+            "type": "integer",
+            "title": "Line"
+          },
+          "valid": {
+            "type": "boolean",
+            "title": "Valid"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "aid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aid"
+          },
+          "fragment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fragment"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "uri",
+          "line",
+          "valid"
+        ],
+        "title": "RsLink"
       },
       "RunRequest": {
         "properties": {
@@ -4664,6 +7535,426 @@
         ],
         "title": "TableRows"
       },
+      "ThreadCounts": {
+        "properties": {
+          "pending": {
+            "type": "integer",
+            "title": "Pending"
+          },
+          "accepted": {
+            "type": "integer",
+            "title": "Accepted"
+          },
+          "rejected": {
+            "type": "integer",
+            "title": "Rejected"
+          },
+          "rebutted": {
+            "type": "integer",
+            "title": "Rebutted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pending",
+          "accepted",
+          "rejected",
+          "rebutted"
+        ],
+        "title": "ThreadCounts"
+      },
+      "ThreadDetail": {
+        "properties": {
+          "round_id": {
+            "type": "string",
+            "title": "Round Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": ""
+          },
+          "question": {
+            "type": "string",
+            "title": "Question",
+            "default": ""
+          },
+          "relation_kind": {
+            "type": "string",
+            "enum": [
+              "opens",
+              "supports",
+              "drills_into",
+              "challenges"
+            ],
+            "title": "Relation Kind",
+            "default": "opens"
+          },
+          "parent_uris": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Parent Uris"
+          },
+          "owner_agent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Agent"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "ready_for_review",
+              "reviewed",
+              "archived"
+            ],
+            "title": "Status"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/ThreadCounts"
+          },
+          "promote_history": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Promote History"
+          },
+          "last_promote_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Promote Id"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "title": "Updated At"
+          },
+          "proposal_etag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposal Etag"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "notes_etag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes Etag"
+          },
+          "proposal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProposalResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "round_id",
+          "status",
+          "counts",
+          "promote_history",
+          "last_promote_id",
+          "created_at",
+          "updated_at",
+          "proposal_etag",
+          "notes",
+          "notes_etag",
+          "proposal"
+        ],
+        "title": "ThreadDetail"
+      },
+      "ThreadNotes": {
+        "properties": {
+          "expected_etag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Etag",
+            "description": "Exact current ETag or an explicit null for an absent draft. If-Match can supply the ETag."
+          },
+          "markdown": {
+            "type": "string",
+            "title": "Markdown"
+          }
+        },
+        "type": "object",
+        "required": [
+          "markdown"
+        ],
+        "title": "ThreadNotes"
+      },
+      "ThreadOpen": {
+        "properties": {
+          "round_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Round Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": ""
+          },
+          "question": {
+            "type": "string",
+            "title": "Question",
+            "default": ""
+          },
+          "relation_kind": {
+            "type": "string",
+            "enum": [
+              "opens",
+              "supports",
+              "drills_into",
+              "challenges"
+            ],
+            "title": "Relation Kind",
+            "default": "opens"
+          },
+          "parent_uris": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Parent Uris"
+          },
+          "owner_agent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Agent"
+          }
+        },
+        "type": "object",
+        "title": "ThreadOpen"
+      },
+      "ThreadSummary": {
+        "properties": {
+          "round_id": {
+            "type": "string",
+            "title": "Round Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "default": ""
+          },
+          "question": {
+            "type": "string",
+            "title": "Question",
+            "default": ""
+          },
+          "relation_kind": {
+            "type": "string",
+            "enum": [
+              "opens",
+              "supports",
+              "drills_into",
+              "challenges"
+            ],
+            "title": "Relation Kind",
+            "default": "opens"
+          },
+          "parent_uris": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Parent Uris"
+          },
+          "owner_agent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Agent"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "ready_for_review",
+              "reviewed",
+              "archived"
+            ],
+            "title": "Status"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/ThreadCounts"
+          },
+          "promote_history": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Promote History"
+          },
+          "last_promote_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Promote Id"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "title": "Updated At"
+          },
+          "proposal_etag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposal Etag"
+          }
+        },
+        "type": "object",
+        "required": [
+          "round_id",
+          "status",
+          "counts",
+          "promote_history",
+          "last_promote_id",
+          "created_at",
+          "updated_at",
+          "proposal_etag"
+        ],
+        "title": "ThreadSummary"
+      },
+      "ThreadsResult": {
+        "properties": {
+          "threads": {
+            "items": {
+              "$ref": "#/components/schemas/ThreadSummary"
+            },
+            "type": "array",
+            "title": "Threads"
+          }
+        },
+        "type": "object",
+        "required": [
+          "threads"
+        ],
+        "title": "ThreadsResult"
+      },
+      "UndoRequest": {
+        "properties": {
+          "promote_id": {
+            "type": "string",
+            "title": "Promote Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "promote_id"
+        ],
+        "title": "UndoRequest"
+      },
+      "UndoResult": {
+        "properties": {
+          "promote_id": {
+            "type": "string",
+            "title": "Promote Id"
+          },
+          "round_id": {
+            "type": "string",
+            "title": "Round Id"
+          },
+          "undone": {
+            "type": "boolean",
+            "title": "Undone"
+          },
+          "thread": {
+            "$ref": "#/components/schemas/ThreadDetail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "promote_id",
+          "round_id",
+          "undone",
+          "thread"
+        ],
+        "title": "UndoResult"
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -4703,6 +7994,30 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "WriteFailure": {
+        "properties": {
+          "error": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Error"
+          },
+          "unrestored_paths": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unrestored Paths"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error",
+          "unrestored_paths"
+        ],
+        "title": "WriteFailure"
       }
     }
   }
