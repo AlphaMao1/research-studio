@@ -29,6 +29,8 @@ from ..contracts import (
     ConflictResponse,
     FocusResult,
     FocusSet,
+    ModelDiffRequest,
+    ModelDiffResult,
     PinRequest,
     ProjectInit,
     ProjectShow,
@@ -52,7 +54,7 @@ from ..contracts import (
     WriteFailure,
 )
 from ..events import watch
-from ..modeling import Model, pin
+from ..modeling import Model, diff_model, pin
 from ..tables import import_table, query_rows
 from ..views import add_source, resolve, show_project
 from ..workspace import require_generic_write
@@ -209,6 +211,20 @@ def source_file(
 @router.post("/{pid}/models/{mid}/run", response_model=RunResult, response_model_exclude_unset=True)
 def run_model(request: Request, pid: str, mid: str, body: RunRequest):
     return Model(project(request, pid), mid).run(body)
+
+
+@router.post(
+    "/{pid}/models/{mid}/diff",
+    response_model=ModelDiffResult,
+    response_model_exclude_unset=True,
+    responses={
+        400: {"description": "The proposal item has a different operation or model ID."},
+        404: {"description": "The round, proposal item or selected scenario could not be found."},
+        409: {"description": "The round is archived or the proposal item has already been decided."},
+    },
+)
+def preview_model_revision(request: Request, pid: str, mid: str, body: ModelDiffRequest):
+    return diff_model(project(request, pid), mid, body)
 
 
 @router.post("/{pid}/models/{mid}/compare", response_model=CompareResult)

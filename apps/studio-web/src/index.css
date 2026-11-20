@@ -136,8 +136,16 @@ dialog.studio-dialog {
   box-shadow:
     0 24px 48px -12px rgb(0 0 0 / 0.18),
     0 0 1px 0 rgb(0 0 0 / 0.12);
-  max-width: min(520px, calc(100vw - 32px));
+  max-width: min(var(--dialog-max-w, 520px), calc(100vw - 32px));
   width: 100%;
+}
+
+dialog.studio-dialog.studio-dialog-lg {
+  --dialog-max-w: 620px;
+}
+
+dialog.studio-dialog.studio-dialog-xl {
+  --dialog-max-w: 920px;
 }
 
 dialog.studio-dialog::backdrop {

@@ -158,7 +158,7 @@ export function ResolvedEmbedRenderer({ item }: { item: ResolvedViewItem }) {
               start={periodBridge.start}
               end={periodBridge.end}
               steps={periodBridge.steps}
-              isAdditiveFromZero={mv.waterfall.kind === 'sum'}
+              isAdditiveFromZero={(periodBridge.kind ?? mv.waterfall.kind) === 'sum'}
               unit={nodeOut?.unit}
               currency={nodeOut?.currency}
               scale={nodeOut?.scale}
@@ -180,25 +180,31 @@ export function ResolvedEmbedRenderer({ item }: { item: ResolvedViewItem }) {
     mv.calendar?.period_ids ??
     (typeof firstOut.value === 'object' && firstOut.value !== null ? Object.keys(firstOut.value) : []);
 
-  if (firstOut.kind === 'scalar' || !periods.length) {
+  if (firstOut.kind === 'scalar' || firstOut.kind === 'qualitative' || !periods.length) {
     return (
       <div className="my-6 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
         {outputEntries.map(([id, out]) => (
           <SparklineCard
             key={id}
             label={out.label}
-            periodTag={badge.label}
+            periodTag={out.kind === 'qualitative' ? '定性骨架' : badge.label}
             valueText={
-              typeof out.value === 'number'
-                ? formatValue(out.value, {
-                    unit: out.unit,
-                    currency: out.currency,
-                    scale: out.scale,
-                    compact: out.scale === 1,
-                  })
-                : '—'
+              out.kind === 'qualitative'
+                ? '待量化机制'
+                : typeof out.value === 'number'
+                  ? formatValue(out.value, {
+                      unit: out.unit,
+                      currency: out.currency,
+                      scale: out.scale,
+                      compact: out.scale === 1,
+                    })
+                  : '—'
             }
-            deltaText={scaleSuffix(out.scale, out.currency, out.unit) || '模型测算值'}
+            deltaText={
+              out.kind === 'qualitative'
+                ? '未纳入数值运算，仅作结构推演骨架'
+                : scaleSuffix(out.scale, out.currency, out.unit) || '模型测算值'
+            }
           />
         ))}
       </div>

@@ -113,6 +113,7 @@ function StudioShell() {
   const [externalBaseAid, setExternalBaseAid] = useState<string | null>(null);
   const [externalModelId, setExternalModelId] = useState<string | null>(null);
   const [highlightedAssumptionId, setHighlightedAssumptionId] = useState<string | null>(null);
+  const [highlightedNodeId, setHighlightedNodeId] = useState<string | null>(null);
   const [highlightedAnnotationId, setHighlightedAnnotationId] = useState<string | null>(null);
 
   const [syncTick, setSyncTick] = useState(0);
@@ -426,7 +427,11 @@ function StudioShell() {
         if (parsed.fragment?.startsWith('assumption=')) {
           const aid = parsed.fragment.slice('assumption='.length);
           setHighlightedAssumptionId(aid);
+          setHighlightedNodeId(aid);
           window.setTimeout(() => setHighlightedAssumptionId(null), 2800);
+        } else if (parsed.fragment?.startsWith('node=')) {
+          const nid = parsed.fragment.slice('node='.length);
+          setHighlightedNodeId(nid);
         }
       } else if (parsed.kind === 'source') {
         const anchorId = parsed.fragment?.replace(/^anchor=/, '');
@@ -870,11 +875,24 @@ function StudioShell() {
                         <AssumptionLabSurface
                           projectSlug={activeSlug}
                           projectData={currentProjectData}
+                          beliefs={beliefs}
+                          threads={threads}
                           syncTick={syncTick}
                           externalModelId={externalModelId}
                           highlightedAssumptionId={highlightedAssumptionId}
+                          highlightedNodeId={highlightedNodeId}
                           onPinToFocus={handlePinToFocus}
                           onAnnotateTarget={handleAnnotateTarget}
+                          onNavigateRsUri={handleNavigateRsUri}
+                          onOpenSourceRef={handleOpenSourceRef}
+                          onOpenThread={(rid, itemId) => {
+                            setSelectedRoundId(rid);
+                            if (itemId) {
+                              setHighlightedItemId(itemId);
+                              window.setTimeout(() => setHighlightedItemId(null), 2600);
+                            }
+                            setActiveSurface('threads');
+                          }}
                           onProjectMutated={handleProjectMutated}
                         />
                       )}

@@ -6,10 +6,18 @@ interface StudioDialogProps {
   onClose: () => void;
   title: string;
   subtitle?: string;
+  widthClass?: string;
   children: ReactNode;
 }
 
-export function StudioDialog({ open, onClose, title, subtitle, children }: StudioDialogProps) {
+export function StudioDialog({
+  open,
+  onClose,
+  title,
+  subtitle,
+  widthClass,
+  children,
+}: StudioDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -53,10 +61,17 @@ export function StudioDialog({ open, onClose, title, subtitle, children }: Studi
     };
   }, [onClose]);
 
+  const dialogClass =
+    widthClass === 'max-w-4xl'
+      ? 'studio-dialog studio-dialog-xl'
+      : widthClass === 'max-w-xl'
+        ? 'studio-dialog studio-dialog-lg'
+        : 'studio-dialog';
+
   return (
     <dialog
       ref={dialogRef}
-      className="studio-dialog"
+      className={dialogClass}
       aria-labelledby={titleId}
       {...({ closedby: 'any' } as Record<string, string>)}
     >

@@ -164,7 +164,27 @@ class Quantity:
         return decimal(self.amount / factor)
 
 
+@dataclass(frozen=True)
+class CompiledFormula:
+    expression: ast.expr
+    direct_limits: dict[str, int | None]
+    delayed_deps: set[str]
+
+    def direct_at(self, period):
+        return {key for key, limit in self.direct_limits.items() if limit is None or period < limit}
+
+
 def compile_formula(expression):
+    expr, direct, _ = compile_formula_detailed(expression)
+    return expr, direct
+
+
+def compile_formula_detailed(expression):
+    compiled = compile_period_formula(expression)
+    return compiled.expression, set(compiled.direct_limits), compiled.delayed_deps
+
+
+def compile_period_formula(expression):
     if not isinstance(expression, str) or not expression.strip():
         raise FormulaError("expression_missing")
     if len(expression) > 4096:
@@ -175,26 +195,30 @@ def compile_formula(expression):
         raise FormulaError("invalid_expression") from exc
     if sum(1 for _ in ast.walk(expr)) > 128:
         raise FormulaError("expression_too_complex")
-    dependencies = set()
+    direct, limited, delayed_deps = set(), {}, set()
 
-    def visit(node, delayed=False):
+    def visit(node, delayed=False, limit=None):
         if isinstance(node, ast.Name):
-            if not delayed:
-                dependencies.add(node.id)
+            if delayed:
+                delayed_deps.add(node.id)
+            elif limit is None:
+                direct.add(node.id)
+            else:
+                limited[node.id] = max(limit, limited.get(node.id, 0))
         elif isinstance(node, ast.Constant) and type(node.value) in {int, float, bool}:
             if type(node.value) is not bool:
                 decimal(node.value)
         elif isinstance(node, ast.BinOp) and type(node.op) in OPERATORS:
-            visit(node.left, delayed)
-            visit(node.right, delayed)
+            visit(node.left, delayed, limit)
+            visit(node.right, delayed, limit)
         elif isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub, ast.Not)):
-            visit(node.operand, delayed)
+            visit(node.operand, delayed, limit)
         elif isinstance(node, ast.BoolOp) and isinstance(node.op, (ast.And, ast.Or)):
             for value in node.values:
-                visit(value, delayed)
+                visit(value, delayed, limit)
         elif isinstance(node, ast.Compare) and all(type(op) in COMPARISONS for op in node.ops):
             for value in [node.left, *node.comparators]:
-                visit(value, delayed)
+                visit(value, delayed, limit)
         elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in ARITIES:
             name = node.func.id
             lower, upper = ARITIES[name]
@@ -217,14 +241,16 @@ def compile_formula(expression):
                     ):
                         raise FormulaError("invalid_currency")
                     continue
-                visit(value, delayed or (name == "lag" and index == 0))
+                visit(value, delayed or (name == "lag" and index == 0), limit)
             for keyword in node.keywords:
-                visit(keyword.value, delayed)
+                # A lag's initial branch contributes direct edges only until its offset is available.
+                offset = node.args[1].value
+                visit(keyword.value, delayed, offset if limit is None else min(limit, offset))
         else:
             raise FormulaError("unsupported_expression", type(node).__name__)
 
     visit(expr)
-    return expr, dependencies
+    return CompiledFormula(expr, limited | dict.fromkeys(direct), delayed_deps)
 
 
 def quantity(value):
@@ -247,9 +273,9 @@ class Evaluator:
         self.has_calendar = has_calendar
         self.cumulative = {}
 
-    def evaluate(self, node, period, spec):
+    def evaluate(self, node, period, spec, *, node_key=None):
         def evaluate(value, at=period):
-            return self.evaluate(value, at, spec)
+            return self.evaluate(value, at, spec, node_key=node_key)
 
         if isinstance(node, ast.Constant):
             return node.value if isinstance(node.value, bool) else Quantity.read(node.value)
@@ -282,7 +308,7 @@ class Evaluator:
         if name in {"lag", "diff", "growth", "cum_sum"}:
             if not self.has_calendar:
                 raise FormulaError("calendar_required")
-            return self.temporal(node, period, spec)
+            return self.temporal(node, period, spec, node_key)
         args = [quantity(evaluate(arg)) for arg in (node.args[:2] if name == "fx" else node.args)]
         value = args[0]
         if name == "abs":
@@ -316,14 +342,14 @@ class Evaluator:
                 amount /= len(amounts)
         return Quantity(amount, dims)
 
-    def temporal(self, node, period, spec):
+    def temporal(self, node, period, spec, node_key):
         name = node.func.id
         arg = node.args[0]
         if name == "cum_sum":
-            values = self.cumulative.setdefault(node, {})
+            values = self.cumulative.setdefault((node_key, node), {})
             for at in range(len(values), period + 1):
                 try:
-                    current = quantity(self.evaluate(arg, at, spec))
+                    current = quantity(self.evaluate(arg, at, spec, node_key=node_key))
                     previous = values.get(at - 1)
                     if isinstance(previous, FormulaError):
                         raise previous
@@ -340,20 +366,20 @@ class Evaluator:
             if name == "lag" and node.keywords:
                 initial = node.keywords[0].value
                 literal = initial.operand if isinstance(initial, ast.UnaryOp) else initial
-                value = self.evaluate(initial, period, spec)
+                value = self.evaluate(initial, period, spec, node_key=node_key)
                 if isinstance(literal, ast.Constant) and type(literal.value) in {int, float}:
                     return Quantity.read(quantity(value).amount, spec)
                 return value
             raise FormulaError("period_gap")
         try:
-            past = self.evaluate(arg, previous, spec)
+            past = self.evaluate(arg, previous, spec, node_key=node_key)
         except FormulaError as exc:
             if exc.code in {"period_gap", "empty_input"}:
                 raise FormulaError("period_gap", exc.detail) from exc
             raise
         if name == "lag":
             return past
-        current, past = quantity(self.evaluate(arg, period, spec)), quantity(past)
+        current, past = quantity(self.evaluate(arg, period, spec, node_key=node_key)), quantity(past)
         difference = current.binary(past, ast.Sub)
         return difference if name == "diff" else difference.binary(past, ast.Div)
 

@@ -153,13 +153,15 @@ export interface AssumptionSpec {
   stance_kind?: 'fact_bound' | 'working_assumption' | 'judgment' | string;
   rationale?: string;
   falsifier?: string;
+  mechanism?: string;
+  belief_refs?: string[];
   range_hint?: { min: number; max: number; step?: number };
-  source_refs?: string[];
+  source_refs?: Array<string | Record<string, unknown>>;
 }
 
 export interface ModelOutput {
   label: string;
-  kind: 'scalar' | 'series';
+  kind: 'scalar' | 'series' | 'qualitative';
   unit?: string | null;
   currency?: string | null;
   scale: number;
@@ -176,12 +178,14 @@ export interface WaterfallStep {
 }
 
 export interface WaterfallBridge {
-  kind: 'sum' | 'product';
+  kind: 'sum' | 'product' | 'mixed';
   periods: Array<{
     period_id: string | null;
+    kind?: 'sum' | 'product' | null;
     start: number | null;
     end: number | null;
     steps: WaterfallStep[];
+    reason?: string;
   }>;
 }
 
@@ -191,6 +195,208 @@ export interface SensitivityResult {
   node_id: string;
   period_id: string | null;
   matrix: Array<Array<number | null>>;
+}
+
+export interface ModelFormulaNode {
+  id: string;
+  label?: string;
+  expression?: string;
+  actuals?: string;
+  forecast?: string;
+  period_expressions?: Record<string, string>;
+  unit?: string;
+  currency?: string;
+  scale?: number;
+  kind?: 'scalar' | 'series' | 'qualitative' | string;
+  chart_role?: string;
+  mechanism?: string;
+  open_question?: string;
+  depends_on?: string[];
+  affects?: string[];
+  belief_refs?: string[];
+  source_refs?: Array<string | Record<string, unknown>>;
+}
+
+export interface ModelGraphNode {
+  id: string;
+  label: string;
+  category: 'input' | 'assumption' | 'qualitative' | 'driver' | 'output';
+  kind: string;
+  layer: number;
+  hidden: boolean;
+  chart_role?: string | null;
+  stance_kind?: string | null;
+  mechanism?: string | null;
+  belief_refs: string[];
+  source_refs: Array<string | Record<string, unknown>>;
+  open_question?: string | null;
+  formula_summary?: string | null;
+  self_lagged: boolean;
+  has_error: boolean;
+}
+
+export interface ModelGraphEdge {
+  source: string;
+  target: string;
+  kind: 'direct' | 'lagged' | 'qualitative';
+  periods?: string[] | null;
+  numeric_cycle?: boolean;
+  cross_period_reversal?: boolean;
+  qualitative_cycle?: boolean;
+}
+
+export interface ModelGraph {
+  nodes: ModelGraphNode[];
+  edges: ModelGraphEdge[];
+  layers: string[][];
+}
+
+export interface BeliefAlert {
+  belief_id: string;
+  target_kind: 'assumption' | 'node';
+  target_id: string;
+  target_uri: string;
+  belief_uri: string;
+  code:
+    | 'belief_superseded'
+    | 'belief_contested'
+    | 'belief_corrupted'
+    | 'belief_missing'
+    | 'belief_unverified';
+  severity: 'high' | 'warning' | 'info';
+  summary: string;
+  kind?: BeliefKind | string | null;
+  evidence_status?: EvidenceStatus | string | null;
+  superseded_by?: string | null;
+  latest_belief_id?: string | null;
+  latest_belief_title?: string | null;
+  chain_issue?: 'revision_cycle' | 'revision_fork' | null;
+}
+
+export interface ElasticityRequest {
+  target_node_id?: string | null;
+  period_id?: string | null;
+  fallback_delta_pct?: number;
+}
+
+export interface ElasticityItem {
+  assumption_id: string;
+  label: string;
+  base_input: number | null;
+  low_input: number | null;
+  high_input: number | null;
+  bounds_source: 'range_hint' | 'fallback_pct' | 'fallback_zero' | null;
+  low_output: number | null;
+  high_output: number | null;
+  low_status: string;
+  high_status: string;
+  delta_low: number | null;
+  delta_high: number | null;
+  swing_abs: number | null;
+  swing_pct: number | null;
+  status: 'ok' | 'partial' | 'failed';
+  evidence_tier: 'contested' | 'weak' | 'partial' | 'strong';
+  impact_rank: number | null;
+  fragile: boolean;
+  fragility_reasons: string[];
+}
+
+export interface ElasticityResult {
+  target_node_id: string;
+  period_id: string | null;
+  unit?: string | null;
+  currency?: string | null;
+  scale: number;
+  base_output: number | null;
+  items: ElasticityItem[];
+}
+
+export interface ModelSectionDiff {
+  added: Array<{ id: string; label: string; kind?: string; summary?: string }>;
+  removed: Array<{ id: string; label: string; kind?: string }>;
+  modified: Array<{
+    id: string;
+    label: string;
+    changed_fields: string[];
+    field_diffs: Record<string, { before: unknown; after: unknown }>;
+  }>;
+  order_changed: boolean;
+  ignored_entries?: {
+    before: { count: number; ids: unknown[] };
+    after: { count: number; ids: unknown[] };
+  };
+}
+
+export interface OutputDeltaCell {
+  status?: string;
+  before: number | null;
+  after: number | null;
+  delta: number | null;
+  delta_pct: number | null;
+}
+
+export interface OutputDeltaEntry {
+  label: string;
+  before_kind: string | null;
+  after_kind: string | null;
+  unit?: string | null;
+  currency?: string | null;
+  scale: number;
+  status: 'unchanged' | 'changed' | 'added' | 'removed' | 'unit_changed' | 'kind_changed';
+  before?: number | null;
+  after?: number | null;
+  delta?: number | null;
+  delta_pct?: number | null;
+  periods?: Record<string, OutputDeltaCell>;
+}
+
+export interface AffectedScenarioImpact {
+  scenario_id: string;
+  title: string | null;
+  removed_assumptions: string[];
+  already_dangling_assumptions: string[];
+  changed_unit_or_scale_assumptions: Array<{
+    id: string;
+    before_unit?: string | null;
+    after_unit?: string | null;
+    before_currency?: string | null;
+    after_currency?: string | null;
+    before_scale?: number | null;
+    after_scale?: number | null;
+  }>;
+  error: string | null;
+}
+
+export interface ModelDiffResult {
+  model_id: string;
+  scenario_id: string;
+  is_new_model: boolean;
+  before_etag: string | null;
+  proposal_etag?: string | null;
+  preview_scope: 'single_item_same_data';
+  related_table_items: Array<{ item_id: string; table_id?: string | null; title: string }>;
+  data_etags: Record<string, string>;
+  structure: {
+    title_changed: boolean;
+    calendar_changed: boolean;
+    before_calendar?: Record<string, unknown> | null;
+    after_calendar?: Record<string, unknown> | null;
+    inputs: ModelSectionDiff;
+    assumptions: ModelSectionDiff;
+    nodes: ModelSectionDiff;
+    views: ModelSectionDiff;
+    checks: ModelSectionDiff;
+    graph_delta: {
+      added_nodes: string[];
+      removed_nodes: string[];
+      added_edges: ModelGraphEdge[];
+      removed_edges: ModelGraphEdge[];
+    };
+  };
+  output_deltas: Record<string, OutputDeltaEntry>;
+  affected_scenarios: AffectedScenarioImpact[];
+  candidate_diagnostics: Diagnostic[];
+  candidate_belief_alerts: BeliefAlert[];
 }
 
 export interface ModelRunResult {
@@ -216,12 +422,15 @@ export interface ModelRunResult {
   assumption_specs: Record<string, AssumptionSpec>;
   overrides: Record<string, number>;
   scenario_overrides: Record<string, number>;
-  formulas: Record<string, { id: string; label?: string; expression: string; unit?: string; currency?: string; scale?: number; kind?: string; chart_role?: string }>;
+  formulas: Record<string, ModelFormulaNode>;
   views: Array<Record<string, unknown>>;
   outputs: Record<string, ModelOutput>;
   diagnostics: Diagnostic[];
   sensitivity?: SensitivityResult | null;
   waterfall?: Record<string, WaterfallBridge>;
+  graph?: ModelGraph;
+  belief_alerts?: BeliefAlert[];
+  elasticity?: ElasticityResult | null;
 }
 
 export interface ModelCompareResult {
@@ -360,7 +569,8 @@ export type ProposalOp =
   | 'attach_evidence_to_belief'
   | 'challenge_belief'
   | 'propose_belief'
-  | 'address_annotation';
+  | 'address_annotation'
+  | 'propose_model_revision';
 
 export interface ThreadCounts {
   pending: number;

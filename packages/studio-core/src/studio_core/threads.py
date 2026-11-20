@@ -1,5 +1,6 @@
 """Exploration drafts, human review batches and their reversible file changes."""
 
+import os
 from base64 import b64decode, b64encode
 from pathlib import PurePosixPath
 from uuid import uuid4
@@ -17,6 +18,7 @@ from .ledger import (
     new_annotation,
     new_belief,
 )
+from .modeling import normalize_model_candidate
 from .workspace import (
     WorkspaceError,
     asset_for_file,
@@ -422,6 +424,13 @@ def _accept(batch, item, decision, rid, stamp):
             aid = f"research/charts/{identifier(payload.get('chart_id'))}.json"
             batch.check_base(aid)
             batch.put(aid, payload.get("spec"))
+        case "propose_model_revision":
+            mid = identifier(payload.get("model_id"))
+            raw_model = decision.human_override.get("model", payload.get("model"))
+            model = normalize_model_candidate(mid, raw_model)
+            aid = f"models/{mid}/model.json"
+            batch.check_base(aid)
+            batch.put(aid, model)
         case "attach_evidence_to_belief" | "challenge_belief" | "propose_belief":
             _review_belief(batch, item, decision, rid, stamp)
         case "address_annotation":
@@ -538,6 +547,18 @@ def _selected_items(items, decisions):
     return selected
 
 
+def _unique_model_revisions(items, selected):
+    seen = set()
+    for item in items:
+        decision = selected.get(item["item_id"])
+        if decision is not None and decision.action == "accept" and item["op"] == "propose_model_revision":
+            mid = identifier(item["payload"].get("model_id"))
+            key = os.path.normcase(mid)
+            if key in seen:
+                raise WorkspaceError("duplicate_model_revision_in_batch", 409, model_id=mid)
+            seen.add(key)
+
+
 def review_thread(project, cache_dir, round_id, fields):
     spec = ReviewRequest.model_validate(fields)
     promote_id = identifier(spec.promote_id)
@@ -563,6 +584,7 @@ def review_thread(project, cache_dir, round_id, fields):
         proposal = read_json(parts[0])
         items = proposal["items"]
         selected = _selected_items(items, spec.decisions)
+        _unique_model_revisions(items, selected)
         if snapshot is not None:
             unrestored = [
                 path.relative_to(project.root).as_posix()

@@ -2,7 +2,7 @@
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, FiniteFloat, StrictBool
+from pydantic import BaseModel, Field, FiniteFloat, StrictBool, model_validator
 from research_data.contracts import DataRequest
 
 Cell = str | int | float | bool | None
@@ -113,11 +113,71 @@ class Sensitivity(BaseModel):
     period_id: str | None = None
 
 
+class ElasticityRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    target_node_id: str | None = None
+    period_id: str | None = None
+    fallback_delta_pct: FiniteFloat = Field(default=10.0, gt=0, le=100)
+
+
 class RunRequest(BaseModel):
     scenario_id: str = "base"
     overrides: Overrides = Field(default_factory=dict)
     sensitivity: Sensitivity | None = None
     waterfall: list[str] = Field(default_factory=list)
+    elasticity: ElasticityRequest | bool | None = None
+
+
+class ModelDiffRequest(BaseModel):
+    model_config = {
+        "extra": "forbid",
+        "json_schema_extra": {
+            "oneOf": [
+                {
+                    "required": ["candidate"],
+                    "properties": {"candidate": {"type": "object"}},
+                    "not": {"anyOf": [{"required": ["round_id"]}, {"required": ["item_id"]}]},
+                },
+                {
+                    "required": ["round_id", "item_id"],
+                    "properties": {"round_id": {"type": "string"}, "item_id": {"type": "string"}},
+                    "not": {"required": ["candidate"]},
+                },
+            ]
+        },
+    }
+
+    candidate: dict[str, Any] | None = None
+    round_id: str | None = None
+    item_id: str | None = None
+    scenario_id: str = "base"
+    overrides: Overrides = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def require_one_candidate_source(self):
+        selector = self.model_fields_set & {"candidate", "round_id", "item_id"}
+        if selector == {"candidate"} and self.candidate is not None:
+            return self
+        if selector == {"round_id", "item_id"} and self.round_id is not None and self.item_id is not None:
+            return self
+        raise ValueError("provide_candidate_or_round_and_item")
+
+
+class ModelDiffResult(BaseModel):
+    model_id: str
+    scenario_id: str
+    is_new_model: bool
+    before_etag: str | None
+    proposal_etag: str | None = None
+    preview_scope: Literal["single_item_same_data"] = "single_item_same_data"
+    related_table_items: list[dict[str, Any]]
+    data_etags: dict[str, str]
+    structure: dict[str, Any]
+    output_deltas: dict[str, dict[str, Any]]
+    affected_scenarios: list[dict[str, Any]]
+    candidate_diagnostics: list[Diagnostic]
+    candidate_belief_alerts: list[dict[str, Any]]
 
 
 class CompareCase(BaseModel):
@@ -132,7 +192,7 @@ class CompareRequest(BaseModel):
 
 class Output(BaseModel):
     label: str
-    kind: Literal["scalar", "series"]
+    kind: Literal["scalar", "series", "qualitative"]
     unit: str | None = None
     currency: str | None = None
     scale: float
@@ -160,6 +220,9 @@ class RunResult(BaseModel):
     diagnostics: list[Diagnostic]
     sensitivity: dict[str, Any] | None = None
     waterfall: dict[str, Any] = Field(default_factory=dict)
+    graph: dict[str, Any] = Field(default_factory=dict)
+    belief_alerts: list[dict[str, Any]] = Field(default_factory=list)
+    elasticity: dict[str, Any] | None = None
 
 
 class CompareResult(BaseModel):
@@ -228,6 +291,7 @@ ProposalOp = Literal[
     "challenge_belief",
     "propose_belief",
     "address_annotation",
+    "propose_model_revision",
 ]
 
 
@@ -313,7 +377,8 @@ class ThreadOpen(BaseModel):
 
 class DraftWrite(BaseModel):
     expected_etag: str | None = Field(
-        None, description="Exact current ETag or an explicit null for an absent draft. If-Match can supply the ETag."
+        None,
+        description="Exact current ETag or an explicit null for an absent draft. If-Match can supply the ETag.",
     )
 
 
@@ -334,7 +399,8 @@ class ProposalItem(BaseModel):
             "upsert_chart uses chart_id and spec. attach_evidence_to_belief uses belief_id, source_refs "
             "and evidence_status. challenge_belief uses belief_id, counter_evidence, source_refs and "
             "suggested_statement. propose_belief uses belief_id and belief fields. address_annotation "
-            "uses annotation_id and response_summary."
+            "uses annotation_id and response_summary. propose_model_revision uses model_id, model and "
+            "change_summary."
         ),
     )
     status: ItemStatus = "pending"

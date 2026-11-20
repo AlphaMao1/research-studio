@@ -5,12 +5,21 @@ import re
 
 from fastapi import APIRouter, Request, Response
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, Field, ValidationError
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import Headers
 
 from .. import focus, threads
-from ..contracts import ProposalSubmit, ThreadNotes, ThreadOpen
+from ..contracts import (
+    ElasticityRequest,
+    ModelDiffRequest,
+    Overrides,
+    ProposalSubmit,
+    RunRequest,
+    ThreadNotes,
+    ThreadOpen,
+)
+from ..modeling import Model, diff_model
 from ..views import show_project
 from ..workspace import WorkspaceError
 
@@ -18,6 +27,8 @@ router = APIRouter(tags=["mcp"])
 LOOPBACK_AUTHORITY = r"(?:localhost|127\.0\.0\.1|\[::1\])(?::(?P<port>[0-9]{1,5}))?"
 LOCAL_ORIGIN = rf"http://{LOOPBACK_AUTHORITY}"
 VERSIONS = ("2025-03-26", "2025-06-18")
+MAX_REQUEST_BYTES = 2 * 1024 * 1024
+MAX_RESPONSE_BYTES = 4 * 1024 * 1024
 
 
 def _local(value, pattern, flags=0):
@@ -75,6 +86,21 @@ class ProposalArguments(ProposalSubmit, RoundArguments):
     expected_etag: str | None
 
 
+class ModelArguments(ProjectArguments):
+    model_id: str
+
+
+class InspectArguments(ModelArguments):
+    scenario_id: str = "base"
+    overrides: Overrides = Field(default_factory=dict)
+    elasticity: ElasticityRequest | bool | None = False
+    waterfall: list[str] = Field(default_factory=list)
+
+
+class DiffArguments(ModelDiffRequest, ModelArguments):
+    pass
+
+
 TOOLS = {
     "studio_status": ("Check whether the local Studio MCP service is available.", NoArguments),
     "studio_list_projects": ("List research projects and their project IDs or slugs.", NoArguments),
@@ -100,12 +126,25 @@ TOOLS = {
         ProposalArguments,
     ),
     "studio_thread_status": ("Read the round, draft ETags, proposal and human decisions.", RoundArguments),
+    "studio_model_inspect": (
+        "Run a model with temporary overrides and read its causal graph, belief alerts and optional range impact.",
+        InspectArguments,
+    ),
+    "studio_model_diff": (
+        "Preview an inline or pending model revision against the same captured data.",
+        DiffArguments,
+    ),
 }
 
 
 def _tool_list():
     return [
-        {"name": name, "description": description, "inputSchema": arguments.model_json_schema()}
+        {
+            "name": name,
+            "description": description,
+            "inputSchema": arguments.model_json_schema(),
+            **({"annotations": {"readOnlyHint": True}} if name.startswith("studio_model_") else {}),
+        }
         for name, (description, arguments) in TOOLS.items()
     ]
 
@@ -124,6 +163,11 @@ def _run_tool(state, name, values):
         return project.get(values["aid"]).as_dict()
     if name == "studio_thread_open":
         return threads.open_thread(project, values)
+    if name == "studio_model_inspect":
+        return Model(project, values.pop("model_id")).run(RunRequest.model_validate(values))
+    if name == "studio_model_diff":
+        result = diff_model(project, values.pop("model_id"), ModelDiffRequest.model_validate(values))
+        return result.model_dump(mode="json", exclude_unset=True)
     rid = values.pop("round_id")
     if name == "studio_thread_save_notes":
         return threads.save_notes(project, rid, values["markdown"], values["expected_etag"]).as_dict()
@@ -140,7 +184,10 @@ def _rpc_error(request_id, code, message, *, status=200):
 
 
 def _rpc_result(request_id, result):
-    return JSONResponse({"jsonrpc": "2.0", "id": request_id, "result": result})
+    response = JSONResponse({"jsonrpc": "2.0", "id": request_id, "result": result})
+    if len(response.body) > MAX_RESPONSE_BYTES:
+        return _rpc_error(request_id, -32603, "Response exceeds the 4 MB limit")
+    return response
 
 
 def _tool_result(request_id, result, *, error=False):
@@ -174,6 +221,7 @@ def no_server_stream():
         202: {"description": "Notification accepted"},
         400: {"description": "Invalid JSON-RPC request"},
         403: {"description": "Host or Origin is outside the allowed loopback addresses"},
+        413: {"description": "Request body exceeds the 2 MB limit"},
     },
 )
 async def message(request: Request):
@@ -182,8 +230,13 @@ async def message(request: Request):
         return _rpc_error(None, -32600, "Unsupported MCP-Protocol-Version", status=400)
     if not _accepted(request):
         return _rpc_error(None, -32600, "Unsupported Accept header", status=406)
+    raw = bytearray()
+    async for chunk in request.stream():
+        if len(raw) + len(chunk) > MAX_REQUEST_BYTES:
+            return _rpc_error(None, -32600, "Request body exceeds the 2 MB limit", status=413)
+        raw.extend(chunk)
     try:
-        body = json.loads((await request.body()).decode("utf-8"), parse_constant=_invalid_constant)
+        body = json.loads(raw.decode("utf-8"), parse_constant=_invalid_constant)
     except (ValueError, RecursionError):
         return _rpc_error(None, -32700, "Parse error", status=400)
     if (
