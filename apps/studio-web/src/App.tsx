@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   RiAddLine,
@@ -10,7 +10,7 @@ import {
   RiGitBranchLine,
   RiLayoutGridLine,
   RiLineChartLine,
-  RiStackFill,
+  RiRefreshLine,
 } from '@remixicon/react';
 import { DirectionProvider } from '@/components/foundations/direction/direction';
 import { cx } from '@/utils/cx';
@@ -39,19 +39,44 @@ import {
   normalizePinnedRef,
   parseRsUri,
 } from './lib/rsLinks';
-import { AssumptionLabSurface } from './views/AssumptionLabSurface';
-import { BaseDossierSurface } from './views/BaseDossierSurface';
+import { resolveProjectStance } from './lib/format';
+import { I18nProvider, useI18n } from './lib/i18n';
 import { BeliefBoardSurface } from './views/BeliefBoardSurface';
-import { ComponentSystemSurface } from './views/ComponentSystemSurface';
 import { FocusBar } from './views/FocusBar';
-import { MarketDataDesk } from './views/MarketDataDesk';
-import { ResearchSurface } from './views/ResearchSurface';
-import { ThreadsReviewSurface } from './views/ThreadsReviewSurface';
-import {
-  WorkspaceContextDrawer,
-  type AnnotationDraftTarget,
-  type ContextDrawerTab,
+import type {
+  AnnotationDraftTarget,
+  ContextDrawerTab,
 } from './views/WorkspaceContextDrawer';
+
+const AssumptionLabSurface = lazy(() =>
+  import('./views/AssumptionLabSurface').then((m) => ({ default: m.AssumptionLabSurface })),
+);
+const BaseDossierSurface = lazy(() =>
+  import('./views/BaseDossierSurface').then((m) => ({ default: m.BaseDossierSurface })),
+);
+const ComponentSystemSurface = lazy(() =>
+  import('./views/ComponentSystemSurface').then((m) => ({ default: m.ComponentSystemSurface })),
+);
+const MarketDataDesk = lazy(() =>
+  import('./views/MarketDataDesk').then((m) => ({ default: m.MarketDataDesk })),
+);
+const ResearchSurface = lazy(() =>
+  import('./views/ResearchSurface').then((m) => ({ default: m.ResearchSurface })),
+);
+const ThreadsReviewSurface = lazy(() =>
+  import('./views/ThreadsReviewSurface').then((m) => ({ default: m.ThreadsReviewSurface })),
+);
+const WorkspaceContextDrawer = lazy(() =>
+  import('./views/WorkspaceContextDrawer').then((m) => ({ default: m.WorkspaceContextDrawer })),
+);
+
+function SurfaceLoadingFallback({ label }: { label: string }) {
+  return (
+    <div className="flex h-full items-center justify-center p-8 text-body-2-regular text-text-tertiary">
+      {label}
+    </div>
+  );
+}
 
 type TopView = 'project' | 'market-desk' | 'components';
 type ProjectSurface = 'beliefs' | 'threads' | 'research' | 'models' | 'base';
@@ -82,13 +107,36 @@ function readInitialUrlState(): { view: TopView; slug: string; surface: ProjectS
 }
 
 function formatEntityLabel(entity: string | Record<string, unknown>): string {
-  if (typeof entity === 'string') return entity;
-  const label = entity.label || entity.name || entity.ticker || entity.instrument_id || entity.id;
+  if (typeof entity === 'string') {
+    return entity.replace(/^CN\.(SH|SZ|BJ)\./, '$1 ').replace(/^US\./, 'NASDAQ: ');
+  }
+  const rawTicker = entity.ticker || entity.instrument_id;
+  if (rawTicker) {
+    const t = String(rawTicker);
+    if (t.startsWith('US.')) return `NASDAQ: ${t.slice(3)}`;
+    if (/^CN\.(SH|SZ|BJ)\.\d+$/.test(t)) {
+      const [, exch, code] = t.split('.');
+      return `${code}.${exch}`;
+    }
+    if (t.startsWith('HK.')) return `${t.slice(3)}.HK`;
+    return t;
+  }
+  const label = entity.label || entity.name || entity.id;
   return label ? String(label) : JSON.stringify(entity);
+}
+
+function extractCompactStance(stance: ProjectMeta['stance']): string | null {
+  const raw =
+    typeof stance === 'string'
+      ? stance
+      : resolveProjectStance(stance).direction;
+  if (!raw) return null;
+  return raw.split(/[·(（]/)[0]?.trim() || null;
 }
 
 function StudioShell() {
   const { notify } = useStudioToast();
+  const { locale, setLocale, tr } = useI18n();
   const initial = useMemo(readInitialUrlState, []);
   const [activeView, setActiveView] = useState<TopView>(initial.view);
   const [projects, setProjects] = useState<ProjectMeta[]>([]);
@@ -104,6 +152,7 @@ function StudioShell() {
   const [focus, setFocus] = useState<FocusState | null>(null);
   const [sourceLabelMap, setSourceLabelMap] = useState<Record<string, string>>({});
   const [assumptionLabelMap, setAssumptionLabelMap] = useState<Record<string, string>>({});
+  const [modelSpecsById, setModelSpecsById] = useState<Record<string, Record<string, unknown>>>({});
 
   // Symmetric Navigation Focus Targets
   const [highlightedBeliefId, setHighlightedBeliefId] = useState<string | null>(null);
@@ -117,9 +166,12 @@ function StudioShell() {
   const [highlightedAnnotationId, setHighlightedAnnotationId] = useState<string | null>(null);
 
   const [syncTick, setSyncTick] = useState(0);
+  const [demoMode, setDemoMode] = useState(false);
+  const [resettingDemo, setResettingDemo] = useState(false);
 
   // Unified Right Context Drawer (Margin Annotations + Source Inspector)
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerEverOpened, setDrawerEverOpened] = useState(false);
   const [drawerTab, setDrawerTab] = useState<ContextDrawerTab>('annotations');
   const [draftAnnTarget, setDraftAnnTarget] = useState<AnnotationDraftTarget | null>(null);
   const [inspectedSource, setInspectedSource] = useState<SourceContent | null>(null);
@@ -130,7 +182,7 @@ function StudioShell() {
   const [newSlug, setNewSlug] = useState('');
   const [newTitle, setNewTitle] = useState('');
   const [newEntities, setNewEntities] = useState('');
-  const [newDirection, setNewDirection] = useState('持续跟踪');
+  const [newDirection, setNewDirection] = useState(() => tr('持续跟踪', 'Active Tracking'));
   const [newThesis, setNewThesis] = useState('');
   const [newFalsifier, setNewFalsifier] = useState('');
   const [createError, setCreateError] = useState('');
@@ -152,6 +204,51 @@ function StudioShell() {
   useEffect(() => {
     refreshProjects().catch(() => setLoadingProjects(false));
   }, [refreshProjects]);
+
+  useEffect(() => {
+    let active = true;
+    studioApi
+      .getDemoStatus()
+      .then((status) => {
+        if (!active) return;
+        setDemoMode(Boolean(status.demo_mode));
+        if (status.demo_mode && status.default_locale) {
+          const urlLang = new URLSearchParams(window.location.search).get('lang');
+          const savedLang = window.localStorage.getItem('research_studio_locale');
+          if (!urlLang && !savedLang) {
+            setLocale(status.default_locale);
+          }
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [setLocale]);
+
+  const handleResetDemo = useCallback(async () => {
+    setResettingDemo(true);
+    try {
+      const res = await studioApi.resetDemoSandbox();
+      setProjects(res.projects);
+      const nextSlug = res.projects.some((p) => p.slug === activeSlug)
+        ? activeSlug
+        : res.projects[0]?.slug || '';
+      setActiveSlug(nextSlug);
+      setSyncTick((t) => t + 1);
+      notify(
+        tr('沙箱已重置为初始演示状态', 'Demo sandbox reset to pristine state'),
+        'success',
+      );
+    } catch (err) {
+      notify(
+        friendlyErrorMessage(err instanceof Error ? err.message : 'reset_failed'),
+        'error',
+      );
+    } finally {
+      setResettingDemo(false);
+    }
+  }, [activeSlug, notify, tr]);
 
   useEffect(() => {
     const params = new URLSearchParams();
@@ -214,9 +311,11 @@ function StudioShell() {
       setSourceLabelMap(sMap);
 
       const aMap: Record<string, string> = {};
+      const specsMap: Record<string, Record<string, unknown>> = {};
       for (const m of modelsLoaded) {
         if (!m || typeof m !== 'object') continue;
         const mid = String(m.model_id || '');
+        if (mid) specsMap[mid] = m;
         if (mid && typeof m.title === 'string') aMap[mid] = m.title;
         const assumptions = Array.isArray(m.assumptions)
           ? (m.assumptions as Array<Record<string, unknown>>)
@@ -224,16 +323,19 @@ function StudioShell() {
         for (const a of assumptions) {
           if (typeof a.id === 'string' && typeof a.label === 'string') {
             aMap[`${mid}#assumption=${a.id}`] = a.label;
+            aMap[`${mid}#${a.id}`] = a.label;
           }
         }
         const nodes = Array.isArray(m.nodes) ? (m.nodes as Array<Record<string, unknown>>) : [];
         for (const n of nodes) {
           if (typeof n.id === 'string' && typeof n.label === 'string') {
             aMap[`${mid}#node=${n.id}`] = n.label;
+            aMap[`${mid}#${n.id}`] = n.label;
           }
         }
       }
       setAssumptionLabelMap(aMap);
+      setModelSpecsById(specsMap);
     });
   }, []);
 
@@ -256,19 +358,31 @@ function StudioShell() {
     setHighlightedAssumptionId(null);
   }, [activeSlug]);
 
-  // Silent real-time SSE file-watcher sync (re-fetches persisted status on open/reconnect too)
+  useEffect(() => {
+    if (drawerOpen) setDrawerEverOpened(true);
+  }, [drawerOpen]);
+
+  // Silent real-time SSE file-watcher sync (skips initial open to avoid double-fetching on mount; refreshes on reconnects & disk changes)
   useEffect(() => {
     if (!activeSlug) return;
     const es = new EventSource(`/api/v1/projects/${encodeURIComponent(activeSlug)}/events`);
+    let openedOnce = false;
     const triggerRefresh = () => {
       setSyncTick((t) => t + 1);
       refreshProjects().catch(() => {});
     };
+    const handleOpen = () => {
+      if (!openedOnce) {
+        openedOnce = true;
+        return;
+      }
+      triggerRefresh();
+    };
     es.addEventListener('change', triggerRefresh);
-    es.addEventListener('open', triggerRefresh);
+    es.addEventListener('open', handleOpen);
     return () => {
       es.removeEventListener('change', triggerRefresh);
-      es.removeEventListener('open', triggerRefresh);
+      es.removeEventListener('open', handleOpen);
       es.close();
     };
   }, [activeSlug, refreshProjects]);
@@ -279,40 +393,43 @@ function StudioShell() {
       if (sourceLabelMap[clean]) return sourceLabelMap[clean];
       const [sid] = clean.split('#');
       if (sid && sourceLabelMap[sid]) return sourceLabelMap[sid];
-      return '参考来源';
+      return tr('参考来源', 'Source');
     },
-    [sourceLabelMap],
+    [sourceLabelMap, tr],
   );
 
   const resolveUriLabel = useCallback(
     (uri: string, fallback?: string): string => {
       if (fallback && fallback.trim()) return fallback.trim();
       const parsed = parseRsUri(uri);
-      if (!parsed) return formatRsPillLabel(uri);
+      if (!parsed) return formatRsPillLabel(uri, undefined, locale);
       if (parsed.kind === 'belief') {
         const hit = beliefs.find((b) => b.belief_id === parsed.id);
-        return hit?.title ? `判断 · ${hit.title}` : '关联判断';
+        return hit?.title ? `${tr('判断', 'Belief')} · ${hit.title}` : tr('关联判断', 'Linked Belief');
       }
       if (parsed.kind === 'annotation') {
         const hit = annotations.find((a) => a.annotation_id === parsed.id);
-        return hit?.target_label ? `批注 · ${hit.target_label}` : '页边批注';
+        return hit?.target_label ? `${tr('批注', 'Note')} · ${hit.target_label}` : tr('页边批注', 'Margin Note');
       }
       if (parsed.kind === 'thread') {
         const hit = threads.find((t) => t.round_id === parsed.id);
-        return hit?.title ? `探索 · ${hit.title}` : '探索回合';
+        return hit?.title ? `${tr('探索', 'Thread')} · ${hit.title}` : tr('探索回合', 'Exploration Round');
       }
       if (parsed.kind === 'doc') {
         const hit = projectData?.assets.research.find((a) => a.aid === `research/${parsed.id}.md`);
-        return hit?.title ? `文稿 · ${hit.title.split(/[：:]/)[0]}` : '研究文稿';
+        const cleanDocTitle = hit?.title
+          ? hit.title.split(/\s*[：—–]\s*|:\s+(?![^()]*\))/)[0]?.trim() || hit.title
+          : '';
+        return cleanDocTitle ? `${tr('文稿', 'Memo')} · ${cleanDocTitle}` : tr('研究文稿', 'Research Memo');
       }
       if (parsed.kind === 'chart') {
         const hit = projectData?.assets.research.find((a) => a.aid === `research/charts/${parsed.id}.json`);
-        return hit?.title ? `图表 · ${hit.title}` : '研究图表';
+        return hit?.title ? `${tr('图表', 'Chart')} · ${hit.title}` : tr('研究图表', 'Chart');
       }
       if (parsed.kind === 'table') {
         const list = parsed.layer === 'base' ? projectData?.assets.base : projectData?.assets.research;
         const hit = list?.find((a) => a.aid === `${parsed.layer}/tables/${parsed.id}.csv`);
-        return hit?.title ? `数据表 · ${hit.title}` : '数据表';
+        return hit?.title ? `${tr('数据表', 'Table')} · ${hit.title}` : tr('数据表', 'Table');
       }
       if (parsed.kind === 'source') {
         const anc = parsed.fragment?.replace(/^anchor=/, '');
@@ -320,13 +437,13 @@ function StudioShell() {
       }
       if (parsed.kind === 'model') {
         const key = parsed.fragment ? `${parsed.id}#${parsed.fragment}` : parsed.id;
-        if (assumptionLabelMap[key]) return `模型 · ${assumptionLabelMap[key]}`;
-        if (assumptionLabelMap[parsed.id]) return `模型 · ${assumptionLabelMap[parsed.id]}`;
-        return '经营模型';
+        if (assumptionLabelMap[key]) return `${tr('模型', 'Model')} · ${assumptionLabelMap[key]}`;
+        if (assumptionLabelMap[parsed.id]) return `${tr('模型', 'Model')} · ${assumptionLabelMap[parsed.id]}`;
+        return tr('经营模型', 'Operating Model');
       }
-      return formatRsPillLabel(uri);
+      return formatRsPillLabel(uri, undefined, locale);
     },
-    [beliefs, annotations, threads, projectData, resolveSourceLabel, assumptionLabelMap],
+    [beliefs, annotations, threads, projectData, resolveSourceLabel, assumptionLabelMap, locale, tr],
   );
 
   const handleProjectMutated = useCallback(() => {
@@ -373,12 +490,12 @@ function StudioShell() {
           pinned_refs: nextRefs,
         });
         setFocus(updated);
-        notify(`已将「${label}」加入当前焦点`);
+        notify(tr(`已将「${label}」加入当前焦点`, `Pinned "${label}" to Live Focus`));
       } catch (err) {
         notify(friendlyErrorMessage(err), 'error');
       }
     },
-    [activeSlug, activeSurface, focus, notify],
+    [activeSlug, activeSurface, focus, notify, tr],
   );
 
   const handleAnnotateTarget = useCallback((uri: string, label: string, quote?: string) => {
@@ -432,6 +549,10 @@ function StudioShell() {
         } else if (parsed.fragment?.startsWith('node=')) {
           const nid = parsed.fragment.slice('node='.length);
           setHighlightedNodeId(nid);
+        } else if (parsed.fragment) {
+          setHighlightedAssumptionId(parsed.fragment);
+          setHighlightedNodeId(parsed.fragment);
+          window.setTimeout(() => setHighlightedAssumptionId(null), 2800);
         }
       } else if (parsed.kind === 'source') {
         const anchorId = parsed.fragment?.replace(/^anchor=/, '');
@@ -471,7 +592,7 @@ function StudioShell() {
       .replace(/[^a-z0-9_-]+/g, '-')
       .replace(/^-+|-+$/g, '');
     if (!cleanSlug || !newTitle.trim()) {
-      setCreateError('请填写项目标题与英文目录名');
+      setCreateError(tr('请填写项目标题与英文目录名', 'Please provide both a project title and directory slug.'));
       return;
     }
     setCreating(true);
@@ -488,7 +609,7 @@ function StudioShell() {
         primary_entities: entities,
         stance: newThesis.trim()
           ? {
-              direction: newDirection.trim() || '持续跟踪',
+              direction: newDirection.trim() || tr('持续跟踪', 'Active Tracking'),
               thesis: newThesis.trim(),
               falsifier: newFalsifier.trim() || undefined,
               updated_at: new Date().toISOString().slice(0, 10),
@@ -496,9 +617,14 @@ function StudioShell() {
           : undefined,
       });
 
-      const starterMd = `# ${newTitle.trim()}\n\n## 核心判断\n\n${
-        newThesis.trim() || '在此记录研究问题、初步判断与待验证证据。'
-      }\n\n## 关键分歧与跟踪指标\n\n- **主要分歧**：\n- **后续观察点**：\n`;
+      const starterMd =
+        locale === 'en'
+          ? `# ${newTitle.trim()}\n\n## Core Thesis\n\n${
+              newThesis.trim() || 'Document your research question, initial call, and evidence to verify.'
+            }\n\n## Key Debates & Signposts\n\n- **Primary debate**:\n- **Key signposts**:\n`
+          : `# ${newTitle.trim()}\n\n## 核心判断\n\n${
+              newThesis.trim() || '在此记录研究问题、初步判断与待验证证据。'
+            }\n\n## 关键分歧与跟踪指标\n\n- **主要分歧**：\n- **后续观察点**：\n`;
       await studioApi.putAsset(cleanSlug, 'research/overview.md', starterMd);
 
       setCreateOpen(false);
@@ -507,13 +633,13 @@ function StudioShell() {
       setNewEntities('');
       setNewThesis('');
       setNewFalsifier('');
-      notify('项目已创建');
+      notify(tr('项目已创建', 'Project created'));
       await refreshProjects();
       setActiveSlug(cleanSlug);
       setActiveSurface('beliefs');
       setActiveView('project');
     } catch (err) {
-      setCreateError(err instanceof Error ? err.message : '创建项目失败');
+      setCreateError(err instanceof Error ? err.message : tr('创建项目失败', 'Failed to create project'));
     } finally {
       setCreating(false);
     }
@@ -532,18 +658,32 @@ function StudioShell() {
   );
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-background-full text-text-primary">
-      {/* BoardUI Floating Rounded Left Sidebar */}
-      <aside aria-label="主导航" className="w-[260px] shrink-0 p-3 pe-0">
-        <div className="flex h-full flex-col rounded-3xl bg-background-secondary-default p-3">
-          {/* Brand Header */}
-          <div className="flex items-center gap-2.5 px-2 pt-1 pb-3">
-            <div className="flex size-8 items-center justify-center rounded-xl bg-linear-to-b from-accent-500 to-accent-600 text-white shadow-xs">
-              <RiStackFill className="size-4" />
+    <div className="flex h-screen w-screen overflow-hidden bg-[var(--bg-app-frame)] text-text-primary">
+      {/* Seamless Architectural Left Rail */}
+      <aside aria-label={tr('主导航', 'Primary navigation')} className="w-[264px] shrink-0 px-3 py-2.5">
+        <div className="flex h-full flex-col">
+          {/* Brand Lockup */}
+          <div className="flex items-center gap-2.5 px-2 pt-1 pb-3.5">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-accent-500 to-accent-700 text-white shadow-xs ring-1 ring-white/20">
+              <svg viewBox="0 0 24 24" className="size-4" fill="none" aria-hidden="true">
+                <path
+                  d="M4.5 17.5L9.8 10.8L13.8 14.2L19.5 6.8"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle cx="19.5" cy="6.8" r="2" fill="#fbbf24" />
+              </svg>
             </div>
-            <span className="text-body-semibold tracking-tight text-text-primary">
-              Research Studio
-            </span>
+            <div className="min-w-0 leading-tight">
+              <div className="truncate font-editorial text-[1.02rem] font-semibold tracking-tight text-text-primary">
+                Research Studio
+              </div>
+              <div className="truncate font-mono text-[9.5px] font-medium tracking-widest uppercase text-text-tertiary">
+                {tr('主权投研终端', 'SOVEREIGN RESEARCH DESK')}
+              </div>
+            </div>
           </div>
 
           {/* Global Navigation */}
@@ -554,8 +694,8 @@ function StudioShell() {
               className={cx(
                 'flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-body-2-medium transition-all duration-150',
                 activeView === 'market-desk'
-                  ? 'bg-background-inner-default text-text-primary shadow-card'
-                  : 'text-text-secondary hover:bg-background-secondary-hover/70 hover:text-text-primary',
+                  ? 'bg-[var(--bg-surface)] font-semibold text-text-primary shadow-card ring-1 ring-[var(--border-card)]'
+                  : 'text-text-secondary hover:bg-[var(--bg-hover)] hover:text-text-primary',
               )}
             >
               <RiLineChartLine
@@ -566,40 +706,37 @@ function StudioShell() {
                     : 'text-foreground-icon-secondary',
                 )}
               />
-              <span>市场数据</span>
+              <span>{tr('市场数据', 'Market Data')}</span>
             </button>
           </div>
 
           {/* Project List Header */}
           <div className="mt-5 flex items-center justify-between px-2.5 pb-1.5">
-            <span className="text-caption-1-semibold text-text-tertiary">
-              研究项目 ({projects.length})
+            <span className="text-[11px] font-semibold tracking-wider uppercase text-text-tertiary">
+              {tr(`研究项目 (${projects.length})`, `Projects (${projects.length})`)}
             </span>
             <button
               type="button"
               onClick={() => setCreateOpen(true)}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-caption-1-medium text-text-secondary transition-colors hover:bg-background-inner-default hover:text-text-primary"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-0.5 text-caption-1-medium text-text-secondary transition-colors hover:bg-[var(--bg-surface)] hover:text-text-primary"
             >
               <RiAddLine className="size-3.5" />
-              <span>新建</span>
+              <span>{tr('新建', 'New')}</span>
             </button>
           </div>
 
           {/* Project Cards */}
-          <nav aria-label="研究项目列表" className="flex-1 space-y-1.5 overflow-y-auto pb-2">
+          <nav aria-label={tr('研究项目列表', 'Research projects')} className="studio-scroll flex-1 space-y-1.5 overflow-y-auto pe-0.5 pb-2">
             {loadingProjects && projects.length === 0 ? (
-              <div className="px-3 py-4 text-caption-1-regular text-text-tertiary">加载中…</div>
+              <div className="px-3 py-4 text-caption-1-regular text-text-tertiary">{tr('加载中…', 'Loading…')}</div>
             ) : projects.length === 0 ? (
-              <div className="rounded-2xl bg-background-inner-default/60 p-3.5 text-caption-1-regular leading-relaxed text-text-tertiary">
-                暂无研究项目，点击右上角「新建」开始。
+              <div className="studio-card p-3.5 text-caption-1-regular leading-relaxed text-text-tertiary">
+                {tr('暂无研究项目，点击右上角「新建」开始。', 'No research projects yet. Click "New" to start.')}
               </div>
             ) : (
               projects.map((p) => {
                 const selected = activeView === 'project' && activeSlug === p.slug;
-                const stanceDir =
-                  typeof p.stance === 'object' && p.stance !== null && p.stance.direction
-                    ? String(p.stance.direction).split('·')[0]?.trim()
-                    : null;
+                const stanceDir = extractCompactStance(p.stance);
                 const firstEntity = p.primary_entities?.[0]
                   ? formatEntityLabel(p.primary_entities[0])
                   : null;
@@ -613,46 +750,55 @@ function StudioShell() {
                       setActiveView('project');
                     }}
                     className={cx(
-                      'group block w-full cursor-pointer rounded-2xl p-3 text-left transition-all duration-150',
+                      'group relative block w-full cursor-pointer rounded-xl px-3 py-2.5 text-left transition-all duration-150',
                       selected
-                        ? 'bg-background-inner-default shadow-card'
-                        : 'hover:bg-background-secondary-hover/70',
+                        ? 'bg-[var(--bg-surface)] shadow-card ring-1 ring-[var(--border-card)]'
+                        : 'hover:bg-[var(--bg-hover)]/80',
                     )}
                   >
-                    <div className="flex min-w-0 items-center justify-between gap-2">
+                    {selected && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-y-2.5 start-0 w-[3px] rounded-e-full bg-accent-600 dark:bg-accent-400"
+                      />
+                    )}
+                    <div className="flex min-w-0 items-start justify-between gap-2">
                       <span
                         className={cx(
-                          'truncate text-body-2-medium',
+                          'line-clamp-2 text-[13px] leading-snug',
                           selected
                             ? 'font-semibold text-text-primary'
-                            : 'text-text-secondary group-hover:text-text-primary',
+                            : 'font-medium text-text-secondary group-hover:text-text-primary',
                         )}
                       >
                         {p.title || p.slug}
                       </span>
                       {selected && pendingReviewCount > 0 && (
                         <span
-                          title={`${pendingReviewCount} 轮待审阅`}
-                          className="size-2 shrink-0 rounded-full bg-accent-600 dark:bg-accent-400"
+                          title={tr(
+                            `${pendingReviewCount} 轮待审阅`,
+                            `${pendingReviewCount} ${pendingReviewCount === 1 ? 'round' : 'rounds'} pending review`,
+                          )}
+                          className="mt-1 size-2 shrink-0 rounded-full bg-accent-600 dark:bg-accent-400"
                         />
                       )}
                     </div>
                     {(firstEntity || stanceDir) && (
-                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
                         {firstEntity && (
                           <span
                             className={cx(
-                              'rounded-md px-1.5 py-0.5 font-mono text-[10.5px]',
+                              'rounded-md px-1.5 py-0.5 font-mono text-[10.5px] font-medium',
                               selected
-                                ? 'bg-background-secondary-default text-text-secondary'
-                                : 'bg-background-inner-default/80 text-text-tertiary',
+                                ? 'bg-[var(--bg-well)] text-text-secondary'
+                                : 'bg-[var(--bg-surface)]/80 text-text-tertiary',
                             )}
                           >
                             {firstEntity}
                           </span>
                         )}
                         {stanceDir && (
-                          <span className="rounded-md bg-accent-100 px-1.5 py-0.5 text-[10.5px] font-medium text-accent-700 dark:bg-accent-950 dark:text-accent-300">
+                          <span className="max-w-[136px] truncate rounded-md bg-accent-100/80 px-1.5 py-0.5 text-[10.5px] font-medium text-accent-700 dark:bg-accent-950/80 dark:text-accent-300">
                             {stanceDir}
                           </span>
                         )}
@@ -664,153 +810,238 @@ function StudioShell() {
             )}
           </nav>
 
-          {/* Footer: Component System + Official BoardUI ThemeToggle */}
-          <div className="mt-2 flex items-center justify-between border-t border-separator-border/70 px-1 pt-2.5">
-            <button
-              type="button"
-              onClick={() => setActiveView('components')}
-              className={cx(
-                'inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-caption-1-medium transition-colors',
-                activeView === 'components'
-                  ? 'bg-background-inner-default font-semibold text-text-primary shadow-card'
-                  : 'text-text-secondary hover:bg-background-secondary-hover/70 hover:text-text-primary',
-              )}
-            >
-              <RiLayoutGridLine className="size-3.5" />
-              <span>组件库</span>
-            </button>
-            <ThemeSwitch />
+          {/* Footer: Quiet Sandbox Indicator + Component System + Language Toggle + ThemeSwitch */}
+          <div className="mt-2 space-y-1.5 border-t border-[var(--border-hairline)] px-1 pt-2.5">
+            {demoMode && (
+              <div className="flex items-center justify-between gap-2 px-1.5 py-0.5 text-[11px] text-text-tertiary">
+                <span className="inline-flex items-center gap-1.5 truncate">
+                  <span className="size-1.5 rounded-full bg-emerald-500" />
+                  <span>{tr('示例沙箱模式', 'Sample Sandbox')}</span>
+                </span>
+                <button
+                  type="button"
+                  disabled={resettingDemo}
+                  onClick={handleResetDemo}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-text-secondary transition-colors hover:bg-[var(--bg-surface)] hover:text-text-primary disabled:opacity-50"
+                >
+                  <RiRefreshLine className={cx('size-3', resettingDemo && 'animate-spin')} />
+                  <span>{resettingDemo ? tr('重置中…', 'Resetting…') : tr('重置', 'Reset')}</span>
+                </button>
+              </div>
+            )}
+            <div className="flex items-center justify-between gap-1">
+              <button
+                type="button"
+                onClick={() => setActiveView('components')}
+                className={cx(
+                  'inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-caption-1-medium transition-colors',
+                  activeView === 'components'
+                    ? 'bg-[var(--bg-surface)] font-semibold text-text-primary shadow-card ring-1 ring-[var(--border-card)]'
+                    : 'text-text-secondary hover:bg-[var(--bg-hover)] hover:text-text-primary',
+                )}
+              >
+                <RiLayoutGridLine className="size-3.5" />
+                <span>{tr('组件库', 'UI Kit')}</span>
+              </button>
+              <div className="flex items-center gap-1.5">
+                <div
+                  role="group"
+                  aria-label={tr('语言切换', 'Language switch')}
+                  className="inline-flex items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-0.5 shadow-2xs"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setLocale('en')}
+                    className={cx(
+                      'cursor-pointer rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold transition-colors',
+                      locale === 'en'
+                        ? 'bg-accent-600 text-white'
+                        : 'text-text-tertiary hover:text-text-primary',
+                    )}
+                  >
+                    EN
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLocale('zh')}
+                    className={cx(
+                      'cursor-pointer rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold transition-colors',
+                      locale === 'zh'
+                        ? 'bg-accent-600 text-white'
+                        : 'text-text-tertiary hover:text-text-primary',
+                    )}
+                  >
+                    中
+                  </button>
+                </div>
+                <ThemeSwitch />
+              </div>
+            </div>
           </div>
         </div>
       </aside>
 
-      {/* Main Content Workspace */}
-      <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
+      {/* Framed Architectural Main Stage */}
+      <main className="studio-stage-atmosphere my-2 me-2 flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[var(--border-card)] shadow-[var(--shadow-studio-stage)]">
         {activeView === 'market-desk' ? (
           <>
-            <header className="flex shrink-0 items-center justify-between px-7 pt-5 pb-2">
+            <header className="flex shrink-0 items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]/85 px-6 py-3.5 backdrop-blur-md">
               <div>
-                <h1 className="text-title-3-semibold tracking-tight text-text-primary">市场数据</h1>
-                <p className="text-caption-1-regular text-text-tertiary">
-                  查询 A 股、美股与港股行情、标准化财报及公告原文
-                </p>
+                <div className="font-mono text-[10px] font-semibold tracking-widest uppercase text-accent-700 dark:text-accent-400">
+                  {tr('跨市场证券与披露终端', 'MULTI-MARKET QUOTES · FACTS · FILINGS')}
+                </div>
+                <h1 className="studio-masthead-title mt-0.5 text-text-primary">
+                  {tr('市场数据与财报底表', 'Market Data & Filings Desk')}
+                </h1>
               </div>
               {activeSlug && (
                 <Button variant="secondary" size="sm" onPress={() => setActiveView('project')}>
-                  返回研究项目
+                  {tr('返回研究项目', 'Back to Project')}
                 </Button>
               )}
             </header>
-            <div className="min-h-0 flex-1 overflow-y-auto">
-              <MarketDataDesk
-                projects={projects}
-                onImportedToProject={(slug) => {
-                  setActiveSlug(slug);
-                  setActiveSurface('base');
-                  setActiveView('project');
-                  handleProjectMutated();
-                }}
-              />
+            <div className="studio-scroll min-h-0 flex-1 overflow-y-auto">
+              <Suspense fallback={<SurfaceLoadingFallback label={tr('正在载入市场数据…', 'Loading Market Data…')} />}>
+                <MarketDataDesk
+                  projects={projects}
+                  onImportedToProject={(slug) => {
+                    setActiveSlug(slug);
+                    setActiveSurface('base');
+                    setActiveView('project');
+                    handleProjectMutated();
+                  }}
+                />
+              </Suspense>
             </div>
           </>
         ) : activeView === 'components' ? (
           <>
-            <header className="flex shrink-0 items-center justify-between px-7 pt-5 pb-2">
+            <header className="flex shrink-0 items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]/85 px-6 py-3.5 backdrop-blur-md">
               <div>
-                <h1 className="text-title-3-semibold tracking-tight text-text-primary">
-                  界面与图表组件库
+                <div className="font-mono text-[10px] font-semibold tracking-widest uppercase text-accent-700 dark:text-accent-400">
+                  {tr('设计系统与图表原语', 'DESIGN SYSTEM & COMPOUND CHARTS')}
+                </div>
+                <h1 className="studio-masthead-title mt-0.5 text-text-primary">
+                  {tr('界面与图表组件库', 'Interface & Chart System')}
                 </h1>
-                <p className="text-caption-1-regular text-text-tertiary">
-                  统一管理交互基础控件、指标卡与投研图表视觉规范
-                </p>
               </div>
               {activeSlug && (
                 <Button variant="secondary" size="sm" onPress={() => setActiveView('project')}>
-                  返回研究项目
+                  {tr('返回研究项目', 'Back to Project')}
                 </Button>
               )}
             </header>
-            <div className="min-h-0 flex-1 overflow-y-auto">
-              <ComponentSystemSurface />
+            <div className="studio-scroll min-h-0 flex-1 overflow-y-auto">
+              <Suspense fallback={<SurfaceLoadingFallback label={tr('正在载入组件库…', 'Loading UI Kit…')} />}>
+                <ComponentSystemSurface />
+              </Suspense>
             </div>
           </>
         ) : currentProjectData ? (
           <>
-            {/* Compact Single-Row Top Bar */}
-            <header className="flex shrink-0 items-center justify-between gap-3 px-7 pt-4 pb-2">
-              <div className="flex min-w-0 items-center gap-2.5 overflow-hidden">
-                <h1 className="truncate text-title-3-semibold tracking-tight text-text-primary">
-                  {currentProjectData.project.title}
-                </h1>
-                <div className="hidden shrink-0 items-center gap-1.5 2xl:flex">
-                  {(currentProjectData.project.primary_entities ?? []).slice(0, 1).map((ent, idx) => (
+            {/* Signature Two-Tier Institutional Coverage Masthead */}
+            <header className="shrink-0 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]/86 px-6 pt-3 pb-3 backdrop-blur-md">
+              {/* Row 1: Ticker Telemetry Strip + 5-Surface Switcher */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                  {(currentProjectData.project.primary_entities ?? []).slice(0, 2).map((ent, idx) => (
                     <span
                       key={idx}
-                      className="max-w-[160px] shrink-0 truncate whitespace-nowrap rounded-full bg-background-secondary-default px-2.5 py-0.5 font-mono text-caption-2-medium text-text-secondary"
+                      className={cx(
+                        'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold',
+                        idx === 0
+                          ? 'border-[var(--border-strong)] bg-[var(--bg-well)] text-text-primary'
+                          : 'hidden border-[var(--border-hairline)] bg-transparent text-text-tertiary 2xl:inline-flex',
+                      )}
                     >
+                      {idx === 0 && <span className="size-1.5 rounded-full bg-emerald-500" />}
                       {formatEntityLabel(ent)}
                     </span>
                   ))}
+                  {extractCompactStance(currentProjectData.project.stance) && (
+                    <span className="hidden whitespace-nowrap rounded-md bg-accent-100/85 px-2 py-0.5 text-[11px] font-semibold text-accent-800 sm:inline-flex dark:bg-accent-950 dark:text-accent-200">
+                      {extractCompactStance(currentProjectData.project.stance)}
+                    </span>
+                  )}
+                  <span className="hidden font-mono text-[11px] text-text-tertiary xl:inline">
+                    {tr(
+                      `${beliefs.filter((b) => !b.is_revised).length} 条活跃判断 · ${(currentProjectData.assets.base ?? []).filter((a) => a.kind === 'source').length} 份一手来源`,
+                      `${beliefs.filter((b) => !b.is_revised).length} active beliefs · ${(currentProjectData.assets.base ?? []).filter((a) => a.kind === 'source').length} primary sources`,
+                    )}
+                  </span>
+                  {pendingReviewCount > 0 && activeSurface !== 'threads' && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveSurface('threads')}
+                      className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-300/80 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900 transition-colors hover:bg-amber-100 dark:border-amber-700/60 dark:bg-amber-950/60 dark:text-amber-200"
+                    >
+                      <span className="size-1.5 rounded-full bg-amber-500" />
+                      <span>
+                        {tr(`${pendingReviewCount} 轮提案待审`, `${pendingReviewCount} round ready`)}
+                      </span>
+                    </button>
+                  )}
                 </div>
-                {pendingReviewCount > 0 && activeSurface !== 'threads' && (
-                  <button
-                    type="button"
-                    onClick={() => setActiveSurface('threads')}
-                    className="hidden shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-accent-100 px-2.5 py-0.5 text-caption-2-semibold text-accent-700 transition-colors hover:bg-accent-200/70 lg:inline-flex dark:bg-accent-950 dark:text-accent-300"
+
+                {/* Five Peer Surfaces: Beliefs / Threads / Memos / Models / Base */}
+                <div className="flex shrink-0 items-center gap-2">
+                  <SegmentedControl
+                    ariaLabel={tr('项目视图切换', 'Switch project surface')}
+                    size="sm"
+                    value={activeSurface}
+                    onChange={setActiveSurface}
+                    options={[
+                      {
+                        id: 'beliefs',
+                        label: tr('认知', 'Beliefs'),
+                        icon: <RiCompass3Line className="size-3.5" />,
+                      },
+                      {
+                        id: 'threads',
+                        label:
+                          pendingReviewCount > 0
+                            ? `${tr('探索', 'Threads')} (${pendingReviewCount})`
+                            : tr('探索', 'Threads'),
+                        icon: <RiGitBranchLine className="size-3.5" />,
+                      },
+                      {
+                        id: 'research',
+                        label: tr('文稿', 'Memos'),
+                        icon: <RiBookOpenLine className="size-3.5" />,
+                      },
+                      {
+                        id: 'models',
+                        label: tr('模型', 'Models'),
+                        icon: <RiEqualizer2Line className="size-3.5" />,
+                      },
+                      {
+                        id: 'base',
+                        label: tr('资料', 'Sources'),
+                        icon: <RiDatabase2Line className="size-3.5" />,
+                      },
+                    ]}
+                  />
+
+                  <Button
+                    variant={drawerOpen ? 'tertiary' : 'secondary'}
+                    size="sm"
+                    icon={<RiChatQuoteLine className="size-3.5" />}
+                    onPress={handleToggleDrawer}
                   >
-                    <span className="size-1.5 rounded-full bg-accent-600 dark:bg-accent-400" />
-                    <span>{pendingReviewCount} 轮待审阅</span>
-                  </button>
-                )}
+                    {openAnnCount > 0
+                      ? `${tr('批注与原文', 'Notes & Sources')} (${openAnnCount})`
+                      : tr('批注与原文', 'Notes & Sources')}
+                  </Button>
+                </div>
               </div>
 
-              {/* Five Peer Surfaces: 认知 (Default) / 探索 / 文稿 / 模型 / 资料 */}
-              <div className="flex shrink-0 items-center gap-2">
-                <SegmentedControl
-                  ariaLabel="项目视图切换"
-                  value={activeSurface}
-                  onChange={setActiveSurface}
-                  options={[
-                    {
-                      id: 'beliefs',
-                      label: '认知',
-                      icon: <RiCompass3Line className="size-3.5" />,
-                    },
-                    {
-                      id: 'threads',
-                      label: pendingReviewCount > 0 ? `探索 (${pendingReviewCount})` : '探索',
-                      icon: <RiGitBranchLine className="size-3.5" />,
-                    },
-                    {
-                      id: 'research',
-                      label: '文稿',
-                      icon: <RiBookOpenLine className="size-3.5" />,
-                    },
-                    {
-                      id: 'models',
-                      label: '模型',
-                      icon: <RiEqualizer2Line className="size-3.5" />,
-                    },
-                    {
-                      id: 'base',
-                      label: '资料',
-                      icon: <RiDatabase2Line className="size-3.5" />,
-                    },
-                  ]}
-                />
-
-                <Button
-                  variant={drawerOpen ? 'tertiary' : 'secondary'}
-                  size="sm"
-                  icon={<RiChatQuoteLine className="size-3.5" />}
-                  onPress={handleToggleDrawer}
-                >
-                  {openAnnCount > 0 ? `批注与原文 (${openAnnCount})` : '批注与原文'}
-                </Button>
-              </div>
+              {/* Row 2: Full-Width Editorial Display Coverage Title */}
+              <h1 className="studio-masthead-title mt-2 truncate text-text-primary" title={currentProjectData.project.title}>
+                {currentProjectData.project.title}
+              </h1>
             </header>
 
-            <div className="flex min-h-0 flex-1 overflow-hidden">
+            <div className="relative flex min-h-0 flex-1 overflow-hidden">
               <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
                 <div className="min-h-0 flex-1 overflow-hidden">
                   <motion.div
@@ -840,71 +1071,76 @@ function StudioShell() {
                           onMutated={handleProjectMutated}
                         />
                       )}
-                      {activeSurface === 'threads' && (
-                        <ThreadsReviewSurface
-                          projectSlug={activeSlug}
-                          threads={threads}
-                          beliefs={beliefs}
-                          selectedRoundId={selectedRoundId}
-                          highlightedItemId={highlightedItemId}
-                          syncTick={syncTick}
-                          resolveUriLabel={resolveUriLabel}
-                          resolveSourceLabel={resolveSourceLabel}
-                          onSelectRound={setSelectedRoundId}
-                          onNavigateRsUri={handleNavigateRsUri}
-                          onOpenSourceRef={handleOpenSourceRef}
-                          onPinToFocus={handlePinToFocus}
-                          onAnnotateTarget={handleAnnotateTarget}
-                          onMutated={handleProjectMutated}
-                        />
-                      )}
-                      {activeSurface === 'research' && (
-                        <ResearchSurface
-                          projectSlug={activeSlug}
-                          projectData={currentProjectData}
-                          syncTick={syncTick}
-                          externalSelectedAid={externalResearchAid}
-                          onOpenCitation={handleOpenCitation}
-                          onNavigateRsUri={handleNavigateRsUri}
-                          onPinToFocus={handlePinToFocus}
-                          onAnnotateTarget={handleAnnotateTarget}
-                          onProjectMutated={handleProjectMutated}
-                        />
-                      )}
-                      {activeSurface === 'models' && (
-                        <AssumptionLabSurface
-                          projectSlug={activeSlug}
-                          projectData={currentProjectData}
-                          beliefs={beliefs}
-                          threads={threads}
-                          syncTick={syncTick}
-                          externalModelId={externalModelId}
-                          highlightedAssumptionId={highlightedAssumptionId}
-                          highlightedNodeId={highlightedNodeId}
-                          onPinToFocus={handlePinToFocus}
-                          onAnnotateTarget={handleAnnotateTarget}
-                          onNavigateRsUri={handleNavigateRsUri}
-                          onOpenSourceRef={handleOpenSourceRef}
-                          onOpenThread={(rid, itemId) => {
-                            setSelectedRoundId(rid);
-                            if (itemId) {
-                              setHighlightedItemId(itemId);
-                              window.setTimeout(() => setHighlightedItemId(null), 2600);
-                            }
-                            setActiveSurface('threads');
-                          }}
-                          onProjectMutated={handleProjectMutated}
-                        />
-                      )}
-                      {activeSurface === 'base' && (
-                        <BaseDossierSurface
-                          projectSlug={activeSlug}
-                          projectData={currentProjectData}
-                          syncTick={syncTick}
-                          externalSelectedAid={externalBaseAid}
-                          onInspectSource={handleOpenCitation}
-                          onProjectMutated={handleProjectMutated}
-                        />
+                      {activeSurface !== 'beliefs' && (
+                        <Suspense fallback={<SurfaceLoadingFallback label={tr('正在载入视图…', 'Loading surface…')} />}>
+                          {activeSurface === 'threads' && (
+                            <ThreadsReviewSurface
+                              projectSlug={activeSlug}
+                              threads={threads}
+                              beliefs={beliefs}
+                              selectedRoundId={selectedRoundId}
+                              highlightedItemId={highlightedItemId}
+                              syncTick={syncTick}
+                              resolveUriLabel={resolveUriLabel}
+                              resolveSourceLabel={resolveSourceLabel}
+                              onSelectRound={setSelectedRoundId}
+                              onNavigateRsUri={handleNavigateRsUri}
+                              onOpenSourceRef={handleOpenSourceRef}
+                              onPinToFocus={handlePinToFocus}
+                              onAnnotateTarget={handleAnnotateTarget}
+                              onMutated={handleProjectMutated}
+                            />
+                          )}
+                          {activeSurface === 'research' && (
+                            <ResearchSurface
+                              projectSlug={activeSlug}
+                              projectData={currentProjectData}
+                              syncTick={syncTick}
+                              externalSelectedAid={externalResearchAid}
+                              onOpenCitation={handleOpenCitation}
+                              onNavigateRsUri={handleNavigateRsUri}
+                              onPinToFocus={handlePinToFocus}
+                              onAnnotateTarget={handleAnnotateTarget}
+                              onProjectMutated={handleProjectMutated}
+                            />
+                          )}
+                          {activeSurface === 'models' && (
+                            <AssumptionLabSurface
+                              projectSlug={activeSlug}
+                              projectData={currentProjectData}
+                              modelSpecsById={modelSpecsById}
+                              beliefs={beliefs}
+                              threads={threads}
+                              syncTick={syncTick}
+                              externalModelId={externalModelId}
+                              highlightedAssumptionId={highlightedAssumptionId}
+                              highlightedNodeId={highlightedNodeId}
+                              onPinToFocus={handlePinToFocus}
+                              onAnnotateTarget={handleAnnotateTarget}
+                              onNavigateRsUri={handleNavigateRsUri}
+                              onOpenSourceRef={handleOpenSourceRef}
+                              onOpenThread={(rid, itemId) => {
+                                setSelectedRoundId(rid);
+                                if (itemId) {
+                                  setHighlightedItemId(itemId);
+                                  window.setTimeout(() => setHighlightedItemId(null), 2600);
+                                }
+                                setActiveSurface('threads');
+                              }}
+                              onProjectMutated={handleProjectMutated}
+                            />
+                          )}
+                          {activeSurface === 'base' && (
+                            <BaseDossierSurface
+                              projectSlug={activeSlug}
+                              projectData={currentProjectData}
+                              syncTick={syncTick}
+                              externalSelectedAid={externalBaseAid}
+                              onInspectSource={handleOpenCitation}
+                              onProjectMutated={handleProjectMutated}
+                            />
+                          )}
+                        </Suspense>
                       )}
                   </motion.div>
                 </div>
@@ -924,44 +1160,51 @@ function StudioShell() {
               </div>
 
               {/* Unified Right Slide-Over Context Drawer */}
-              <WorkspaceContextDrawer
-                open={drawerOpen}
-                tab={drawerTab}
-                onTabChange={setDrawerTab}
-                onClose={() => setDrawerOpen(false)}
-                projectSlug={activeSlug}
-                annotations={annotations}
-                highlightedAnnotationId={highlightedAnnotationId}
-                draftTarget={draftAnnTarget}
-                onClearDraftTarget={() => setDraftAnnTarget(null)}
-                source={inspectedSource}
-                activeAnchor={inspectedAnchor}
-                onNavigateRsUri={handleNavigateRsUri}
-                onPinToFocus={handlePinToFocus}
-                onMutated={handleProjectMutated}
-              />
+              {(drawerEverOpened || drawerOpen) && (
+                <Suspense fallback={null}>
+                  <WorkspaceContextDrawer
+                    open={drawerOpen}
+                    tab={drawerTab}
+                    onTabChange={setDrawerTab}
+                    onClose={() => setDrawerOpen(false)}
+                    projectSlug={activeSlug}
+                    annotations={annotations}
+                    highlightedAnnotationId={highlightedAnnotationId}
+                    draftTarget={draftAnnTarget}
+                    onClearDraftTarget={() => setDraftAnnTarget(null)}
+                    source={inspectedSource}
+                    activeAnchor={inspectedAnchor}
+                    onNavigateRsUri={handleNavigateRsUri}
+                    onPinToFocus={handlePinToFocus}
+                    onMutated={handleProjectMutated}
+                  />
+                </Suspense>
+              )}
             </div>
           </>
         ) : loadingProjects || activeSlug ? (
           <div className="flex flex-1 items-center justify-center p-8 text-body-2-regular text-text-tertiary">
-            正在载入研究工作台…
+            {tr('正在载入研究工作台…', 'Loading Research Studio…')}
           </div>
         ) : (
           <div className="flex flex-1 items-center justify-center p-8">
-            <div className="max-w-[440px] rounded-3xl bg-background-secondary-default p-2">
-              <div className="rounded-2xl bg-background-inner-default p-7 text-center shadow-card">
-                <h2 className="text-headline-semibold text-text-primary">开始新的投研项目</h2>
-                <p className="mt-2 text-body-2-regular leading-relaxed text-text-secondary">
-                  围绕具体公司或行业分歧建立项目，先写下你的初步判断与怀疑，再随时与外部助手往返验证。
-                </p>
-                <div className="mt-5 flex items-center justify-center gap-2.5">
-                  <Button variant="primary" size="md" onPress={() => setCreateOpen(true)}>
-                    新建项目
-                  </Button>
-                  <Button variant="secondary" size="md" onPress={() => setActiveView('market-desk')}>
-                    查看市场数据
-                  </Button>
-                </div>
+            <div className="studio-card max-w-[440px] p-7 text-center">
+              <h2 className="text-headline-semibold text-text-primary">
+                {tr('开始新的投研项目', 'Start a New Research Project')}
+              </h2>
+              <p className="mt-2 text-body-2-regular leading-relaxed text-text-secondary">
+                {tr(
+                  '围绕具体公司或行业分歧建立项目，先写下你的初步判断与怀疑，再随时与外部助手往返验证。',
+                  'Anchor a project around a company or industry debate. Record your calls and hunches first, then iterate with external agents.',
+                )}
+              </p>
+              <div className="mt-5 flex items-center justify-center gap-2.5">
+                <Button variant="primary" size="md" onPress={() => setCreateOpen(true)}>
+                  {tr('新建项目', 'New Project')}
+                </Button>
+                <Button variant="secondary" size="md" onPress={() => setActiveView('market-desk')}>
+                  {tr('查看市场数据', 'Explore Market Data')}
+                </Button>
               </div>
             </div>
           </div>
@@ -972,17 +1215,25 @@ function StudioShell() {
       <StudioDialog
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title="新建研究项目"
-        subtitle="适用于个股深度研究、一级项目跟进或行业商业模式推演"
+        title={tr('新建研究项目', 'New Research Project')}
+        subtitle={tr(
+          '适用于个股深度研究、一级项目跟进或行业商业模式推演',
+          'For public equity deep dives, private deals, or industry mechanism modeling',
+        )}
       >
         <div className="space-y-4">
           <div>
-            <label className="block text-caption-1-medium text-text-secondary">项目标题</label>
+            <label className="block text-caption-1-medium text-text-secondary">
+              {tr('项目标题', 'Project Title')}
+            </label>
             <input
               type="text"
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
-              placeholder="例如：澜起科技：DDR5 子代渗透与 AI 运力芯片放量"
+              placeholder={tr(
+                '例如：澜起科技：DDR5 子代渗透与 AI 运力芯片放量',
+                'e.g., Anthropic: Frontier Compute Economics & Enterprise Margin Inflection',
+              )}
               className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
             />
           </div>
@@ -990,25 +1241,25 @@ function StudioShell() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="block text-caption-1-medium text-text-secondary">
-                目录标识（英文或拼音）
+                {tr('目录标识（英文或拼音）', 'Directory Slug')}
               </label>
               <input
                 type="text"
                 value={newSlug}
                 onChange={(e) => setNewSlug(e.target.value)}
-                placeholder="例如：sh688008-montage"
+                placeholder={tr('例如：sh688008-montage', 'e.g., anthropic-compute-economics')}
                 className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 font-mono text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
               />
             </div>
             <div>
               <label className="block text-caption-1-medium text-text-secondary">
-                关联代码或公司（可选）
+                {tr('关联代码或公司（可选）', 'Tickers / Entities (Optional)')}
               </label>
               <input
                 type="text"
                 value={newEntities}
                 onChange={(e) => setNewEntities(e.target.value)}
-                placeholder="例如：688008.SH"
+                placeholder={tr('例如：688008.SH', 'e.g., ANTHROPIC, AMZN, NVDA')}
                 className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 font-mono text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
               />
             </div>
@@ -1016,24 +1267,29 @@ function StudioShell() {
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
-              <label className="block text-caption-1-medium text-text-secondary">当前方向</label>
+              <label className="block text-caption-1-medium text-text-secondary">
+                {tr('当前方向', 'Current Stance')}
+              </label>
               <input
                 type="text"
                 value={newDirection}
                 onChange={(e) => setNewDirection(e.target.value)}
-                placeholder="偏多 / 观察 / 行业专题"
+                placeholder={tr('偏多 / 观察 / 行业专题', 'Constructive / Watch / Thematic')}
                 className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
               />
             </div>
             <div className="sm:col-span-2">
               <label className="block text-caption-1-medium text-text-secondary">
-                关键跟踪指标（可选）
+                {tr('关键跟踪指标（可选）', 'Key Falsifier / Signpost (Optional)')}
               </label>
               <input
                 type="text"
                 value={newFalsifier}
                 onChange={(e) => setNewFalsifier(e.target.value)}
-                placeholder="例如：PCIe Retimer 单季出货与互连毛利率变化"
+                placeholder={tr(
+                  '例如：PCIe Retimer 单季出货与互连毛利率变化',
+                  'e.g., Inference gross margin vs. quarterly training compute step-up',
+                )}
                 className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
               />
             </div>
@@ -1041,13 +1297,16 @@ function StudioShell() {
 
           <div>
             <label className="block text-caption-1-medium text-text-secondary">
-              核心问题或初步观点（可选）
+              {tr('核心问题或初步观点（可选）', 'Core Question or Initial Thesis (Optional)')}
             </label>
             <textarea
               rows={3}
               value={newThesis}
               onChange={(e) => setNewThesis(e.target.value)}
-              placeholder="简要记录当前想弄清的业务问题或核心判断"
+              placeholder={tr(
+                '简要记录当前想弄清的业务问题或核心判断',
+                'Capture the central business question or initial investment call',
+              )}
               className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular leading-relaxed text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
             />
           </div>
@@ -1056,10 +1315,10 @@ function StudioShell() {
 
           <div className="flex justify-end gap-2 pt-1">
             <Button variant="ghost" onPress={() => setCreateOpen(false)}>
-              取消
+              {tr('取消', 'Cancel')}
             </Button>
             <Button variant="primary" loading={creating} onPress={handleCreateProject}>
-              创建项目
+              {tr('创建项目', 'Create Project')}
             </Button>
           </div>
         </div>
@@ -1068,12 +1327,21 @@ function StudioShell() {
   );
 }
 
-export function App() {
+function AppRoot() {
+  const { locale } = useI18n();
   return (
-    <DirectionProvider locale="zh-CN">
+    <DirectionProvider locale={locale === 'en' ? 'en-US' : 'zh-CN'}>
       <ToastProvider>
         <StudioShell />
       </ToastProvider>
     </DirectionProvider>
+  );
+}
+
+export function App() {
+  return (
+    <I18nProvider>
+      <AppRoot />
+    </I18nProvider>
   );
 }

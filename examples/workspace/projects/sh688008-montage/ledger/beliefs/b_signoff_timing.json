@@ -1,0 +1,22 @@
+{
+  "belief_id": "b_signoff_timing",
+  "title": "四季度波动源于海外签收跨季，而非云厂砍单",
+  "kind": "my_call",
+  "statement": "市场把四季度海外模组厂提货签收跨季误读为需求转弱。结合发出商品与在手订单排产，决定 2026–2027 盈利中枢的仍是 DDR5 子代提价斜率与运力芯片份额兑现。",
+  "reasoning": "互连类毛利率稳守 61%+，晶圆投片与排产未见下修。",
+  "falsifier": "若连续两季合同负债与存货备货同步回落、或互连类毛利率跌破 58%，则证伪本判断。",
+  "conviction": "high",
+  "evidence_status": "partial",
+  "source_refs": [
+    "ir_2026_signoff#delivery_cadence"
+  ],
+  "linked_targets": [
+    "rs://sh688008-montage/model/interconnect_bridge#assumption=q4_signoff_slip_pct",
+    "rs://sh688008-montage/doc/overview"
+  ],
+  "supersedes": null,
+  "revision_note": null,
+  "origin_thread_id": null,
+  "created_at": "2026-11-20T04:40:34.260596+00:00",
+  "updated_at": "2026-11-20T04:40:34.260596+00:00"
+}

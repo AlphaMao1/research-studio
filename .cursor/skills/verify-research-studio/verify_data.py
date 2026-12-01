@@ -316,7 +316,10 @@ def main():
                 [
                     sys._base_executable,
                     "-c",
-                    "import site, sys; site.addsitedir(sys.argv.pop(1)); from studio_core.cli import main; main()",
+                    (
+                        "import site, sys; site.addsitedir(sys.argv.pop(1)); "
+                        "from studio_core.cli import main; main()"
+                    ),
                     sysconfig.get_path("purelib"),
                     "serve",
                     "--port",

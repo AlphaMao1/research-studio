@@ -1,0 +1,14 @@
+{
+  "scenario_id": "commitment_overhang",
+  "title": "Bear Case: Price Compression & $901B Commitment Overhang",
+  "summary": "Rival model parity pushes annual price cuts to 22% while enterprise usage growth slows to 48%, testing fixed R&D and cloud commitment deleveraging.",
+  "overrides": {
+    "usage_growth_2027": 62.0,
+    "seat_growth_2027": 65.0,
+    "annual_price_cut": 20.0,
+    "seat_compute_intensity": 1.35,
+    "unit_inference_efficiency_gain": 16.0,
+    "rd_annual_growth_rate": 23.0,
+    "exit_nopat_multiple_2030": 18.0
+  }
+}

@@ -338,7 +338,7 @@ def affected_scenarios(project, snapshot, before, after):
                 entry["title"] = spec["title"]
             overrides = spec.get("overrides", {})
             if not isinstance(overrides, dict):
-                raise ValueError("invalid_scenario_overrides")  # noqa: TRY004
+                raise ValueError("invalid_scenario_overrides")
         except (ValueError, WorkspaceError, OSError, RecursionError) as exc:
             entry["error"] = str(exc)
             continue

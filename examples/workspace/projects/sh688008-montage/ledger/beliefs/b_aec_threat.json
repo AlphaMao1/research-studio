@@ -1,0 +1,19 @@
+{
+  "belief_id": "b_aec_threat",
+  "title": "海外云厂 AEC 铜缆方案对板级 Retimer 颗数的替代可能被低估",
+  "kind": "hunch",
+  "statement": "目前基准模型假设 2026 年 AI 运力芯片出货 1,350 万颗，但一直怀疑北美头部云厂自研网卡 + AEC 有源铜缆会挤压 PCIe 5.0 Retimer 单机配比，需重点查证。",
+  "reasoning": "机柜内短距互连方案在功耗与成本上存在 AEC 替代路径。",
+  "falsifier": "若 8 卡/16 卡集群进入 PCIe 6.0 后信号衰减倒逼板级 Retimer 成为刚需，则该怀疑解除。",
+  "conviction": "medium",
+  "evidence_status": "unverified",
+  "source_refs": [],
+  "linked_targets": [
+    "rs://sh688008-montage/model/interconnect_bridge#assumption=retimer_shipments_2026"
+  ],
+  "supersedes": null,
+  "revision_note": null,
+  "origin_thread_id": null,
+  "created_at": "2026-11-20T04:40:34.304452+00:00",
+  "updated_at": "2026-11-20T04:40:34.304452+00:00"
+}

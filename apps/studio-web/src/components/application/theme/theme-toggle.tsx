@@ -8,6 +8,7 @@ import { RiMoonLine, RiSunLine } from "@remixicon/react";
 import { Switch as AriaSwitch } from "react-aria-components";
 import { SwitchTrack } from "@/components/base/switch/switch";
 import { cx } from "@/utils/cx";
+import { useI18n } from "@/lib/i18n";
 
 export type ThemeMode = "light" | "dark";
 
@@ -234,6 +235,7 @@ export function ThemeToggle({
   transitionDuration = THEME_TRANSITION_DURATION,
 }: ThemeToggleProps) {
   const localize = useTemplateCopy();
+  const { tr } = useI18n();
   const theme = useThemeMode();
   const dark = theme === "dark";
   const switchRef = useRef<HTMLLabelElement | null>(null);
@@ -254,8 +256,8 @@ export function ThemeToggle({
     const small = size === "small" && !glass;
     const sidebarSurface = appearance === "sidebar-segmented";
     const options = [
-      { mode: "light" as const, label: "切换浅色模式", Icon: RiSunLine },
-      { mode: "dark" as const, label: "切换深色模式", Icon: RiMoonLine },
+      { mode: "light" as const, label: tr("切换浅色模式", "Switch to light mode"), Icon: RiSunLine },
+      { mode: "dark" as const, label: tr("切换深色模式", "Switch to dark mode"), Icon: RiMoonLine },
     ];
 
     return localize((
@@ -303,7 +305,7 @@ export function ThemeToggle({
               type="button"
               aria-label={label}
               aria-pressed={selected}
-              title={mode === "light" ? "浅色模式" : "深色模式"}
+              title={mode === "light" ? tr("浅色模式", "Light mode") : tr("深色模式", "Dark mode")}
               onClick={(event) => {
                 if (selected) return;
                 const pointerOrigin =

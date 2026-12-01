@@ -2,6 +2,7 @@ import { useEffect, useId, useState, type FormEvent, type KeyboardEvent } from '
 import { RiDeleteBin6Line } from '@remixicon/react';
 import { cx } from '@/utils/cx';
 import type { AssumptionSpec, BeliefItem, ModelFormulaNode } from '../../api/types';
+import { useI18n } from '../../lib/i18n';
 import { Button, StudioDialog } from '../ui';
 
 function isImeConfirmEnter(event: KeyboardEvent): boolean {
@@ -33,6 +34,7 @@ export function AssumptionEditorDialog({
   onClose,
   onSave,
 }: AssumptionEditorDialogProps) {
+  const { tr } = useI18n();
   const baseId = useId();
   const [stanceKind, setStanceKind] = useState('working_assumption');
   const [rationale, setRationale] = useState('');
@@ -74,12 +76,12 @@ export function AssumptionEditorDialog({
       const parsedMin = Number(minVal);
       const parsedMax = Number(maxVal);
       if (!Number.isFinite(parsedMin) || !Number.isFinite(parsedMax) || parsedMin >= parsedMax) {
-        setRangeError('请输入合法区间，且下限必须严格小于上限');
+        setRangeError(tr('请输入合法区间，且下限必须严格小于上限', 'Enter a valid range where Min < Max.'));
         return;
       }
       const parsedStep = stepVal.trim() !== '' ? Number(stepVal) : undefined;
       if (parsedStep !== undefined && (!Number.isFinite(parsedStep) || parsedStep <= 0)) {
-        setRangeError('步长必须为正数');
+        setRangeError(tr('步长必须为正数', 'Step must be a positive number.'));
         return;
       }
       rangeHint = {
@@ -109,8 +111,8 @@ export function AssumptionEditorDialog({
     <StudioDialog
       open={open}
       onClose={onClose}
-      title={`编辑假设逻辑 · ${spec.label}`}
-      subtitle="维护假设的因果前提、证伪条件与关联认知判断"
+      title={`${tr('编辑假设逻辑', 'Edit Assumption Logic')} · ${spec.label}`}
+      subtitle={tr('维护假设的因果前提、证伪条件与关联认知判断', 'Maintain premise, falsifier, range bounds, and linked beliefs')}
       widthClass="max-w-xl"
     >
       <form onSubmit={handleSubmit} className="space-y-3.5">
@@ -119,7 +121,7 @@ export function AssumptionEditorDialog({
             htmlFor={`${baseId}-stance`}
             className="block text-caption-1-medium text-text-secondary"
           >
-            假设性质
+            {tr('假设性质', 'Assumption Stance')}
           </label>
           <select
             id={`${baseId}-stance`}
@@ -127,9 +129,9 @@ export function AssumptionEditorDialog({
             onChange={(e) => setStanceKind(e.target.value)}
             className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
           >
-            <option value="fact_bound">事实锚定（基于已披露事实/财报）</option>
-            <option value="working_assumption">工作假设（经营推演基准）</option>
-            <option value="judgment">主观判断（存在显著分歧，需重点跟踪）</option>
+            <option value="fact_bound">{tr('事实锚定（基于已披露事实/财报）', 'Fact-Bound (anchored to filings/data)')}</option>
+            <option value="working_assumption">{tr('工作假设（经营推演基准）', 'Working Assumption (operating baseline)')}</option>
+            <option value="judgment">{tr('主观判断（存在显著分歧，需重点跟踪）', 'Key Judgment (high debate / watch closely)')}</option>
           </select>
         </div>
 
@@ -138,14 +140,14 @@ export function AssumptionEditorDialog({
             htmlFor={`${baseId}-rationale`}
             className="block text-caption-1-medium text-text-secondary"
           >
-            逻辑依据
+            {tr('逻辑依据', 'Rationale')}
           </label>
           <textarea
             id={`${baseId}-rationale`}
             rows={2}
             value={rationale}
             onChange={(e) => setRationale(e.target.value)}
-            placeholder="为什么取当前数值区间？背后依赖什么经营事实？"
+            placeholder={tr('为什么取当前数值区间？背后依赖什么经营事实？', 'Why this range? What operating facts support it?')}
             className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
           />
         </div>
@@ -155,7 +157,7 @@ export function AssumptionEditorDialog({
             htmlFor={`${baseId}-mechanism`}
             className="block text-caption-1-medium text-text-secondary"
           >
-            因果传导机制（可选）
+            {tr('因果传导机制（可选）', 'Causal Mechanism (Optional)')}
           </label>
           <input
             id={`${baseId}-mechanism`}
@@ -163,7 +165,10 @@ export function AssumptionEditorDialog({
             value={mechanism}
             onChange={(e) => setMechanism(e.target.value)}
             onKeyDown={handleInputKeyDown}
-            placeholder="例如：8 卡服务器标配 8–16 颗 Retimer，受 AEC 铜缆方案边界制约"
+            placeholder={tr(
+              '例如：8 卡服务器标配 8–16 颗 Retimer，受 AEC 铜缆方案边界制约',
+              'e.g., Inference token cost drops via Trainium2/3 adoption and prompt caching',
+            )}
             className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
           />
         </div>
@@ -173,14 +178,17 @@ export function AssumptionEditorDialog({
             htmlFor={`${baseId}-falsifier`}
             className="block text-caption-1-medium text-text-secondary"
           >
-            证伪条件 / 失效边界
+            {tr('证伪条件 / 失效边界', 'Falsifier / Breakpoint')}
           </label>
           <textarea
             id={`${baseId}-falsifier`}
             rows={2}
             value={falsifier}
             onChange={(e) => setFalsifier(e.target.value)}
-            placeholder="出现什么行业或财报信号时，说明该假设前提不再成立？"
+            placeholder={tr(
+              '出现什么行业或财报信号时，说明该假设前提不再成立？',
+              'What concrete evidence or disclosure would invalidate this assumption?',
+            )}
             className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
           />
         </div>
@@ -188,12 +196,12 @@ export function AssumptionEditorDialog({
         {/* Range Hint */}
         <div>
           <span className="block text-caption-1-medium text-text-secondary">
-            合理推演区间（用于滑块与单因素区间影响扫描）
+            {tr('合理推演区间（用于滑块与单因素区间影响扫描）', 'Plausible Range (for sliders and tornado scan)')}
           </span>
           <div className="mt-1 grid grid-cols-3 gap-2.5">
             <div>
               <label htmlFor={`${baseId}-min`} className="block text-[11px] text-text-tertiary">
-                下限
+                {tr('下限', 'Min')}
               </label>
               <input
                 id={`${baseId}-min`}
@@ -208,7 +216,7 @@ export function AssumptionEditorDialog({
             </div>
             <div>
               <label htmlFor={`${baseId}-max`} className="block text-[11px] text-text-tertiary">
-                上限
+                {tr('上限', 'Max')}
               </label>
               <input
                 id={`${baseId}-max`}
@@ -223,7 +231,7 @@ export function AssumptionEditorDialog({
             </div>
             <div>
               <label htmlFor={`${baseId}-step`} className="block text-[11px] text-text-tertiary">
-                步长（可选）
+                {tr('步长（可选）', 'Step (Optional)')}
               </label>
               <input
                 id={`${baseId}-step`}
@@ -247,11 +255,14 @@ export function AssumptionEditorDialog({
         {/* Linked Beliefs Picker */}
         <div>
           <span className="block text-caption-1-medium text-text-secondary">
-            绑定认知判断（判断被质疑或修订时，将自动在此假设标红提醒）
+            {tr(
+              '绑定认知判断（判断被质疑或修订时，将自动在此假设标红提醒）',
+              'Link Beliefs (automatically raises alerts here when a belief is revised or contested)',
+            )}
           </span>
           {activeBeliefs.length === 0 ? (
             <p className="mt-1 text-caption-2-regular text-text-tertiary">
-              当前项目尚未记录认知判断，可先在「认知」页添加。
+              {tr('当前项目尚未记录认知判断，可先在「认知」页添加。', 'No beliefs recorded yet. Add one in the Beliefs surface first.')}
             </p>
           ) : (
             <div className="mt-1.5 flex max-h-32 flex-wrap gap-1.5 overflow-y-auto rounded-xl bg-background-secondary-default/50 p-2">
@@ -280,10 +291,10 @@ export function AssumptionEditorDialog({
 
         <div className="flex justify-end gap-2 pt-2">
           <Button variant="ghost" onPress={onClose}>
-            取消
+            {tr('取消', 'Cancel')}
           </Button>
           <Button type="submit" variant="primary" loading={saving}>
-            保存假设逻辑
+            {tr('保存假设逻辑', 'Save Logic')}
           </Button>
         </div>
       </form>
@@ -322,6 +333,7 @@ export function QualitativeNodeDialog({
   onSave,
   onDelete,
 }: QualitativeNodeDialogProps) {
+  const { tr } = useI18n();
   const baseId = useId();
   const [label, setLabel] = useState('');
   const [mechanism, setMechanism] = useState('');
@@ -352,7 +364,7 @@ export function QualitativeNodeDialog({
     e.preventDefault();
     const cleanLabel = label.trim();
     if (!cleanLabel) {
-      setLabelError('请填写定性骨架节点的名称');
+      setLabelError(tr('请填写定性骨架节点的名称', 'Please enter a name for the qualitative node.'));
       return;
     }
     setLabelError('');
@@ -374,8 +386,15 @@ export function QualitativeNodeDialog({
     <StudioDialog
       open={open}
       onClose={onClose}
-      title={editingNode ? `编辑定性骨架 · ${editingNode.label || ''}` : '新增定性因果骨架节点'}
-      subtitle="在尚未量化成数学公式之前，先把关键竞争变量、行业约束或结构风险放进因果图谱"
+      title={
+        editingNode
+          ? `${tr('编辑定性骨架', 'Edit Qualitative Node')} · ${editingNode.label || ''}`
+          : tr('新增定性因果骨架节点', 'Add Qualitative Causal Node')
+      }
+      subtitle={tr(
+        '在尚未量化成数学公式之前，先把关键竞争变量、行业约束或结构风险放进因果图谱',
+        'Place key competitive forces, constraints, or structural risks into the causal graph before quantifying them',
+      )}
       widthClass="max-w-xl"
     >
       <form onSubmit={handleSubmit} className="space-y-3.5">
@@ -384,7 +403,7 @@ export function QualitativeNodeDialog({
             htmlFor={`${baseId}-label`}
             className="block text-caption-1-medium text-text-secondary"
           >
-            节点名称
+            {tr('节点名称', 'Node Name')}
           </label>
           <input
             id={`${baseId}-label`}
@@ -400,7 +419,10 @@ export function QualitativeNodeDialog({
             }}
             aria-invalid={labelError ? 'true' : 'false'}
             aria-describedby={labelError ? `${baseId}-label-err` : undefined}
-            placeholder="例如：AEC 有源铜缆替代边界 / 云厂商自研方案导入节奏"
+            placeholder={tr(
+              '例如：AEC 有源铜缆替代边界 / 云厂商自研方案导入节奏',
+              'e.g., AWS Bedrock Distribution Lock-In / Open-Weight Price Compression',
+            )}
             className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none user-invalid:border-rose-500"
           />
           {labelError && (
@@ -419,14 +441,17 @@ export function QualitativeNodeDialog({
             htmlFor={`${baseId}-mech`}
             className="block text-caption-1-medium text-text-secondary"
           >
-            因果机制说明
+            {tr('因果机制说明', 'Causal Mechanism')}
           </label>
           <textarea
             id={`${baseId}-mech`}
             rows={2}
             value={mechanism}
             onChange={(e) => setMechanism(e.target.value)}
-            placeholder="描述该定性变量如何影响下游经营假设或收入驱动"
+            placeholder={tr(
+              '描述该定性变量如何影响下游经营假设或收入驱动',
+              'Describe how this qualitative factor transmits to downstream assumptions or revenue drivers',
+            )}
             className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
           />
         </div>
@@ -436,7 +461,7 @@ export function QualitativeNodeDialog({
             htmlFor={`${baseId}-q`}
             className="block text-caption-1-medium text-text-secondary"
           >
-            待量化 / 待查证问题
+            {tr('待量化 / 待查证问题', 'Open Question to Quantify')}
           </label>
           <input
             id={`${baseId}-q`}
@@ -446,7 +471,10 @@ export function QualitativeNodeDialog({
             onKeyDown={(e) => {
               if (e.key === 'Enter' && isImeConfirmEnter(e)) e.preventDefault();
             }}
-            placeholder="例如：需查清 AEC 在北美头部云厂机柜内短距互连的实际渗透率"
+            placeholder={tr(
+              '例如：需查清 AEC 在北美头部云厂机柜内短距互连的实际渗透率',
+              'e.g., What share of enterprise API volume is protected by prompt caching & workflow lock-in?',
+            )}
             className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
           />
         </div>
@@ -454,7 +482,10 @@ export function QualitativeNodeDialog({
         {/* Affects Downstream Targets */}
         <div>
           <span className="block text-caption-1-medium text-text-secondary">
-            影响下游假设或节点（在图谱中以紫色虚线连向目标）
+            {tr(
+              '影响下游假设或节点（在图谱中以紫色虚线连向目标）',
+              'Downstream Targets Affected (rendered as dashed violet links)',
+            )}
           </span>
           <div className="mt-1.5 flex max-h-28 flex-wrap gap-1.5 overflow-y-auto rounded-xl bg-background-secondary-default/50 p-2">
             {availableAffects
@@ -485,7 +516,7 @@ export function QualitativeNodeDialog({
         {availableUpstream.length > 0 && (
           <div>
             <span className="block text-caption-1-medium text-text-secondary">
-              上游触发因素（可选）
+              {tr('上游触发因素（可选）', 'Upstream Triggers (Optional)')}
             </span>
             <div className="mt-1.5 flex max-h-24 flex-wrap gap-1.5 overflow-y-auto rounded-xl bg-background-secondary-default/50 p-2">
               {availableUpstream
@@ -517,7 +548,7 @@ export function QualitativeNodeDialog({
         {activeBeliefs.length > 0 && (
           <div>
             <span className="block text-caption-1-medium text-text-secondary">
-              关联认知判断（可选）
+              {tr('关联认知判断（可选）', 'Linked Beliefs (Optional)')}
             </span>
             <div className="mt-1.5 flex max-h-24 flex-wrap gap-1.5 overflow-y-auto rounded-xl bg-background-secondary-default/50 p-2">
               {activeBeliefs.map((b) => {
@@ -552,16 +583,18 @@ export function QualitativeNodeDialog({
                 icon={<RiDeleteBin6Line className="size-3.5 text-rose-500" />}
                 onPress={() => onDelete(editingNode.id)}
               >
-                <span className="text-rose-600 dark:text-rose-400">删除骨架</span>
+                <span className="text-rose-600 dark:text-rose-400">
+                  {tr('删除骨架', 'Delete Node')}
+                </span>
               </Button>
             )}
           </div>
           <div className="flex items-center gap-2">
             <Button variant="ghost" onPress={onClose}>
-              取消
+              {tr('取消', 'Cancel')}
             </Button>
             <Button type="submit" variant="primary" loading={saving}>
-              {editingNode ? '保存修改' : '加入因果图谱'}
+              {editingNode ? tr('保存修改', 'Save Changes') : tr('加入因果图谱', 'Add to Graph')}
             </Button>
           </div>
         </div>

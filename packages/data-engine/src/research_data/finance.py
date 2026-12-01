@@ -299,7 +299,7 @@ def _ttm(quarters, halves, annuals):
             result[row["period_end"]] = _derived(
                 row, "TTM", row["fiscal_period"], None, [(1, row)], "period_gap"
             )
-    for year, full in annuals.items():
+    for full in annuals.values():
         result[full["period_end"]] = _derived(full, "TTM", "FY", full["period_start"], [(1, full)])
     for (year, half_number), half in halves.items():
         if half_number != 1:

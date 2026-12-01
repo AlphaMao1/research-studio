@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { scaleBand, scaleLinear } from 'd3-scale';
 import { curveMonotoneX, line as d3Line } from 'd3-shape';
 import { formatValue } from '../../lib/format';
+import { useI18n } from '../../lib/i18n';
 
 export interface SeriesItem {
   key: string;
@@ -29,10 +30,10 @@ interface SeriesBarLineChartProps {
 }
 
 const SERIES_PALETTE = [
-  { base: '#2563eb', top: '#3b82f6', soft: 'rgb(37 99 235 / 0.17)' },
-  { base: '#10b981', top: '#34d399', soft: 'rgb(16 185 129 / 0.17)' },
-  { base: '#8b5cf6', top: '#a78bfa', soft: 'rgb(139 92 246 / 0.17)' },
-  { base: '#06b6d4', top: '#22d3ee', soft: 'rgb(6 182 212 / 0.17)' },
+  { base: 'var(--chart-series-1)', top: '#2ca0b5', soft: 'color-mix(in oklab, var(--chart-series-1) 16%, transparent)' },
+  { base: 'var(--chart-series-2)', top: '#34d399', soft: 'color-mix(in oklab, var(--chart-series-2) 16%, transparent)' },
+  { base: 'var(--chart-series-3)', top: '#f59e0b', soft: 'color-mix(in oklab, var(--chart-series-3) 18%, transparent)' },
+  { base: 'var(--chart-series-4)', top: '#818cf8', soft: 'color-mix(in oklab, var(--chart-series-4) 16%, transparent)' },
 ];
 
 export function SeriesBarLineChart({
@@ -48,6 +49,7 @@ export function SeriesBarLineChart({
   referenceLines = [],
   height = 286,
 }: SeriesBarLineChartProps) {
+  const { tr } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(680);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
@@ -79,8 +81,20 @@ export function SeriesBarLineChart({
 
   const barSeries = series.filter((s) => (s.kind ?? 'bar') === 'bar');
   const lineSeries = series.filter((s) => s.kind === 'line');
+  const hasDistinctLineAxis = useMemo(
+    () =>
+      barSeries.length > 0 &&
+      lineSeries.length > 0 &&
+      lineSeries.some(
+        (ls) =>
+          (ls.unit && ls.unit !== unit) ||
+          (ls.currency && ls.currency !== currency) ||
+          (ls.scale && ls.scale !== scale),
+      ),
+    [barSeries.length, lineSeries, unit, currency, scale],
+  );
 
-  const margin = { top: 36, right: lineSeries.length > 0 ? 52 : 16, bottom: 34, left: 56 };
+  const margin = { top: 36, right: hasDistinctLineAxis ? 52 : 16, bottom: 34, left: 56 };
   const innerW = Math.max(120, width - margin.left - margin.right);
   const innerH = Math.max(100, height - margin.top - margin.bottom);
 
@@ -89,7 +103,7 @@ export function SeriesBarLineChart({
     [xLabels, innerW],
   );
 
-  const primaryItems = barSeries.length > 0 ? barSeries : lineSeries;
+  const primaryItems = hasDistinctLineAxis ? barSeries : series;
 
   const [yMin, yMax] = useMemo(() => {
     let minVal = 0;
@@ -131,7 +145,7 @@ export function SeriesBarLineChart({
   );
 
   const secondaryScale = useMemo(() => {
-    if (!barSeries.length || !lineSeries.length) return yScale;
+    if (!hasDistinctLineAxis) return yScale;
     let lo = 0;
     let hi = 0;
     for (const r of orderedRows) {
@@ -148,7 +162,7 @@ export function SeriesBarLineChart({
       .domain([lo < 0 ? lo * 1.15 : 0, hi * 1.18])
       .nice(4)
       .range([innerH, 0]);
-  }, [barSeries.length, lineSeries, orderedRows, innerH, yScale]);
+  }, [hasDistinctLineAxis, lineSeries, orderedRows, innerH, yScale]);
 
   const yTicks = yScale.ticks(4);
   const zeroY = yScale(0);
@@ -193,10 +207,22 @@ export function SeriesBarLineChart({
       <svg width={width} height={height} className="block overflow-visible">
         <defs>
           {SERIES_PALETTE.map((pal, idx) => (
-            <linearGradient key={idx} id={`${gradPrefix}-bar-${idx}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={pal.top} />
-              <stop offset="100%" stopColor={pal.base} />
-            </linearGradient>
+            <g key={idx}>
+              <linearGradient id={`${gradPrefix}-bar-${idx}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={pal.top} />
+                <stop offset="100%" stopColor={pal.base} />
+              </linearGradient>
+              <pattern
+                id={`${gradPrefix}-hatch-${idx}`}
+                width="7"
+                height="7"
+                patternUnits="userSpaceOnUse"
+                patternTransform="rotate(42)"
+              >
+                <rect width="7" height="7" fill={pal.soft} />
+                <line x1="0" y1="0" x2="0" y2="7" stroke={pal.base} strokeOpacity="0.22" strokeWidth="2" />
+              </pattern>
+            </g>
           ))}
         </defs>
 
@@ -243,7 +269,7 @@ export function SeriesBarLineChart({
                 y={2}
                 className="fill-[var(--ink-tertiary)] text-[10.5px] font-medium"
               >
-                预测 →
+                {tr('预测 →', 'Forecast →')}
               </text>
             </g>
           )}
@@ -352,9 +378,13 @@ export function SeriesBarLineChart({
                         x={bx}
                         width={subBw}
                         rx={6}
-                        fill={isForecast ? pal.soft : `url(#${gradPrefix}-bar-${seriesIndex % SERIES_PALETTE.length})`}
+                        fill={
+                          isForecast
+                            ? `url(#${gradPrefix}-hatch-${seriesIndex % SERIES_PALETTE.length})`
+                            : `url(#${gradPrefix}-bar-${seriesIndex % SERIES_PALETTE.length})`
+                        }
                         stroke={isForecast ? pal.base : 'none'}
-                        strokeOpacity={isForecast ? 0.35 : 0}
+                        strokeOpacity={isForecast ? 0.38 : 0}
                         strokeWidth={isForecast ? 1 : 0}
                       />
                       {/* Crisp solid top accent cap on forecast bars */}
@@ -483,7 +513,7 @@ export function SeriesBarLineChart({
             <span>{xLabels[hoverIdx]}</span>
             {actualIndex >= 0 && hoverIdx > actualIndex && (
               <span className="rounded-full bg-accent-100 px-1.5 py-0 text-caption-2-medium text-accent-700 dark:bg-accent-950 dark:text-accent-300">
-                预测
+                {tr('预测', 'Forecast')}
               </span>
             )}
           </div>

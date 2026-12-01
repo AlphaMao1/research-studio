@@ -1,0 +1,29 @@
+{
+  "subject": "HK.00700",
+  "dataset": "actions",
+  "data_version": "3ddd3637d1a053dad4954b8f0dcb218a5afdb30ead2c482d4157c7ed0f3f4be1",
+  "partitions": [
+    {
+      "path": "actions/HK.00700/3ddd3637d1a053dad4954b8f0dcb218a5afdb30ead2c482d4157c7ed0f3f4be1.parquet",
+      "sha256": "3ddd3637d1a053dad4954b8f0dcb218a5afdb30ead2c482d4157c7ed0f3f4be1"
+    }
+  ],
+  "previous_partitions": [],
+  "coverage": {
+    "from": "2025-01-02",
+    "through": "2026-11-19"
+  },
+  "checks": {
+    "actions": {
+      "windows": [
+        [
+          "2025-01-01",
+          "2026-11-19"
+        ]
+      ],
+      "checked_at": "2026-11-19T10:56:37.784128+00:00"
+    }
+  },
+  "missing": [],
+  "last_checked_at": "2026-11-19T10:56:37.784128+00:00"
+}

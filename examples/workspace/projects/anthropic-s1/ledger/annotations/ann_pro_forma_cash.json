@@ -1,0 +1,13 @@
+{
+  "annotation_id": "ann_pro_forma_cash",
+  "target_uri": "rs://anthropic-s1/doc/s1_operating_thesis",
+  "target_label": "Anthropic (NASDAQ: ANT) Post-IPO Thesis",
+  "quote": "Pro Forma As Adjusted Cash $232.351B less $109.742B Notes = $122.609B Net Cash",
+  "body": "Use Form 424B4 P.131 Pro Forma As Adjusted balances ($232.351B cash & ST investments minus $109.742B remaining convertible notes = $122.609B net cash across 13.220B issued shares, or ~$9.27/share). Both the $81.34B base IPO and the $26.0B Class N private placement are already reflected inside that figure.",
+  "intent": "note",
+  "status": "active",
+  "addressed_by_thread": null,
+  "response_summary": null,
+  "created_at": "2026-11-25T22:15:00+00:00",
+  "updated_at": "2026-11-25T22:15:00+00:00"
+}

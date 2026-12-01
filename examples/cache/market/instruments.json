@@ -1,0 +1,6065 @@
+[
+  {
+    "instrument_id": "CN.BJ.920931",
+    "issuer_id": "CN.BJ.920931",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "无锡鼎邦",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "872931",
+        "valid_from": "2024-04-08",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920931",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920123",
+    "issuer_id": "CN.BJ.920123",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "芭薇股份",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "837023",
+        "valid_from": "2024-03-29",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920123",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920438",
+    "issuer_id": "CN.BJ.920438",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "戈碧迦",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "835438",
+        "valid_from": "2024-03-25",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920438",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920706",
+    "issuer_id": "CN.BJ.920706",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "铁拓机械",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "873706",
+        "valid_from": "2024-03-08",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920706",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920656",
+    "issuer_id": "CN.BJ.920656",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "海昇药业",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "870656",
+        "valid_from": "2024-02-02",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920656",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920496",
+    "issuer_id": "CN.BJ.920496",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "许昌智能",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "831396",
+        "valid_from": "2024-01-26",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920496",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920403",
+    "issuer_id": "CN.BJ.920403",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "康农种业",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "837403",
+        "valid_from": "2024-01-18",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920403",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920806",
+    "issuer_id": "CN.BJ.920806",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "云星宇",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "873806",
+        "valid_from": "2024-01-11",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920806",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920690",
+    "issuer_id": "CN.BJ.920690",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "捷众科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "873690",
+        "valid_from": "2024-01-05",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920690",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920363",
+    "issuer_id": "CN.BJ.920363",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "莱赛激光",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "871263",
+        "valid_from": "2023-12-28",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920363",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920061",
+    "issuer_id": "CN.BJ.920061",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "西磁科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "836961",
+        "valid_from": "2023-12-21",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920061",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920284",
+    "issuer_id": "CN.BJ.920284",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "灵鸽科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "833284",
+        "valid_from": "2023-12-19",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920284",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920375",
+    "issuer_id": "CN.BJ.920375",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "派诺科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "831175",
+        "valid_from": "2023-12-14",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920375",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920547",
+    "issuer_id": "CN.BJ.920547",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "无锡晶海",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "836547",
+        "valid_from": "2023-12-12",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920547",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920703",
+    "issuer_id": "CN.BJ.920703",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "广厦环能",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "873703",
+        "valid_from": "2023-12-05",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920703",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920579",
+    "issuer_id": "CN.BJ.920579",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "机科股份",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "835579",
+        "valid_from": "2023-11-30",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920579",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920570",
+    "issuer_id": "CN.BJ.920570",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "坤博精工",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "873570",
+        "valid_from": "2023-11-23",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920570",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920522",
+    "issuer_id": "CN.BJ.920522",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "纳科诺尔",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "832522",
+        "valid_from": "2023-11-16",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920522",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920132",
+    "issuer_id": "CN.BJ.920132",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "泰鹏智能",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "873132",
+        "valid_from": "2023-11-16",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920132",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920679",
+    "issuer_id": "CN.BJ.920679",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "前进科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "873679",
+        "valid_from": "2023-11-10",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920679",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920833",
+    "issuer_id": "CN.BJ.920833",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "美心翼申",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "873833",
+        "valid_from": "2023-11-08",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920833",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920130",
+    "issuer_id": "CN.BJ.920130",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "立方控股",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "833030",
+        "valid_from": "2023-11-02",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920130",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920493",
+    "issuer_id": "CN.BJ.920493",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "并行科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "839493",
+        "valid_from": "2023-11-01",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920493",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920693",
+    "issuer_id": "CN.BJ.920693",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "阿为特",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "873693",
+        "valid_from": "2023-10-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920693",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920026",
+    "issuer_id": "CN.BJ.920026",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "卓兆点胶",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "873726",
+        "valid_from": "2023-10-19",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920026",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920786",
+    "issuer_id": "CN.BJ.920786",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "骑士乳业",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "832786",
+        "valid_from": "2023-10-13",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920786",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920978",
+    "issuer_id": "CN.BJ.920978",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "开特股份",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "832978",
+        "valid_from": "2023-09-28",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920978",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920665",
+    "issuer_id": "CN.BJ.920665",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "科强股份",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "873665",
+        "valid_from": "2023-09-26",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920665",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920469",
+    "issuer_id": "CN.BJ.920469",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "富恒新材",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "832469",
+        "valid_from": "2023-09-18",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920469",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920519",
+    "issuer_id": "CN.BJ.920519",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "万德股份",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "836419",
+        "valid_from": "2023-09-15",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920519",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920627",
+    "issuer_id": "CN.BJ.920627",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "力王股份",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "831627",
+        "valid_from": "2023-09-07",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920627",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920976",
+    "issuer_id": "CN.BJ.920976",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "视声智能",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "870976",
+        "valid_from": "2023-09-01",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920976",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920953",
+    "issuer_id": "CN.BJ.920953",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "国子软件",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "872953",
+        "valid_from": "2023-08-23",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920953",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920274",
+    "issuer_id": "CN.BJ.920274",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "宏裕包材",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "837174",
+        "valid_from": "2023-08-18",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920274",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920504",
+    "issuer_id": "CN.BJ.920504",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "博迅生物",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "836504",
+        "valid_from": "2023-08-17",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920504",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920748",
+    "issuer_id": "CN.BJ.920748",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "路桥信息",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "837748",
+        "valid_from": "2023-08-16",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920748",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920058",
+    "issuer_id": "CN.BJ.920058",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "华洋赛车",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "834058",
+        "valid_from": "2023-08-10",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920058",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920926",
+    "issuer_id": "CN.BJ.920926",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "鸿智科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "870726",
+        "valid_from": "2023-08-08",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920926",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920982",
+    "issuer_id": "CN.BJ.920982",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "锦波生物",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "832982",
+        "valid_from": "2023-07-20",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920982",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920701",
+    "issuer_id": "CN.BJ.920701",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "豪声电子",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "838701",
+        "valid_from": "2023-07-19",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920701",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920751",
+    "issuer_id": "CN.BJ.920751",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "惠同新材",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "833751",
+        "valid_from": "2023-07-17",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920751",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920576",
+    "issuer_id": "CN.BJ.920576",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "天力复合",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "873576",
+        "valid_from": "2023-07-12",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920576",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920592",
+    "issuer_id": "CN.BJ.920592",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "华信永道",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "837592",
+        "valid_from": "2023-07-10",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920592",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920717",
+    "issuer_id": "CN.BJ.920717",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "瑞星股份",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "836717",
+        "valid_from": "2023-07-03",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920717",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920175",
+    "issuer_id": "CN.BJ.920175",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "东方碳素",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "832175",
+        "valid_from": "2023-06-30",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920175",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920208",
+    "issuer_id": "CN.BJ.920208",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "青矩技术",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "836208",
+        "valid_from": "2023-06-29",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920208",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920651",
+    "issuer_id": "CN.BJ.920651",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "天罡股份",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "832651",
+        "valid_from": "2023-06-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920651",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920455",
+    "issuer_id": "CN.BJ.920455",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "汇隆活塞",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "833455",
+        "valid_from": "2023-06-21",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920455",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920221",
+    "issuer_id": "CN.BJ.920221",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "易实精密",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "836221",
+        "valid_from": "2023-06-08",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920221",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920779",
+    "issuer_id": "CN.BJ.920779",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "武汉蓝电",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "830779",
+        "valid_from": "2023-06-01",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920779",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920017",
+    "issuer_id": "CN.BJ.920017",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "星昊医药",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "430017",
+        "valid_from": "2023-05-31",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920017",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920719",
+    "issuer_id": "CN.BJ.920719",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "宁新新材",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "839719",
+        "valid_from": "2023-05-26",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920719",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920471",
+    "issuer_id": "CN.BJ.920471",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "美邦科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "832471",
+        "valid_from": "2023-05-25",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920471",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920006",
+    "issuer_id": "CN.BJ.920006",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "晟楠科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "837006",
+        "valid_from": "2023-05-18",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920006",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920837",
+    "issuer_id": "CN.BJ.920837",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "华原股份",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "838837",
+        "valid_from": "2023-05-15",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920837",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920578",
+    "issuer_id": "CN.BJ.920578",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "巨能股份",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "871478",
+        "valid_from": "2023-05-12",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920578",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920699",
+    "issuer_id": "CN.BJ.920699",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "海达尔",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "836699",
+        "valid_from": "2023-05-09",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920699",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920394",
+    "issuer_id": "CN.BJ.920394",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "民士达",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "833394",
+        "valid_from": "2023-04-25",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920394",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920694",
+    "issuer_id": "CN.BJ.920694",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "中裕科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "871694",
+        "valid_from": "2023-04-24",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920694",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920896",
+    "issuer_id": "CN.BJ.920896",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "旺成科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "830896",
+        "valid_from": "2023-04-19",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920896",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920304",
+    "issuer_id": "CN.BJ.920304",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "迪尔化工",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "831304",
+        "valid_from": "2023-04-18",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920304",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920593",
+    "issuer_id": "CN.BJ.920593",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "鼎智科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "873593",
+        "valid_from": "2023-04-13",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920593",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920895",
+    "issuer_id": "CN.BJ.920895",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "花溪科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "872895",
+        "valid_from": "2023-04-06",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920895",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920261",
+    "issuer_id": "CN.BJ.920261",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "一诺威",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "834261",
+        "valid_from": "2023-04-03",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920261",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920792",
+    "issuer_id": "CN.BJ.920792",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "东和新材",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "839792",
+        "valid_from": "2023-03-30",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920792",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920809",
+    "issuer_id": "CN.BJ.920809",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "安达科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "830809",
+        "valid_from": "2023-03-23",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920809",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920556",
+    "issuer_id": "CN.BJ.920556",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "雅达股份",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "430556",
+        "valid_from": "2023-03-17",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920556",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920663",
+    "issuer_id": "CN.BJ.920663",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "明阳科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "837663",
+        "valid_from": "2023-03-15",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920663",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920575",
+    "issuer_id": "CN.BJ.920575",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "康乐卫士",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "833575",
+        "valid_from": "2023-03-15",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920575",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920057",
+    "issuer_id": "CN.BJ.920057",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "百甲科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "835857",
+        "valid_from": "2023-03-14",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920057",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920541",
+    "issuer_id": "CN.BJ.920541",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "铁大科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "872541",
+        "valid_from": "2023-03-10",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920541",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920974",
+    "issuer_id": "CN.BJ.920974",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "凯大催化",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "830974",
+        "valid_from": "2023-03-08",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920974",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920422",
+    "issuer_id": "CN.BJ.920422",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "润普食品",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "836422",
+        "valid_from": "2023-03-01",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920422",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920770",
+    "issuer_id": "CN.BJ.920770",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "艾能聚",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "834770",
+        "valid_from": "2023-02-28",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920770",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920478",
+    "issuer_id": "CN.BJ.920478",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "峆一药业",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "430478",
+        "valid_from": "2023-02-23",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920478",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920906",
+    "issuer_id": "CN.BJ.920906",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "舜宇精工",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "831906",
+        "valid_from": "2023-02-22",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920906",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920273",
+    "issuer_id": "CN.BJ.920273",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "一致魔芋",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "839273",
+        "valid_from": "2023-02-21",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920273",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920249",
+    "issuer_id": "CN.BJ.920249",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "利尔达",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "832149",
+        "valid_from": "2023-02-17",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920249",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920407",
+    "issuer_id": "CN.BJ.920407",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "驰诚股份",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "834407",
+        "valid_from": "2023-02-16",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920407",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920367",
+    "issuer_id": "CN.BJ.920367",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "新赣江",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "873167",
+        "valid_from": "2023-02-09",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920367",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920802",
+    "issuer_id": "CN.BJ.920802",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "保丽洁",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "832802",
+        "valid_from": "2023-02-06",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920802",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920023",
+    "issuer_id": "CN.BJ.920023",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "田野股份",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "832023",
+        "valid_from": "2023-02-02",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920023",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920425",
+    "issuer_id": "CN.BJ.920425",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "乐创技术",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "430425",
+        "valid_from": "2023-01-30",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920425",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920252",
+    "issuer_id": "CN.BJ.920252",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "天宏锂电",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "873152",
+        "valid_from": "2023-01-19",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920252",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920371",
+    "issuer_id": "CN.BJ.920371",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "欧福蛋业",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "839371",
+        "valid_from": "2023-01-18",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920371",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920950",
+    "issuer_id": "CN.BJ.920950",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "迅安科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "834950",
+        "valid_from": "2023-01-11",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920950",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920392",
+    "issuer_id": "CN.BJ.920392",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "佳合科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "872392",
+        "valid_from": "2022-12-30",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920392",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920262",
+    "issuer_id": "CN.BJ.920262",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "太湖雪",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "838262",
+        "valid_from": "2022-12-30",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920262",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920195",
+    "issuer_id": "CN.BJ.920195",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "三祥科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "831195",
+        "valid_from": "2022-12-30",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920195",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920855",
+    "issuer_id": "CN.BJ.920855",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "浙江大农",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "831855",
+        "valid_from": "2022-12-29",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920855",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920351",
+    "issuer_id": "CN.BJ.920351",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "华光源海",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "872351",
+        "valid_from": "2022-12-29",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920351",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920227",
+    "issuer_id": "CN.BJ.920227",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "美登科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "838227",
+        "valid_from": "2022-12-28",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920227",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920001",
+    "issuer_id": "CN.BJ.920001",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "纬达光电",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "873001",
+        "valid_from": "2022-12-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920001",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920781",
+    "issuer_id": "CN.BJ.920781",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "瑞奇智造",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "833781",
+        "valid_from": "2022-12-26",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920781",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920247",
+    "issuer_id": "CN.BJ.920247",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "华密新材",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "836247",
+        "valid_from": "2022-12-23",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920247",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920190",
+    "issuer_id": "CN.BJ.920190",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "雷神科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "872190",
+        "valid_from": "2022-12-23",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920190",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920718",
+    "issuer_id": "CN.BJ.920718",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "合肥高科",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "430718",
+        "valid_from": "2022-12-22",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920718",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920526",
+    "issuer_id": "CN.BJ.920526",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "凯华材料",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "831526",
+        "valid_from": "2022-12-22",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920526",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920505",
+    "issuer_id": "CN.BJ.920505",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "九菱科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "873305",
+        "valid_from": "2022-12-21",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920505",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920033",
+    "issuer_id": "CN.BJ.920033",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "康普化学",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "834033",
+        "valid_from": "2022-12-21",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920033",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920879",
+    "issuer_id": "CN.BJ.920879",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "基康技术",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "830879",
+        "valid_from": "2022-12-20",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920879",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920807",
+    "issuer_id": "CN.BJ.920807",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "奔朗新材",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "836807",
+        "valid_from": "2022-12-20",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920807",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920810",
+    "issuer_id": "CN.BJ.920810",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "春光智能",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "838810",
+        "valid_from": "2022-12-16",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920810",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920608",
+    "issuer_id": "CN.BJ.920608",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "丰安股份",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "870508",
+        "valid_from": "2022-12-16",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920608",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920429",
+    "issuer_id": "CN.BJ.920429",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "康比特",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "833429",
+        "valid_from": "2022-12-15",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920429",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920571",
+    "issuer_id": "CN.BJ.920571",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "国航远洋",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "833171",
+        "valid_from": "2022-12-15",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920571",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920957",
+    "issuer_id": "CN.BJ.920957",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "汉维科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "836957",
+        "valid_from": "2022-12-14",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920957",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920075",
+    "issuer_id": "CN.BJ.920075",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "柏星龙",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "833075",
+        "valid_from": "2022-12-14",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920075",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920014",
+    "issuer_id": "CN.BJ.920014",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "特瑞斯",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "834014",
+        "valid_from": "2022-12-13",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920014",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920414",
+    "issuer_id": "CN.BJ.920414",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "欧普泰",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "836414",
+        "valid_from": "2022-12-12",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920414",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920866",
+    "issuer_id": "CN.BJ.920866",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "绿亨科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "870866",
+        "valid_from": "2022-12-09",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920866",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920230",
+    "issuer_id": "CN.BJ.920230",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "欧康医药",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "833230",
+        "valid_from": "2022-12-09",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920230",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920942",
+    "issuer_id": "CN.BJ.920942",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "恒立钻具",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "836942",
+        "valid_from": "2022-12-08",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920942",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920300",
+    "issuer_id": "CN.BJ.920300",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "辰光医疗",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "430300",
+        "valid_from": "2022-12-07",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920300",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920087",
+    "issuer_id": "CN.BJ.920087",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "秋乐种业",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "831087",
+        "valid_from": "2022-12-07",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920087",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920110",
+    "issuer_id": "CN.BJ.920110",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "雷特科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "832110",
+        "valid_from": "2022-12-06",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920110",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920641",
+    "issuer_id": "CN.BJ.920641",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "格利尔",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "831641",
+        "valid_from": "2022-12-02",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920641",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920199",
+    "issuer_id": "CN.BJ.920199",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "倍益康",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "870199",
+        "valid_from": "2022-12-01",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920199",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920374",
+    "issuer_id": "CN.BJ.920374",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "云里物里",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "872374",
+        "valid_from": "2022-11-29",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920374",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920662",
+    "issuer_id": "CN.BJ.920662",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "方盛股份",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "832662",
+        "valid_from": "2022-11-28",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920662",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920237",
+    "issuer_id": "CN.BJ.920237",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "力佳科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "835237",
+        "valid_from": "2022-11-25",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920237",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920634",
+    "issuer_id": "CN.BJ.920634",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "新威凌",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "871634",
+        "valid_from": "2022-11-24",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920634",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920808",
+    "issuer_id": "CN.BJ.920808",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "曙光数创",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "872808",
+        "valid_from": "2022-11-18",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920808",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920357",
+    "issuer_id": "CN.BJ.920357",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "雅葆轩",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "870357",
+        "valid_from": "2022-11-18",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920357",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920339",
+    "issuer_id": "CN.BJ.920339",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "恒太照明",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "873339",
+        "valid_from": "2022-11-17",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920339",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920914",
+    "issuer_id": "CN.BJ.920914",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "远航精密",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "833914",
+        "valid_from": "2022-11-11",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920914",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920876",
+    "issuer_id": "CN.BJ.920876",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "慧为智能",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "832876",
+        "valid_from": "2022-11-09",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920876",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920753",
+    "issuer_id": "CN.BJ.920753",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "天纺标",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "871753",
+        "valid_from": "2022-10-31",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920753",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920139",
+    "issuer_id": "CN.BJ.920139",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "华岭股份",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "430139",
+        "valid_from": "2022-10-28",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920139",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920527",
+    "issuer_id": "CN.BJ.920527",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "夜光明",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "873527",
+        "valid_from": "2022-10-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920527",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920992",
+    "issuer_id": "CN.BJ.920992",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "中科美菱",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "835892",
+        "valid_from": "2022-10-18",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920992",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920476",
+    "issuer_id": "CN.BJ.920476",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "海能技术",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "430476",
+        "valid_from": "2022-10-14",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920476",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920046",
+    "issuer_id": "CN.BJ.920046",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "亿能电力",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "837046",
+        "valid_from": "2022-10-13",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920046",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920685",
+    "issuer_id": "CN.BJ.920685",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "新芝生物",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "430685",
+        "valid_from": "2022-10-10",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920685",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920402",
+    "issuer_id": "CN.BJ.920402",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "硅烷科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "838402",
+        "valid_from": "2022-09-28",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920402",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920971",
+    "issuer_id": "CN.BJ.920971",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "天马新材",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "838971",
+        "valid_from": "2022-09-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920971",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920122",
+    "issuer_id": "CN.BJ.920122",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "中纺标",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "873122",
+        "valid_from": "2022-09-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920122",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920207",
+    "issuer_id": "CN.BJ.920207",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "众诚科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "835207",
+        "valid_from": "2022-09-23",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920207",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920790",
+    "issuer_id": "CN.BJ.920790",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "联迪信息",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "839790",
+        "valid_from": "2022-09-02",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920790",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920270",
+    "issuer_id": "CN.BJ.920270",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "天铭科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "836270",
+        "valid_from": "2022-09-02",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920270",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920395",
+    "issuer_id": "CN.BJ.920395",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "朗鸿科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "836395",
+        "valid_from": "2022-09-01",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920395",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920152",
+    "issuer_id": "CN.BJ.920152",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "昆工科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "831152",
+        "valid_from": "2022-09-01",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920152",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920834",
+    "issuer_id": "CN.BJ.920834",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "三维装备",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "831834",
+        "valid_from": "2022-08-22",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920834",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920985",
+    "issuer_id": "CN.BJ.920985",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "海泰新能",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "835985",
+        "valid_from": "2022-08-08",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920985",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920871",
+    "issuer_id": "CN.BJ.920871",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "派特尔",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "836871",
+        "valid_from": "2022-07-22",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920871",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920725",
+    "issuer_id": "CN.BJ.920725",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "惠丰钻石",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "839725",
+        "valid_from": "2022-07-18",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920725",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920062",
+    "issuer_id": "CN.BJ.920062",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "科润智控",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "834062",
+        "valid_from": "2022-07-13",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920062",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920639",
+    "issuer_id": "CN.BJ.920639",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "晨光电缆",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "834639",
+        "valid_from": "2022-07-12",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920639",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920821",
+    "issuer_id": "CN.BJ.920821",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "则成电子",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "837821",
+        "valid_from": "2022-07-06",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920821",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920870",
+    "issuer_id": "CN.BJ.920870",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "恒进感应",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "838670",
+        "valid_from": "2022-07-05",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920870",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920943",
+    "issuer_id": "CN.BJ.920943",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "优机股份",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "833943",
+        "valid_from": "2022-06-24",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920943",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920378",
+    "issuer_id": "CN.BJ.920378",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "泰德股份",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "831278",
+        "valid_from": "2022-06-20",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920378",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920564",
+    "issuer_id": "CN.BJ.920564",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "天润科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "430564",
+        "valid_from": "2022-06-17",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920564",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920491",
+    "issuer_id": "CN.BJ.920491",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "奥迪威",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "832491",
+        "valid_from": "2022-06-14",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920491",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920299",
+    "issuer_id": "CN.BJ.920299",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "灿能电力",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "870299",
+        "valid_from": "2022-06-10",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920299",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920223",
+    "issuer_id": "CN.BJ.920223",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "荣亿精密",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "873223",
+        "valid_from": "2022-06-09",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920223",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920271",
+    "issuer_id": "CN.BJ.920271",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "邦德股份",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "838171",
+        "valid_from": "2022-06-02",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920271",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920267",
+    "issuer_id": "CN.BJ.920267",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "鑫汇科",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "831167",
+        "valid_from": "2022-05-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920267",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920533",
+    "issuer_id": "CN.BJ.920533",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "骏创科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "833533",
+        "valid_from": "2022-05-24",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920533",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920970",
+    "issuer_id": "CN.BJ.920970",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "大禹生物",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "871970",
+        "valid_from": "2022-05-18",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920970",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920580",
+    "issuer_id": "CN.BJ.920580",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "科创新材",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "833580",
+        "valid_from": "2022-05-13",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920580",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920169",
+    "issuer_id": "CN.BJ.920169",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "七丰精工",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "873169",
+        "valid_from": "2022-04-15",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920169",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920689",
+    "issuer_id": "CN.BJ.920689",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "克莱特",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "831689",
+        "valid_from": "2022-03-21",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920689",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920419",
+    "issuer_id": "CN.BJ.920419",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "路斯股份",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "832419",
+        "valid_from": "2022-03-11",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920419",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920179",
+    "issuer_id": "CN.BJ.920179",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "凯德石英",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "835179",
+        "valid_from": "2022-03-04",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920179",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920857",
+    "issuer_id": "CN.BJ.920857",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "泓禧科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "871857",
+        "valid_from": "2022-02-28",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920857",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920346",
+    "issuer_id": "CN.BJ.920346",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "威贸电子",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "833346",
+        "valid_from": "2022-02-23",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920346",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920204",
+    "issuer_id": "CN.BJ.920204",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "沪江材料",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "870204",
+        "valid_from": "2022-01-18",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920204",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920245",
+    "issuer_id": "CN.BJ.920245",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "威博液压",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "871245",
+        "valid_from": "2022-01-06",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920245",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920720",
+    "issuer_id": "CN.BJ.920720",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "吉冈精密",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "836720",
+        "valid_from": "2021-11-24",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920720",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920981",
+    "issuer_id": "CN.BJ.920981",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "晶赛科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "871981",
+        "valid_from": "2021-11-15",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920981",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920873",
+    "issuer_id": "CN.BJ.920873",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "中设咨询",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "833873",
+        "valid_from": "2021-11-15",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920873",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920932",
+    "issuer_id": "CN.BJ.920932",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "科达自控",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "831832",
+        "valid_from": "2021-11-15",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920932",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920680",
+    "issuer_id": "CN.BJ.920680",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "*ST广道",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "839680",
+        "valid_from": "2021-11-15",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920680",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920454",
+    "issuer_id": "CN.BJ.920454",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "同心传动",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "833454",
+        "valid_from": "2021-11-15",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920454",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920436",
+    "issuer_id": "CN.BJ.920436",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "大地电气",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "870436",
+        "valid_from": "2021-11-15",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920436",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920260",
+    "issuer_id": "CN.BJ.920260",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "中寰股份",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "836260",
+        "valid_from": "2021-11-15",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920260",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920171",
+    "issuer_id": "CN.BJ.920171",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "志晟信息",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "832171",
+        "valid_from": "2021-11-15",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920171",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920145",
+    "issuer_id": "CN.BJ.920145",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "恒合股份",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "832145",
+        "valid_from": "2021-11-15",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920145",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920092",
+    "issuer_id": "CN.BJ.920092",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "汉鑫科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "837092",
+        "valid_from": "2021-11-15",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920092",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920089",
+    "issuer_id": "CN.BJ.920089",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "禾昌聚合",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "832089",
+        "valid_from": "2021-11-09",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920089",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920405",
+    "issuer_id": "CN.BJ.920405",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "海希通讯",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "831305",
+        "valid_from": "2021-11-05",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920405",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920924",
+    "issuer_id": "CN.BJ.920924",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "广脉科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "838924",
+        "valid_from": "2021-11-03",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920924",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920892",
+    "issuer_id": "CN.BJ.920892",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "广咨国际",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "836892",
+        "valid_from": "2021-10-28",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920892",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920925",
+    "issuer_id": "CN.BJ.920925",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "锦好医疗",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "872925",
+        "valid_from": "2021-10-25",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920925",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920077",
+    "issuer_id": "CN.BJ.920077",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "吉林碳谷",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "836077",
+        "valid_from": "2021-08-31",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920077",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920305",
+    "issuer_id": "CN.BJ.920305",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "*ST云创",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "835305",
+        "valid_from": "2021-08-26",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920305",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920174",
+    "issuer_id": "CN.BJ.920174",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "五新隧装",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "835174",
+        "valid_from": "2021-08-20",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920174",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920039",
+    "issuer_id": "CN.BJ.920039",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "国义招标",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "831039",
+        "valid_from": "2021-08-18",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920039",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920642",
+    "issuer_id": "CN.BJ.920642",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "通易航天",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "871642",
+        "valid_from": "2021-08-16",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920642",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920566",
+    "issuer_id": "CN.BJ.920566",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "梓橦宫",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "832566",
+        "valid_from": "2021-08-13",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920566",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920090",
+    "issuer_id": "CN.BJ.920090",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "同辉信息",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "430090",
+        "valid_from": "2021-08-09",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920090",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920553",
+    "issuer_id": "CN.BJ.920553",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "凯腾精工",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "871553",
+        "valid_from": "2021-08-06",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920553",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920146",
+    "issuer_id": "CN.BJ.920146",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "华阳变速",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "839946",
+        "valid_from": "2021-07-20",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920146",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920885",
+    "issuer_id": "CN.BJ.920885",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "星辰科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "832885",
+        "valid_from": "2021-07-08",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920885",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920765",
+    "issuer_id": "CN.BJ.920765",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "美之高",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "834765",
+        "valid_from": "2021-07-05",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920765",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920768",
+    "issuer_id": "CN.BJ.920768",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "拾比佰",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "831768",
+        "valid_from": "2021-06-28",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920768",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920212",
+    "issuer_id": "CN.BJ.920212",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "智新电子",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "837212",
+        "valid_from": "2021-06-08",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920212",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920523",
+    "issuer_id": "CN.BJ.920523",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "德瑞锂电",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "833523",
+        "valid_from": "2021-06-03",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920523",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920726",
+    "issuer_id": "CN.BJ.920726",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "朱老六",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "831726",
+        "valid_from": "2021-05-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920726",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920225",
+    "issuer_id": "CN.BJ.920225",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "利通科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "832225",
+        "valid_from": "2021-02-25",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920225",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920832",
+    "issuer_id": "CN.BJ.920832",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "齐鲁华信",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "830832",
+        "valid_from": "2021-02-23",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920832",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920599",
+    "issuer_id": "CN.BJ.920599",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "同力股份",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "834599",
+        "valid_from": "2021-02-22",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920599",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920735",
+    "issuer_id": "CN.BJ.920735",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "德源药业",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "832735",
+        "valid_from": "2021-02-19",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920735",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920239",
+    "issuer_id": "CN.BJ.920239",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "长虹能源",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "836239",
+        "valid_from": "2021-02-09",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920239",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920427",
+    "issuer_id": "CN.BJ.920427",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "华维设计",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "833427",
+        "valid_from": "2021-02-05",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920427",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920275",
+    "issuer_id": "CN.BJ.920275",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "驱动力",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "838275",
+        "valid_from": "2021-01-25",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920275",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920826",
+    "issuer_id": "CN.BJ.920826",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "盖世食品",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "836826",
+        "valid_from": "2021-01-12",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920826",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920509",
+    "issuer_id": "CN.BJ.920509",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "同惠电子",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "833509",
+        "valid_from": "2021-01-11",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920509",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920344",
+    "issuer_id": "CN.BJ.920344",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "三元基因",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "837344",
+        "valid_from": "2021-01-08",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920344",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920675",
+    "issuer_id": "CN.BJ.920675",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "秉扬科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "836675",
+        "valid_from": "2020-12-28",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920675",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920510",
+    "issuer_id": "CN.BJ.920510",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "丰光精密",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "430510",
+        "valid_from": "2020-12-28",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920510",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920856",
+    "issuer_id": "CN.BJ.920856",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "浩淼科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "831856",
+        "valid_from": "2020-12-25",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920856",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920000",
+    "issuer_id": "CN.BJ.920000",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "安徽凤凰",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "832000",
+        "valid_from": "2020-12-23",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920000",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920670",
+    "issuer_id": "CN.BJ.920670",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "数字人",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "835670",
+        "valid_from": "2020-12-08",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920670",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920030",
+    "issuer_id": "CN.BJ.920030",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "德众汽车",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "838030",
+        "valid_from": "2020-11-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920030",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920047",
+    "issuer_id": "CN.BJ.920047",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "诺思兰德",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "430047",
+        "valid_from": "2020-11-24",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920047",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920396",
+    "issuer_id": "CN.BJ.920396",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "常辅股份",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "871396",
+        "valid_from": "2020-11-18",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920396",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920839",
+    "issuer_id": "CN.BJ.920839",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "万通液压",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "830839",
+        "valid_from": "2020-11-09",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920839",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920964",
+    "issuer_id": "CN.BJ.920964",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "润农节水",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "830964",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920964",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920961",
+    "issuer_id": "CN.BJ.920961",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "创远信科",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "831961",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920961",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920946",
+    "issuer_id": "CN.BJ.920946",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "森萱医药",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "830946",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920946",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920819",
+    "issuer_id": "CN.BJ.920819",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "颖泰生物",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "833819",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920819",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920799",
+    "issuer_id": "CN.BJ.920799",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "艾融软件",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "830799",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920799",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920729",
+    "issuer_id": "CN.BJ.920729",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "永顺生物",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "839729",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920729",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920682",
+    "issuer_id": "CN.BJ.920682",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "球冠电缆",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "834682",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920682",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920640",
+    "issuer_id": "CN.BJ.920640",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "富士达",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "835640",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920640",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920508",
+    "issuer_id": "CN.BJ.920508",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "殷图网联",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "835508",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920508",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920489",
+    "issuer_id": "CN.BJ.920489",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "佳先股份",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "430489",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920489",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920475",
+    "issuer_id": "CN.BJ.920475",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "三友科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "834475",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920475",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920445",
+    "issuer_id": "CN.BJ.920445",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "龙竹科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "831445",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920445",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920433",
+    "issuer_id": "CN.BJ.920433",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "大唐药业",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "836433",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920433",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920418",
+    "issuer_id": "CN.BJ.920418",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "苏轴股份",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "430418",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920418",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920415",
+    "issuer_id": "CN.BJ.920415",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "恒拓开源",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "834415",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920415",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920370",
+    "issuer_id": "CN.BJ.920370",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "新安洁",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "831370",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920370",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920368",
+    "issuer_id": "CN.BJ.920368",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "连城数控",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "835368",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920368",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920278",
+    "issuer_id": "CN.BJ.920278",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "鹿得医疗",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "832278",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920278",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920266",
+    "issuer_id": "CN.BJ.920266",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "生物谷",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "833266",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920266",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920263",
+    "issuer_id": "CN.BJ.920263",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "中航泰达",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "836263",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920263",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920242",
+    "issuer_id": "CN.BJ.920242",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "建邦科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "837242",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920242",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920198",
+    "issuer_id": "CN.BJ.920198",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "微创光电",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "430198",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920198",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920185",
+    "issuer_id": "CN.BJ.920185",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "贝特瑞",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "835185",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920185",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920184",
+    "issuer_id": "CN.BJ.920184",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "国源科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "835184",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920184",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920167",
+    "issuer_id": "CN.BJ.920167",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "同享科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "839167",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920167",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920163",
+    "issuer_id": "CN.BJ.920163",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "方大新材",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "838163",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920163",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920149",
+    "issuer_id": "CN.BJ.920149",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "旭杰科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "836149",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920149",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920021",
+    "issuer_id": "CN.BJ.920021",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "流金科技",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "834021",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920021",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.BJ.920010",
+    "issuer_id": "CN.BJ.920010",
+    "market": "CN",
+    "exchange": "BJ",
+    "trading_currency": "CNY",
+    "name": "凯添燃气",
+    "names": [],
+    "vendor_aliases": [
+      {
+        "code": "831010",
+        "valid_from": "2020-07-27",
+        "valid_to": "2025-10-08",
+        "provider": null
+      },
+      {
+        "code": "920010",
+        "valid_from": "2025-10-09",
+        "valid_to": null,
+        "provider": null
+      }
+    ],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.SH.688008",
+    "issuer_id": "CN.SH.688008",
+    "market": "CN",
+    "exchange": "SH",
+    "trading_currency": "CNY",
+    "name": "澜起科技",
+    "names": [
+      "Montage Technology"
+    ],
+    "vendor_aliases": [],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "CN.SZ.300442",
+    "issuer_id": "CN.SZ.300442",
+    "market": "CN",
+    "exchange": "SZ",
+    "trading_currency": "CNY",
+    "name": "润泽科技",
+    "names": [],
+    "vendor_aliases": [],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "US.NVDA",
+    "issuer_id": "US.NVDA",
+    "market": "US",
+    "exchange": "NASDAQ",
+    "trading_currency": "USD",
+    "name": "NVIDIA",
+    "names": [
+      "英伟达"
+    ],
+    "vendor_aliases": [],
+    "sec_cik": "0001045810"
+  },
+  {
+    "instrument_id": "HK.00700",
+    "issuer_id": "HK.00700",
+    "market": "HK",
+    "exchange": "HKEX",
+    "trading_currency": "HKD",
+    "name": "腾讯控股",
+    "names": [
+      "Tencent",
+      "騰訊控股"
+    ],
+    "vendor_aliases": [],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "HK.80700",
+    "issuer_id": "HK.00700",
+    "market": "HK",
+    "exchange": "HKEX",
+    "trading_currency": "CNY",
+    "name": "腾讯控股人民币柜台",
+    "names": [],
+    "vendor_aliases": [],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "HK.00016",
+    "issuer_id": "HK.00016",
+    "market": "HK",
+    "exchange": "HKEX",
+    "trading_currency": "HKD",
+    "name": "新鸿基地产",
+    "names": [
+      "Sun Hung Kai Properties"
+    ],
+    "vendor_aliases": [],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "HK.00823",
+    "issuer_id": "HK.00823",
+    "market": "HK",
+    "exchange": "HKEX",
+    "trading_currency": "HKD",
+    "name": "领展房产基金",
+    "names": [
+      "Link REIT",
+      "領展房產基金"
+    ],
+    "vendor_aliases": [],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "US.ANT",
+    "issuer_id": "US.ANT",
+    "market": "US",
+    "exchange": "US",
+    "trading_currency": "USD",
+    "name": null,
+    "names": [],
+    "vendor_aliases": [],
+    "sec_cik": null
+  },
+  {
+    "instrument_id": "US.AMZN",
+    "issuer_id": "US.AMZN",
+    "market": "US",
+    "exchange": "US",
+    "trading_currency": "USD",
+    "name": null,
+    "names": [],
+    "vendor_aliases": [],
+    "sec_cik": null
+  }
+]

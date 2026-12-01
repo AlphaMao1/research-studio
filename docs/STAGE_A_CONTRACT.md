@@ -1,8 +1,8 @@
-# Research Studio — Stage A 冻结技术契约（v1.1 · 经 `gpt-6.2-astra max` 审阅校准）
+# Research Studio — Stage A 冻结技术契约（v1.1）
 
 > 分支：`feat/stage4a-bidirectional-studio`  
-> 上位架构依据：[bidirectional-agent-studio-architecture-study.md](../../docs/bidirectional-agent-studio-architecture-study.md)、[ARCHITECTURE.md](ARCHITECTURE.md)、[AGENTS.md](../AGENTS.md)  
-> 范围边界：**仅覆盖 Stage A（双向认知底座 + MCP/CLI 安全总线 + `.env` 自动加载）**；模型结构演化与因果机制图留待 Stage B。
+> 上位架构依据：[ARCHITECTURE.md](ARCHITECTURE.md)、[AGENTS.md](../AGENTS.md)  
+> 范围边界：**仅覆盖 Stage A（双向认知底座 + MCP/CLI 安全总线 + `.env` 自动加载）**；模型结构演化与因果机制图见 [STAGE_B_CONTRACT.md](STAGE_B_CONTRACT.md)。
 
 ---
 
@@ -17,10 +17,10 @@
    - **判断演变链只存 `supersedes`**：`revise` 不改写旧判断文件，仅在项目锁内验证前驱仍是当前链尾（未被其他判断 `supersedes`）且新 `belief_id` 不存在，原子新建一条判断（保留旧判断原有 `kind`）。查询与列表响应自动派生 `superseded_by` 与 `is_revised`。普通更新禁止改 `supersedes` 链边，已入链条目禁止删除。
 3. **运行态与 Git 仓物理隔离**：
    - 易变的实时焦点 `focus` 与审阅前像快照 `undo` 统一写入 `<cache_dir>/studio-runtime/`，**绝不写入 `D:\Research_Workspace`**。
-4. **Skill 上下文自动触发，零 GUI 下拉选单**：
-   - 工作台不内置具体投研方法论，也不设 Skill 下拉框；仅向外部 Agent 暴露实时焦点、人类主权状态与已查来源防重索引，由官方外部 Agent（Antigravity / Codex / Claude Code）按语义上下文自主触发 `D:\AI_Skills\` 领域 Skill。
-5. **账号安全红线**：
-   - 本阶段仅暴露本地 **无状态 Streamable HTTP MCP (`/mcp`) ≡ CLI ≡ HTTP + SSE**，**严禁子进程包装 `agy acp`**。
+4. **上下文自动协同，零 GUI 下拉选单**：
+   - 工作台不内置具体投研方法论，也不设固定提示词下拉框；仅向外部 Agent 暴露实时焦点、人类主权状态与已查来源防重索引，由外部 MCP 客户端（Kiro / Claude Code / Codex）按语义上下文自主推进探索。
+5. **本地回环安全红线**：
+   - 仅暴露本地 **无状态 Streamable HTTP MCP (`/mcp`) ≡ CLI ≡ HTTP + SSE**，严格校验回环 `Host` / `Origin`，不代理任何外部模型密钥或远程会话。
 6. **反过度防御**：
    - 草稿保存、判断新建与提案提交不拦截未填完的字段或主观假设；仅执行路径安全、主权写权限、ETag/基线漂移与单文件原子写校验。
 
@@ -209,7 +209,7 @@
 
 ---
 
-## 六、前端 Stage A 范围（`apps/studio-web` · Antigravity 亲自实现）
+## 六、前端 Stage A 范围（`apps/studio-web`）
 
 100% 复用既有 BoardUI 原子组件与图表资产（保持 `DESIGN.md` 零工程黑话、零 `snake_case`）：
 1. **「认知地图」默认主页**：顶部核心立场卡 + 待审阅回合亮灯横幅；主区按「我的判断 / 我的怀疑 / 待补空白 / 演变记录」呈现人类认知主线，支持新建、修正（`revise` 保留旧链）、加批注、加入焦点与证据锚点直达抽屉。

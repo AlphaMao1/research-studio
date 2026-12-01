@@ -11,21 +11,26 @@ from uuid import uuid4
 from research_data.storage import Cache, atomic_bytes, now, safe_key, write_lock
 
 DEFAULT_WORKSPACE = "D:/Research_Workspace"
-ASSET_PATTERNS = (
-    (r"project\.json", "project"),
-    (r"base/sources/([^/]+)\.json", "source"),
-    (r"(?:base|research)/tables/([^/]+)\.csv", "table"),
-    (r"research/([^/]+)\.md", "document"),
-    (r"research/charts/([^/]+)\.json", "chart"),
-    (r"models/([^/]+)/model\.json", "model"),
-    (r"models/([^/]+)/scenarios/([^/]+)\.json", "scenario"),
-    (r"models/([^/]+)/snapshots/([^/]+)\.json", "snapshot"),
-    (r"ledger/beliefs/([^/]+)\.json", "belief"),
-    (r"ledger/annotations/([^/]+)\.json", "annotation"),
-    (r"threads/([^/]+)/thread\.json", "thread"),
-    (r"threads/([^/]+)/notes\.md", "thread_notes"),
-    (r"threads/([^/]+)/proposal\.json", "proposal"),
+ASSET_PATTERNS = tuple(
+    (re.compile(pattern), kind)
+    for pattern, kind in (
+        (r"project\.json", "project"),
+        (r"base/sources/([^/]+)\.json", "source"),
+        (r"(?:base|research)/tables/([^/]+)\.csv", "table"),
+        (r"research/([^/]+)\.md", "document"),
+        (r"research/charts/([^/]+)\.json", "chart"),
+        (r"models/([^/]+)/model\.json", "model"),
+        (r"models/([^/]+)/scenarios/([^/]+)\.json", "scenario"),
+        (r"models/([^/]+)/snapshots/([^/]+)\.json", "snapshot"),
+        (r"ledger/beliefs/([^/]+)\.json", "belief"),
+        (r"ledger/annotations/([^/]+)\.json", "annotation"),
+        (r"threads/([^/]+)/thread\.json", "thread"),
+        (r"threads/([^/]+)/notes\.md", "thread_notes"),
+        (r"threads/([^/]+)/proposal\.json", "proposal"),
+    )
 )
+TABLE_META_RE = re.compile(r"(?:base|research)/tables/[^/]+\.meta\.json")
+SHA256_HEX_RE = re.compile(r"[a-f0-9]{64}")
 MARKDOWN_KINDS = {"document", "thread_notes"}
 MANAGED_LAYERS = {"ledger", "threads"}
 WINDOWS_RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"{p}{n}" for p in ("COM", "LPT") for n in range(1, 10))}
@@ -51,7 +56,7 @@ class WorkspaceError(Exception):
 
 def identifier(value):
     if not isinstance(value, str):
-        raise ValueError("invalid_asset_id")  # noqa: TRY004
+        raise ValueError("invalid_asset_id")
     safe_key(value)
     if value.startswith(".") or value.endswith(".") or value.split(".")[0].upper() in WINDOWS_RESERVED:
         raise ValueError("invalid_asset_id")
@@ -66,16 +71,17 @@ def digest(content):
     return hashlib.sha256(content).hexdigest()
 
 
-def inside(root, relative):
+def inside(root, relative, *, resolved_root=None):
     target = root / relative
-    if not target.resolve().is_relative_to(root.resolve()):
+    base = resolved_root if resolved_root is not None else root.resolve()
+    if not target.resolve().is_relative_to(base):
         raise ValueError("path_outside_storage")
     return target
 
 
 def runtime_path(project, cache_dir, relative):
     cache = Cache(cache_dir).root
-    target = inside(cache, f"studio-runtime/{relative}")
+    target = inside(cache, f"studio-runtime/{relative}", resolved_root=cache)
     if target.resolve().is_relative_to(project.root.parent.parent.resolve()):
         raise ValueError("studio_runtime_inside_workspace")
     return target
@@ -89,7 +95,7 @@ def require_generic_write(aid: str):
 
 def asset_kind(aid):
     for pattern, kind in ASSET_PATTERNS:
-        if match := re.fullmatch(pattern, aid):
+        if match := pattern.fullmatch(aid):
             for part in match.groups():
                 identifier(part)
             return kind
@@ -98,7 +104,7 @@ def asset_kind(aid):
 
 def asset_for_file(relative):
     aid = relative.as_posix()
-    if re.fullmatch(r"(?:base|research)/tables/[^/]+\.meta\.json", aid):
+    if TABLE_META_RE.fullmatch(aid):
         aid = aid.removesuffix(".meta.json") + ".csv"
     try:
         asset_kind(aid)
@@ -114,15 +120,17 @@ def read_bytes(path):
         return None
 
 
+def _reject_nonfinite_constant(_value: str):
+    raise ValueError("invalid_asset_json")
+
+
 def read_json(raw):
     try:
-        data = json.loads(raw.decode("utf-8-sig"))
+        data = json.loads(raw.decode("utf-8-sig"), parse_constant=_reject_nonfinite_constant)
     except (UnicodeError, ValueError) as exc:
         raise ValueError("invalid_asset_json") from exc
     if not isinstance(data, dict):
-        raise ValueError("asset_object_required")  # noqa: TRY004
-    # Refuse non-JSON constants even when a file was edited outside Studio.
-    json_bytes(data)
+        raise ValueError("asset_object_required")
     return data
 
 
@@ -140,21 +148,29 @@ class Asset:
 class Project:
     def __init__(self, root):
         self.root = root
-        self.slug = root.resolve().name
-        self.lock = inside(root, ".studio.lock")
+        self._resolved_root = root.resolve()
+        self.slug = self._resolved_root.name
+        self.lock = inside(root, ".studio.lock", resolved_root=self._resolved_root)
 
     def paths(self, aid):
         kind = asset_kind(aid)
-        primary = inside(self.root, aid)
+        primary = inside(self.root, aid, resolved_root=self._resolved_root)
         return (
-            (primary, inside(self.root, primary.with_suffix(".meta.json").relative_to(self.root)))
+            (
+                primary,
+                inside(
+                    self.root,
+                    primary.with_suffix(".meta.json").relative_to(self.root),
+                    resolved_root=self._resolved_root,
+                ),
+            )
             if kind == "table"
             else (primary,)
         )
 
     def _write_paths(self, aid):
         paths = self.paths(aid)
-        root = self.root.resolve()
+        root = self._resolved_root
         for path in paths:
             logical = path.relative_to(self.root)
             # Replacing a leaf is atomic even for a symlink. A junction in its parent
@@ -296,12 +312,12 @@ class Project:
                 raise ValueError("markdown_text_required")
             return (content.encode("utf-8"),)
         if not isinstance(content, dict):
-            raise ValueError("asset_object_required")  # noqa: TRY004
+            raise ValueError("asset_object_required")
         if kind != "table":
             return (json_bytes(content),)
         csv, metadata = content.get("csv"), content.get("metadata", content.get("meta"))
         if not isinstance(csv, str) or not isinstance(metadata, dict):
-            raise ValueError("table_csv_and_metadata_required")  # noqa: TRY004
+            raise ValueError("table_csv_and_metadata_required")
         return (csv.encode(), json_bytes(metadata))
 
     def delete(self, aid, expected_etag=None):
@@ -341,7 +357,7 @@ class Project:
                 aid
                 for pattern in patterns
                 for path in self.root.glob(pattern)
-                if path.is_file() and path.resolve().is_relative_to(self.root.resolve())
+                if path.is_file() and path.resolve().is_relative_to(self._resolved_root)
                 if (aid := asset_for_file(path.relative_to(self.root))) is not None
             }
         )
@@ -368,7 +384,7 @@ class Project:
         source = self.get(f"base/sources/{identifier(sid)}.json").content
         root = Cache(cache_dir).library
         sha, stored = source.get("library_sha256"), source.get("library_path")
-        if sha is not None and (not isinstance(sha, str) or not re.fullmatch(r"[a-f0-9]{64}", sha)):
+        if sha is not None and (not isinstance(sha, str) or not SHA256_HEX_RE.fullmatch(sha)):
             raise ValueError("invalid_library_sha256")
         if stored:
             if not isinstance(stored, str):

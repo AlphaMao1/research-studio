@@ -1,0 +1,19 @@
+{
+  "subject": "CN.SH.688008",
+  "dataset": "filings",
+  "data_version": "097e418e9a7a44beef7ba1344796583c38894c3980ff12345ec6915e34c2cc67",
+  "partitions": [
+    {
+      "path": "filings/CN.SH.688008/097e418e9a7a44beef7ba1344796583c38894c3980ff12345ec6915e34c2cc67.parquet",
+      "sha256": "097e418e9a7a44beef7ba1344796583c38894c3980ff12345ec6915e34c2cc67"
+    }
+  ],
+  "previous_partitions": [],
+  "coverage": {
+    "from": "2026-09-17",
+    "through": "2026-11-19"
+  },
+  "checks": {},
+  "missing": [],
+  "last_checked_at": "2026-11-19T10:56:45.657568+00:00"
+}

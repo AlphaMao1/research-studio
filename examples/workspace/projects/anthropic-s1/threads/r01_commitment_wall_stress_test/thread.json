@@ -1,0 +1,16 @@
+{
+  "round_id": "r01_commitment_wall_stress_test",
+  "title": "Quantify the $451.6B Pre-2031 Compute Commitment Floor & Burst Retirement",
+  "question": "How much does Anthropic's $900.9B commitment schedule ($70.7B NTM, $451.6B through 2030 in Form 424B4 P.140) compress implied $/share value if enterprise growth slows vs. our smooth baseline model?",
+  "relation_kind": "drills_into",
+  "parent_uris": [
+    "rs://anthropic-s1/belief/b_901b_commitment_wall",
+    "rs://anthropic-s1/annotation/ann_commitment_floor"
+  ],
+  "owner_agent": "mcp-research-agent",
+  "status": "ready_for_review",
+  "promote_history": [],
+  "last_promote_id": null,
+  "created_at": "2026-11-26T08:30:00+00:00",
+  "updated_at": "2026-11-26T12:33:54.512209+00:00"
+}

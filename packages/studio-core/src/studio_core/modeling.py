@@ -50,7 +50,7 @@ class Evaluation:
 
 def normalize_model_candidate(mid, candidate):
     if not isinstance(candidate, dict):
-        raise ValueError("invalid_model_candidate")  # noqa: TRY004
+        raise ValueError("invalid_model_candidate")
     try:
         json_bytes(candidate)
     except (ValueError, TypeError, OverflowError, RecursionError) as exc:
@@ -152,6 +152,7 @@ class Model:
         self.nodes = self._indexed("nodes", self.inputs | self.assumptions)
         self.views = entries(self.definition, "views", self.diagnostics)
         self.checks = entries(self.definition, "checks", self.diagnostics)
+        self._compiled_checks = self._compile_checks()
         self.kinds, self.shape_errors = self._node_shapes()
         self.period_formulas = self._compile()
         self.orders = self._order_periods()
@@ -289,7 +290,14 @@ class Model:
         for key, spec in self.inputs.items():
             try:
                 bindings[key] = self._bind(spec)
-            except (ValueError, WorkspaceError, DecimalException, TypeError, OSError, RecursionError) as exc:
+            except (
+                ValueError,
+                WorkspaceError,
+                DecimalException,
+                TypeError,
+                OSError,
+                RecursionError,
+            ) as exc:
                 code, detail = error_detail(exc)
                 bindings[key] = (False, FormulaError(code, detail))
         return bindings
@@ -364,17 +372,29 @@ class Model:
                 self.scenarios[sid] = None, {}
         return self.scenarios[sid]
 
+    def _compile_checks(self):
+        compiled_checks = []
+        for index, spec in enumerate(self.checks):
+            check_id = spec.get("id") or f"check_{index + 1}"
+            try:
+                compiled, _ = compile_formula(spec.get("expression"))
+                tolerance = Quantity.read(spec.get("tolerance", 0), spec)
+                if tolerance.amount < 0:
+                    raise FormulaError("invalid_check_tolerance")
+                compiled_checks.append((check_id, spec, compiled, tolerance))
+            except (ValueError, DecimalException) as exc:
+                compiled_checks.append((check_id, spec, exc, None))
+        return compiled_checks
+
     @cached_property
     def belief_index(self):
         if self.snapshot is not None:
             return self.snapshot.beliefs
         return BeliefIndex.from_project(self.project)
 
-    def run(self, request):
-        current, traces = self._calculate(request.scenario_id, request.overrides)
-        diagnostics = current["diagnostics"]
-        current["graph"] = build_graph(self, diagnostics)
-        current["belief_alerts"] = [
+    @cached_property
+    def _belief_alerts(self):
+        return [
             alert
             for key, refs in self.belief_refs.items()
             for ref in refs
@@ -382,6 +402,36 @@ class Model:
                 self.project.slug, self.mid, "assumption" if key in self.assumptions else "node", key, ref
             )
         ]
+
+    @cached_property
+    def _upstream_assumptions(self) -> dict[str, set[str]]:
+        deps: dict[str, set[str]] = defaultdict(set)
+        for branches in self.period_formulas:
+            for key, branch in branches.items():
+                if isinstance(branch, CompiledFormula):
+                    deps[key].update(branch.direct_limits)
+                    deps[key].update(branch.delayed_deps)
+        result: dict[str, set[str]] = {}
+        for target in self.nodes:
+            seen = {target}
+            stack = [target]
+            upstream: set[str] = set()
+            while stack:
+                current = stack.pop()
+                for ref in deps.get(current, ()):
+                    if ref in self.assumptions:
+                        upstream.add(ref)
+                    elif ref in deps and ref not in seen:
+                        seen.add(ref)
+                        stack.append(ref)
+            result[target] = upstream
+        return result
+
+    def run(self, request):
+        current, traces = self._calculate(request.scenario_id, request.overrides)
+        diagnostics = current["diagnostics"]
+        current["graph"] = build_graph(self, diagnostics)
+        current["belief_alerts"] = list(self._belief_alerts)
         if request.waterfall:
             current["waterfall"] = self._waterfalls(request.waterfall, traces.evaluator, diagnostics)
         if request.sensitivity:
@@ -477,7 +527,7 @@ class Model:
 
         trace = Evaluation(evaluator, cells, assumptions)
         if trace_only:
-            return None, trace
+            return diagnostics, trace
         outputs = {}
         for key, spec in self.nodes.items():
             qualitative = self.kinds[key] == "qualitative"
@@ -537,15 +587,9 @@ class Model:
         }, trace
 
     def _check(self, evaluator, diagnostics):
-        for index, spec in enumerate(self.checks):
-            check_id = spec.get("id") or f"check_{index + 1}"
-            try:
-                compiled, _ = compile_formula(spec.get("expression"))
-                tolerance = Quantity.read(spec.get("tolerance", 0), spec)
-                if tolerance.amount < 0:
-                    raise FormulaError("invalid_check_tolerance")
-            except (ValueError, DecimalException) as exc:
-                issue(diagnostics, exc, check_id=check_id)
+        for check_id, spec, compiled, tolerance in self._compiled_checks:
+            if isinstance(compiled, Exception):
+                issue(diagnostics, compiled, check_id=check_id)
                 continue
             for offset, period in enumerate(self.periods):
                 try:
@@ -582,27 +626,40 @@ class Model:
             issue(diagnostics, FormulaError("unknown_period"), node_id=key, period_id=spec.period_id)
             return None
         period = spec.period_id or self.periods[-1]
+        offset = self.periods.index(period) if self.kinds[key] == "series" else 0
+        target_spec = self.nodes[key]
         grid, failures = [], []
-        for y_index, yv in enumerate(spec.y.values):
-            row = []
-            for x_index, xv in enumerate(spec.x.values):
-                run, _ = self._calculate(request.scenario_id, {**request.overrides, x: xv, y: yv})
-                value = run["outputs"][key]["value"]
-                selected = value.get(period) if isinstance(value, dict) else value
-                if selected is None:
-                    failures.append(
-                        {
-                            "x_index": x_index,
-                            "y_index": y_index,
-                            "diagnostics": [
-                                error
-                                for error in run["diagnostics"]
-                                if error.get("node_id") == key and error.get("period_id") in {None, period}
-                            ],
-                        }
+        with localcontext() as context:
+            context.prec = 38
+            for y_index, yv in enumerate(spec.y.values):
+                row = []
+                for x_index, xv in enumerate(spec.x.values):
+                    cell_diags, trace = self._evaluate(
+                        request.scenario_id,
+                        {**request.overrides, x: xv, y: yv},
+                        trace_only=True,
                     )
-                row.append(selected)
-            grid.append(row)
+                    cell = trace.cells[key].get(offset)
+                    selected = (
+                        None
+                        if cell is None or isinstance(cell, FormulaError)
+                        else json_data(cell.result(target_spec))
+                    )
+                    if selected is None:
+                        failures.append(
+                            {
+                                "x_index": x_index,
+                                "y_index": y_index,
+                                "diagnostics": [
+                                    error
+                                    for error in cell_diags
+                                    if error.get("node_id") == key
+                                    and error.get("period_id") in {None, period}
+                                ],
+                            }
+                        )
+                    row.append(selected)
+                grid.append(row)
         return {**spec.model_dump(), "period_id": period, "matrix": grid, "failures": failures}
 
     def _elasticity(self, request, run, traces):

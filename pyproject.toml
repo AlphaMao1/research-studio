@@ -33,3 +33,11 @@ addopts = "-q"
 [tool.ruff]
 line-length = 108
 target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "PERF", "C4", "PIE", "RUF"]
+ignore = [
+  "RUF001", # Intentional CJK fullwidth punctuation in bilingual strings and URI regexes
+  "RUF002",
+  "RUF003",
+]

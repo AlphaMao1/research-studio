@@ -93,14 +93,16 @@ export function Button({
         className,
       )}
     >
-      {spinning ? (
-        <RiLoader4Line className="size-4 shrink-0 animate-spin" aria-hidden />
-      ) : icon ? (
-        <span className="inline-flex shrink-0 items-center" aria-hidden>
-          {icon}
-        </span>
-      ) : null}
-      {children != null && <span>{children}</span>}
+      <span className="inline-flex items-center gap-1.5">
+        {spinning ? (
+          <RiLoader4Line className="size-4 shrink-0 animate-spin" aria-hidden />
+        ) : icon ? (
+          <span className="inline-flex shrink-0 items-center" aria-hidden>
+            {icon}
+          </span>
+        ) : null}
+        {children != null && <span>{children}</span>}
+      </span>
     </BuiButton>
   );
 }

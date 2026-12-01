@@ -1,8 +1,8 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { toPng } from 'html-to-image';
 import { RiCheckLine, RiDownload2Line } from '@remixicon/react';
 import { Button } from '../ui/Button';
 import { useStudioToast } from '../ui/ToastProvider';
+import { useI18n } from '../../lib/i18n';
 
 interface ChartCardProps {
   title: string;
@@ -38,11 +38,13 @@ export function ChartCard({
   const [exporting, setExporting] = useState(false);
   const [exported, setExported] = useState(false);
   const { notify } = useStudioToast();
+  const { tr } = useI18n();
 
   const handleExport = async () => {
     if (!cardRef.current || exporting) return;
     setExporting(true);
     try {
+      const { toPng } = await import('html-to-image');
       const isDark = document.documentElement.classList.contains('dark');
       const dataUrl = await toPng(cardRef.current, {
         pixelRatio: 3,
@@ -55,7 +57,7 @@ export function ChartCard({
       link.href = dataUrl;
       link.click();
       setExported(true);
-      notify(`已保存高清图片 ${slug}.png`);
+      notify(tr(`已保存高清图片 ${slug}.png`, `Saved high-res PNG ${slug}.png`));
       window.setTimeout(() => setExported(false), 1800);
     } finally {
       setExporting(false);
@@ -65,17 +67,17 @@ export function ChartCard({
   return (
     <figure
       ref={cardRef}
-      className="m-0 rounded-3xl bg-background-secondary-default p-2"
+      className="studio-card m-0 overflow-hidden"
     >
-      {/* Top Header Strip — single clean row alignment */}
-      <div className="flex items-start justify-between gap-3 px-3.5 pt-2.5 pb-3">
+      {/* Top Header Strip */}
+      <div className="flex items-start justify-between gap-3 border-b border-[var(--border-hairline)] px-5 py-3.5">
         <div className="min-w-0 flex-1 space-y-0.5">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-headline-semibold text-text-primary">
               {title}
             </h3>
             {unitLabel && (
-              <span className="whitespace-nowrap rounded-full bg-background-inner-default px-2 py-0.5 text-caption-2-medium text-text-secondary shadow-2xs">
+              <span className="whitespace-nowrap rounded-md border border-[var(--border-hairline)] bg-[var(--bg-well)] px-2 py-0.5 text-caption-2-medium text-text-secondary">
                 {unitLabel}
               </span>
             )}
@@ -86,7 +88,7 @@ export function ChartCard({
               </span>
             )}
           </div>
-          {subtitle && <p className="text-body-2-regular text-text-secondary">{subtitle}</p>}
+          {subtitle && <p className="text-caption-1-regular text-text-secondary">{subtitle}</p>}
           {takeaway && (
             <p className="pt-0.5 text-body-2-medium text-text-primary">
               {takeaway}
@@ -96,14 +98,14 @@ export function ChartCard({
 
         <div className="flex shrink-0 items-center gap-2 pt-0.5" data-export-ignore="true">
           {hasForecastSplit && (
-            <div className="hidden items-center gap-2.5 whitespace-nowrap rounded-full bg-background-inner-default px-2.5 py-1 text-caption-2-medium text-text-secondary shadow-2xs sm:inline-flex">
+            <div className="hidden items-center gap-2.5 whitespace-nowrap rounded-full border border-[var(--border-hairline)] bg-[var(--bg-well)] px-2.5 py-1 text-caption-2-medium text-text-secondary sm:inline-flex">
               <span className="inline-flex items-center gap-1">
-                <span className="inline-block size-2 rounded-[3px] bg-blue-500" />
-                实际
+                <span className="inline-block size-2 rounded-[2px] bg-blue-500" />
+                {tr('实际', 'Actual')}
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="inline-block size-2 rounded-[3px] border-t-2 border-blue-500 bg-blue-500/20" />
-                预测
+                <span className="inline-block size-2 rounded-[2px] border-t-2 border-blue-500 bg-blue-500/20" />
+                {tr('预测', 'Forecast')}
               </span>
             </div>
           )}
@@ -121,17 +123,17 @@ export function ChartCard({
               )
             }
           >
-            {exported ? '已下载' : '导出图片'}
+            {exported ? tr('已下载', 'Saved') : tr('导出图片', 'Export PNG')}
           </Button>
         </div>
       </div>
 
-      {/* Inner Crisp White Plot Canvas */}
-      <div className="rounded-2xl bg-background-inner-default p-5 shadow-card">
+      {/* Crisp Plot Canvas */}
+      <div className="studio-chart-isolated p-5">
         {children}
 
         {sourceNote && (
-          <div className="mt-4 flex items-center justify-between border-t border-separator-border pt-2.5 text-caption-2-regular text-text-tertiary">
+          <div className="mt-4 flex items-center justify-between border-t border-[var(--border-hairline)] pt-2.5 text-caption-2-regular text-text-tertiary">
             <span>{sourceNote}</span>
           </div>
         )}

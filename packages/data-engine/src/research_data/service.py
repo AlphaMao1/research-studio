@@ -302,7 +302,7 @@ class DataService:
             else (request.dataset if request.dataset in VIEWS else None)
         )
         adjust = "forward" if request.dataset == "adjusted_daily" else request.adjust
-        for kind, storage, subject, instrument, sid in self._storage_subjects(request, dataset):
+        for kind, storage, subject, instrument, _sid in self._storage_subjects(request, dataset):
             manifest = self.cache.manifest(storage, subject)
             source = self.cache.read(storage, subject, manifest)
             field, is_financial = TIME_FIELDS[storage], storage == "facts"
@@ -477,10 +477,7 @@ class DataService:
                     start = old_end - timedelta(days=14)
                 if end < old_start:
                     end = old_start + timedelta(days=14)
-        if storage == "facts":
-            first = (start - timedelta(days=460)).isoformat()
-        else:
-            first = start.isoformat()
+        first = (start - timedelta(days=460)).isoformat() if storage == "facts" else start.isoformat()
         last = end.isoformat()
         providers = self._chain(kind, instrument)
         best = None

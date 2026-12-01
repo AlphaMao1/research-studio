@@ -22,6 +22,7 @@ import type {
   SourceContent,
 } from '../api/types';
 import { Button, SegmentedControl, useStudioToast } from '../components/ui';
+import { useI18n } from '../lib/i18n';
 import { formatRsPillLabel, friendlyErrorMessage } from '../lib/rsLinks';
 
 export type ContextDrawerTab = 'annotations' | 'source';
@@ -49,36 +50,43 @@ interface WorkspaceContextDrawerProps {
   onMutated: () => void;
 }
 
-const INTENT_META: Record<AnnotationIntent, { label: string; tone: string }> = {
+const INTENT_META: Record<AnnotationIntent, { labelZh: string; labelEn: string; tone: string }> = {
   question: {
-    label: '追问',
+    labelZh: '追问',
+    labelEn: 'Question',
     tone: 'bg-accent-100 text-accent-700 dark:bg-accent-950 dark:text-accent-300',
   },
   challenge: {
-    label: '质疑',
+    labelZh: '质疑',
+    labelEn: 'Challenge',
     tone: 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300',
   },
   note: {
-    label: '随手记',
+    labelZh: '随手记',
+    labelEn: 'Note',
     tone: 'bg-background-secondary-default text-text-secondary',
   },
   todo: {
-    label: '待核查',
+    labelZh: '待核查',
+    labelEn: 'Verify',
     tone: 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300',
   },
 };
 
-const STATUS_META: Record<AnnotationStatus, { label: string; tone: string }> = {
+const STATUS_META: Record<AnnotationStatus, { labelZh: string; labelEn: string; tone: string }> = {
   active: {
-    label: '待消化',
+    labelZh: '待消化',
+    labelEn: 'Open',
     tone: 'bg-accent-100 text-accent-700 dark:bg-accent-950 dark:text-accent-300',
   },
   addressed: {
-    label: '已有回应',
+    labelZh: '已有回应',
+    labelEn: 'Addressed',
     tone: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300',
   },
   resolved: {
-    label: '已解决',
+    labelZh: '已解决',
+    labelEn: 'Resolved',
     tone: 'bg-background-secondary-default text-text-tertiary',
   },
 };
@@ -99,35 +107,36 @@ export function WorkspaceContextDrawer({
   onPinToFocus,
   onMutated,
 }: WorkspaceContextDrawerProps) {
+  const { tr } = useI18n();
   return (
     <AnimatePresence>
       {open && (
         <motion.aside
           key="workspace-context-drawer"
-          aria-label="批注与原文抽屉"
+          aria-label={tr('批注与原文抽屉', 'Margin notes and source drawer')}
           initial={{ opacity: 0, x: 24 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: 20 }}
           transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="h-full w-[420px] shrink-0 p-3 ps-0"
+          className="absolute inset-y-0 end-0 z-30 h-full w-[408px] max-w-[92vw] shrink-0 border-s border-[var(--border-card)] bg-[var(--bg-surface)] shadow-2xl 2xl:relative 2xl:w-[412px] 2xl:shadow-none"
         >
-          <div className="flex h-full flex-col rounded-3xl bg-background-secondary-default p-3">
+          <div className="flex h-full flex-col p-3.5">
             {/* Drawer Header */}
             <div className="flex items-center justify-between gap-2 px-1 pt-0.5 pb-2.5">
               <SegmentedControl
-                ariaLabel="侧栏切换"
+                ariaLabel={tr('侧栏切换', 'Switch drawer tab')}
                 size="sm"
                 value={tab}
                 onChange={onTabChange}
                 options={[
                   {
                     id: 'annotations',
-                    label: `页边批注 (${annotations.filter((a) => a.status !== 'resolved').length})`,
+                    label: `${tr('页边批注', 'Margin Notes')} (${annotations.filter((a) => a.status !== 'resolved').length})`,
                     icon: <RiChatQuoteLine className="size-3.5" />,
                   },
                   {
                     id: 'source',
-                    label: '参考原文',
+                    label: tr('参考原文', 'Primary Source'),
                     icon: <RiFileTextLine className="size-3.5" />,
                   },
                 ]}
@@ -135,7 +144,7 @@ export function WorkspaceContextDrawer({
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="关闭侧栏"
+                aria-label={tr('关闭侧栏', 'Close drawer')}
                 className="cursor-pointer rounded-xl p-1.5 text-foreground-icon-secondary transition-colors hover:bg-background-inner-default hover:text-foreground-icon-primary"
               >
                 <RiCloseLine className="size-4" />
@@ -188,6 +197,7 @@ function AnnotationsPane({
   onMutated: () => void;
 }) {
   const { notify } = useStudioToast();
+  const { tr } = useI18n();
   const [filter, setFilter] = useState<'open' | 'all' | 'resolved'>('open');
   const [composerOpen, setComposerOpen] = useState(false);
   const [body, setBody] = useState('');
@@ -211,14 +221,14 @@ function AnnotationsPane({
 
   const handleCreate = async () => {
     if (!body.trim()) {
-      notify('请先写下你的批注想法', 'error');
+      notify(tr('请先写下你的批注想法', 'Please write your margin note first'), 'error');
       return;
     }
     setSubmitting(true);
     try {
       await studioApi.createAnnotation(projectSlug, {
         target_uri: draftTarget?.target_uri ?? '',
-        target_label: draftTarget?.target_label ?? '项目全局',
+        target_label: draftTarget?.target_label ?? tr('项目全局', 'Project-wide'),
         quote: quote.trim(),
         body: body.trim(),
         intent,
@@ -227,7 +237,7 @@ function AnnotationsPane({
       setQuote('');
       onClearDraftTarget();
       setComposerOpen(false);
-      notify('已保存页边批注');
+      notify(tr('已保存页边批注', 'Margin note saved'));
       onMutated();
     } catch (err) {
       notify(friendlyErrorMessage(err), 'error');
@@ -239,7 +249,11 @@ function AnnotationsPane({
   const handleSetStatus = async (ann: AnnotationItem, nextStatus: AnnotationStatus) => {
     try {
       await studioApi.updateAnnotation(projectSlug, ann.annotation_id, { status: nextStatus }, ann.etag);
-      notify(nextStatus === 'resolved' ? '批注已标为解决' : '批注已重新激活');
+      notify(
+        nextStatus === 'resolved'
+          ? tr('批注已标为解决', 'Note marked resolved')
+          : tr('批注已重新激活', 'Note reopened'),
+      );
       onMutated();
     } catch (err) {
       notify(friendlyErrorMessage(err), 'error');
@@ -249,7 +263,7 @@ function AnnotationsPane({
   const handleDelete = async (ann: AnnotationItem) => {
     try {
       await studioApi.deleteAnnotation(projectSlug, ann.annotation_id, ann.etag);
-      notify('已删除批注');
+      notify(tr('已删除批注', 'Note deleted'));
       onMutated();
     } catch (err) {
       notify(friendlyErrorMessage(err), 'error');
@@ -263,9 +277,9 @@ function AnnotationsPane({
         <div className="flex items-center gap-1">
           {(
             [
-              ['open', '待消化'],
-              ['resolved', '已解决'],
-              ['all', '全部'],
+              ['open', tr('待消化', 'Open')],
+              ['resolved', tr('已解决', 'Resolved')],
+              ['all', tr('全部', 'All')],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -289,7 +303,7 @@ function AnnotationsPane({
           className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-background-inner-default px-2.5 py-1 text-caption-2-semibold text-accent-600 shadow-card transition-colors hover:bg-accent-50 dark:text-accent-400"
         >
           <RiAddLine className="size-3.5" />
-          <span>写批注</span>
+          <span>{tr('写批注', 'New Note')}</span>
         </button>
       </div>
 
@@ -300,13 +314,16 @@ function AnnotationsPane({
             <div className="mb-2 flex items-center justify-between gap-2 rounded-lg bg-background-secondary-default px-2.5 py-1.5 text-caption-2-medium text-text-secondary">
               <span className="inline-flex min-w-0 items-center gap-1 truncate">
                 <RiLinkM className="size-3 shrink-0 text-accent-600 dark:text-accent-400" />
-                <span className="truncate">关联：{draftTarget.target_label}</span>
+                <span className="truncate">
+                  {tr('关联：', 'Linked: ')}
+                  {draftTarget.target_label}
+                </span>
               </span>
               <button
                 type="button"
                 onClick={onClearDraftTarget}
                 className="cursor-pointer text-text-tertiary hover:text-text-primary"
-                aria-label="取消关联目标"
+                aria-label={tr('取消关联目标', 'Clear target link')}
               >
                 <RiCloseLine className="size-3.5" />
               </button>
@@ -326,7 +343,7 @@ function AnnotationsPane({
                     : 'bg-background-secondary-default/70 text-text-tertiary hover:text-text-primary',
                 )}
               >
-                {INTENT_META[k].label}
+                {tr(INTENT_META[k].labelZh, INTENT_META[k].labelEn)}
               </button>
             ))}
           </div>
@@ -335,7 +352,10 @@ function AnnotationsPane({
             rows={3}
             value={body}
             onChange={(e) => setBody(e.target.value)}
-            placeholder="记下你的直觉、反驳或想让外部助手深挖的具体问题…"
+            placeholder={tr(
+              '记下你的直觉、反驳或想让外部助手深挖的具体问题…',
+              'Capture a hunch, challenge, or specific question for your external agent…',
+            )}
             className="w-full resize-none rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular leading-relaxed text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
           />
 
@@ -348,10 +368,10 @@ function AnnotationsPane({
                 onClearDraftTarget();
               }}
             >
-              取消
+              {tr('取消', 'Cancel')}
             </Button>
             <Button variant="primary" size="sm" loading={submitting} onPress={handleCreate}>
-              保存批注
+              {tr('保存批注', 'Save Note')}
             </Button>
           </div>
         </div>
@@ -362,8 +382,11 @@ function AnnotationsPane({
         {filtered.length === 0 ? (
           <div className="rounded-2xl bg-background-inner-default/70 p-5 text-center text-caption-1-regular leading-relaxed text-text-tertiary">
             {filter === 'open'
-              ? '暂无待消化的页边批注。看判断、文稿或模型时，随时随手留一句你的想法。'
-              : '暂无批注记录。'}
+              ? tr(
+                  '暂无待消化的页边批注。看判断、文稿或模型时，随时随手留一句你的想法。',
+                  'No open margin notes. Jot down questions or challenges from any belief, memo, or model node.',
+                )
+              : tr('暂无批注记录。', 'No margin notes yet.')}
           </div>
         ) : (
           filtered.map((ann) => {
@@ -382,10 +405,10 @@ function AnnotationsPane({
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <div className="flex items-center gap-1.5">
                     <span className={cx('rounded-full px-2 py-0.5 text-[11px] font-semibold', iMeta.tone)}>
-                      {iMeta.label}
+                      {tr(iMeta.labelZh, iMeta.labelEn)}
                     </span>
                     <span className={cx('rounded-full px-2 py-0.5 text-[11px] font-medium', sMeta.tone)}>
-                      {sMeta.label}
+                      {tr(sMeta.labelZh, sMeta.labelEn)}
                     </span>
                   </div>
                   <span className="tabular-nums text-[11px] text-text-tertiary">
@@ -417,7 +440,7 @@ function AnnotationsPane({
                 {ann.response_summary && (
                   <div className="mt-2.5 rounded-xl bg-emerald-50/80 px-3 py-2 text-caption-1-regular text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">
                     <div className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
-                      研究回应摘要
+                      {tr('研究回应摘要', 'Agent Response Summary')}
                     </div>
                     <p className="mt-0.5 leading-relaxed">{ann.response_summary}</p>
                   </div>
@@ -429,14 +452,14 @@ function AnnotationsPane({
                     onClick={() =>
                       onPinToFocus(
                         `rs://${projectSlug}/annotation/${ann.annotation_id}`,
-                        `批注 · ${ann.target_label || ann.body.slice(0, 12)}`,
+                        `${tr('批注', 'Note')} · ${ann.target_label || ann.body.slice(0, 12)}`,
                         ann.body,
                       )
                     }
                     className="inline-flex cursor-pointer items-center gap-1 text-caption-2-medium text-text-secondary hover:text-accent-600 dark:hover:text-accent-400"
                   >
                     <RiCrosshair2Line className="size-3.5" />
-                    <span>加入焦点</span>
+                    <span>{tr('加入焦点', 'Pin')}</span>
                   </button>
 
                   <div className="flex items-center gap-1.5">
@@ -447,7 +470,7 @@ function AnnotationsPane({
                         className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-0.5 text-caption-2-medium text-emerald-700 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-950/50"
                       >
                         <RiCheckLine className="size-3.5" />
-                        <span>标为已解决</span>
+                        <span>{tr('标为已解决', 'Resolve')}</span>
                       </button>
                     ) : (
                       <button
@@ -455,13 +478,13 @@ function AnnotationsPane({
                         onClick={() => handleSetStatus(ann, 'active')}
                         className="cursor-pointer rounded-lg px-2 py-0.5 text-caption-2-medium text-text-secondary hover:bg-background-secondary-default"
                       >
-                        重新激活
+                        {tr('重新激活', 'Reopen')}
                       </button>
                     )}
                     <button
                       type="button"
                       onClick={() => handleDelete(ann)}
-                      aria-label="删除批注"
+                      aria-label={tr('删除批注', 'Delete note')}
                       className="cursor-pointer rounded-lg p-1 text-text-tertiary hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
                     >
                       <RiDeleteBinLine className="size-3.5" />
@@ -488,10 +511,14 @@ function SourcePane({
   activeAnchor: SourceAnchor | null;
   onPinToFocus: (uri: string, label: string, quote?: string) => void;
 }) {
+  const { tr } = useI18n();
   if (!source) {
     return (
       <div className="flex flex-1 items-center justify-center p-6 text-center text-caption-1-regular leading-relaxed text-text-tertiary">
-        点击任意文稿、判断卡片或资料库中的引用标记，即可在此查看一手原文与摘录锚点。
+        {tr(
+          '点击任意文稿、判断卡片或资料库中的引用标记，即可在此查看一手原文与摘录锚点。',
+          'Click any citation pill in memos, beliefs, or sources to inspect primary excerpts here.',
+        )}
       </div>
     );
   }
@@ -519,7 +546,7 @@ function SourcePane({
               rel="noreferrer"
               className="inline-flex items-center gap-1 text-accent-600 hover:underline dark:text-accent-400"
             >
-              <span>打开原文链接</span>
+              <span>{tr('打开原文链接', 'Open Original')}</span>
               <RiExternalLinkLine className="size-3" />
             </a>
           )}
@@ -537,7 +564,7 @@ function SourcePane({
             className="inline-flex cursor-pointer items-center gap-1 text-text-secondary hover:text-accent-600 dark:hover:text-accent-400"
           >
             <RiCrosshair2Line className="size-3" />
-            <span>加入焦点</span>
+            <span>{tr('加入焦点', 'Pin')}</span>
           </button>
         </div>
       </div>
@@ -548,9 +575,9 @@ function SourcePane({
             <div className="flex items-center justify-between gap-2 text-caption-1-semibold text-accent-600 dark:text-accent-400">
               <span className="inline-flex items-center gap-1.5">
                 <RiDoubleQuotesL className="size-3.5" />
-                <span>{activeAnchor.label || '引用片段'}</span>
+                <span>{activeAnchor.label || tr('引用片段', 'Cited Excerpt')}</span>
               </span>
-              {pdfPage && <span className="tabular-nums">第 {pdfPage} 页</span>}
+              {pdfPage && <span className="tabular-nums">{tr(`第 ${pdfPage} 页`, `p. ${pdfPage}`)}</span>}
             </div>
             {activeAnchor.quote && (
               <p className="mt-2 text-body-2-regular leading-relaxed text-text-primary">
@@ -566,14 +593,14 @@ function SourcePane({
         {fileUrl && (
           <div className="rounded-2xl bg-background-inner-default p-3 shadow-card">
             <div className="mb-2 flex items-center justify-between px-1 text-caption-1-medium text-text-secondary">
-              <span>PDF 预览</span>
+              <span>{tr('PDF 预览', 'PDF Preview')}</span>
               <a
                 href={fileUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="text-accent-600 hover:underline dark:text-accent-400"
               >
-                新窗口查看
+                {tr('新窗口查看', 'Open in Tab')}
               </a>
             </div>
             <iframe
@@ -587,7 +614,7 @@ function SourcePane({
         {(source.anchors?.length ?? 0) > 0 && (
           <div className="space-y-2 pt-1">
             <div className="px-1 text-caption-1-semibold text-text-secondary">
-              全部摘录 ({source.anchors?.length ?? 0})
+              {tr(`全部摘录 (${source.anchors?.length ?? 0})`, `All Excerpts (${source.anchors?.length ?? 0})`)}
             </div>
             {(source.anchors ?? []).map((anc) => {
               const isSelected = activeAnchor?.anchor_id === anc.anchor_id;
@@ -605,11 +632,11 @@ function SourcePane({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-body-2-semibold text-text-primary">
-                      {anc.label || '摘录片段'}
+                      {anc.label || tr('摘录片段', 'Excerpt')}
                     </span>
                     {p && (
                       <span className="tabular-nums rounded-full bg-background-secondary-default px-2 py-0.5 text-caption-2-medium text-text-tertiary">
-                        第 {p} 页
+                        {tr(`第 ${p} 页`, `p. ${p}`)}
                       </span>
                     )}
                   </div>

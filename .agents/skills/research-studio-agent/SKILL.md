@@ -11,7 +11,7 @@ description: Read Research Studio context and work with evidence, models and hum
 - Read `studio_get_focus` or `studio focus get <pid>` first. Start with the user's pinned references, active annotations and current beliefs. Check `source_index` and active rounds before searching for evidence or reopening a line of inquiry.
 - Use `studio_get_project` or `studio project show <pid>` for the asset tree. Use `studio_read_asset` or `studio asset get <pid> <aid>` for content and ETags.
 
-Choose a relevant Skill under `D:\AI_Skills\` from the research question, such as a source verification, data retrieval or modeling task. For a cloud agent, `studio handoff pack <pid>` supplies Markdown with the current focus, referenced content and research context.
+Select the right workflow (source verification, data retrieval, or deterministic modeling) from the research question. For a cloud agent without local disk access, `studio handoff pack <pid>` exports a self-contained Markdown packet with the current focus, referenced content, and research context.
 
 ## Explore and submit
 

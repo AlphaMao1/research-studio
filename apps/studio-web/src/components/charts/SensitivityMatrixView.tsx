@@ -1,5 +1,6 @@
 import type { SensitivityResult } from '../../api/types';
 import { formatValue } from '../../lib/format';
+import { useI18n } from '../../lib/i18n';
 import { cx } from '@/utils/cx';
 
 interface SensitivityMatrixViewProps {
@@ -27,6 +28,7 @@ export function SensitivityMatrixView({
   outputCurrency,
   outputScale = 1,
 }: SensitivityMatrixViewProps) {
+  const { tr } = useI18n();
   const flat = sensitivity.matrix.flat().filter((v): v is number => typeof v === 'number');
   const min = flat.length ? Math.min(...flat) : 0;
   const max = flat.length ? Math.max(...flat) : 1;
@@ -55,14 +57,14 @@ export function SensitivityMatrixView({
   return (
     <div className="overflow-x-auto">
       <div className="mb-2.5 flex items-center justify-between text-caption-1-regular text-text-tertiary">
-        <span>行：{yLabel}</span>
-        <span>列：{xLabel}</span>
+        <span>{tr(`行：${yLabel}`, `Row: ${yLabel}`)}</span>
+        <span>{tr(`列：${xLabel}`, `Col: ${xLabel}`)}</span>
       </div>
       <table className="w-full border-separate border-spacing-1 text-[12.5px]">
         <thead>
           <tr>
             <th className="w-[108px] whitespace-nowrap rounded-lg bg-background-secondary-default px-3 py-2 text-left text-caption-1-medium text-text-tertiary">
-              行 \ 列
+              {tr('行 \\ 列', 'Row \\ Col')}
             </th>
             {sensitivity.x.values.map((xv) => (
               <th

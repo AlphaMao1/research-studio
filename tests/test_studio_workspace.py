@@ -149,8 +149,11 @@ def test_cache_import_row_dimensions_citations_and_range(tmp_path):
         resolved = api.post(
             prefix + "/views/resolve",
             json={
-                "markdown": '[@source:annual#revenue]\n::table{ref="financials" columns="metric_id,value"}\n'
-                '::chart{ref="financials"}\n```md\n::chart{ref="ignored"}\n```'
+                "markdown": (
+                    '[@source:annual#revenue]\n'
+                    '::table{ref="financials" columns="metric_id,value"}\n'
+                    '::chart{ref="financials"}\n```md\n::chart{ref="ignored"}\n```'
+                )
             },
         ).json()
         assert resolved["diagnostics"] == []

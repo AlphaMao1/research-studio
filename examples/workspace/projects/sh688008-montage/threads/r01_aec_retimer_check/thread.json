@@ -1,0 +1,16 @@
+{
+  "round_id": "r01_aec_retimer_check",
+  "title": "核查 AEC 铜缆与板级 PCIe Retimer 替代边界",
+  "question": "北美头部云厂在 8 卡 AI 服务器中采用 AEC 铜缆时，对板级 PCIe 5.0/6.0 Retimer 单机颗数是直接替代还是分场景互补？",
+  "relation_kind": "drills_into",
+  "parent_uris": [
+    "rs://sh688008-montage/belief/b_aec_threat",
+    "rs://sh688008-montage/annotation/ann_retimer_split"
+  ],
+  "owner_agent": "mcp-research-agent",
+  "status": "ready_for_review",
+  "promote_history": [],
+  "last_promote_id": null,
+  "created_at": "2026-11-20T04:40:34.346346+00:00",
+  "updated_at": "2026-11-20T04:40:34.373661+00:00"
+}

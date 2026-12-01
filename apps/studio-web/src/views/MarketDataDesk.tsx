@@ -10,6 +10,8 @@ import { cx } from '@/utils/cx';
 import { studioApi } from '../api/client';
 import type { InstrumentInfo, ProjectMeta } from '../api/types';
 import { formatValue } from '../lib/format';
+import { useI18n } from '../lib/i18n';
+import { friendlyErrorMessage } from '../lib/rsLinks';
 import { ChartCard, MarketPriceCanvas, type PriceBarItem } from '../components/charts';
 import { Button, SegmentedControl, useStudioToast } from '../components/ui';
 
@@ -19,21 +21,22 @@ interface MarketDataDeskProps {
 }
 
 const QUICK_SYMBOLS = [
-  { id: 'CN.SH.688008', name: '澜起科技', code: '688008.SH' },
-  { id: 'US.NVDA', name: 'NVIDIA', code: 'NVDA' },
-  { id: 'HK.00700', name: '腾讯控股', code: '00700.HK' },
-  { id: 'HK.00016', name: '新鸿基地产', code: '00016.HK' },
-  { id: 'CN.BJ.920123', name: '芭薇股份', code: '920123.BJ' },
+  { id: 'US.ANT', nameZh: 'Anthropic', nameEn: 'Anthropic', code: 'ANT' },
+  { id: 'US.NVDA', nameZh: 'NVIDIA', nameEn: 'NVIDIA', code: 'NVDA' },
+  { id: 'US.AMZN', nameZh: '亚马逊', nameEn: 'Amazon', code: 'AMZN' },
+  { id: 'CN.SH.688008', nameZh: '澜起科技', nameEn: 'Montage Tech', code: '688008.SH' },
+  { id: 'HK.00700', nameZh: '腾讯控股', nameEn: 'Tencent', code: '00700.HK' },
 ];
 
 export function MarketDataDesk({ projects, onImportedToProject }: MarketDataDeskProps) {
   const { notify } = useStudioToast();
+  const { locale, tr } = useI18n();
   const [searchInput, setSearchInput] = useState('');
   const [hits, setHits] = useState<InstrumentInfo[]>([]);
-  const [selectedSymbol, setSelectedSymbol] = useState('CN.SH.688008');
+  const [selectedSymbol, setSelectedSymbol] = useState('US.ANT');
   const [section, setSection] = useState<'quarterly' | 'annual' | 'ttm' | 'half_year'>('quarterly');
   const [bars, setBars] = useState<PriceBarItem[]>([]);
-  const [barCurrency, setBarCurrency] = useState('CNY');
+  const [barCurrency, setBarCurrency] = useState('USD');
   const [barProviders, setBarProviders] = useState<string[]>([]);
   const [facts, setFacts] = useState<Array<Record<string, unknown>>>([]);
   const [factProviders, setFactProviders] = useState<string[]>([]);
@@ -83,10 +86,20 @@ export function MarketDataDesk({ projects, onImportedToProject }: MarketDataDesk
       studioApi.listFilings({ instrument_id: sym, cached_only: true, limit: 12 }).catch(() => ({ rows: [] })),
     ]);
 
-    const barRows = (bRes.rows as PriceBarItem[]) ?? [];
+    let barRows = (bRes.rows as PriceBarItem[]) ?? [];
+    let usedProviders = (bRes.provider_used as string[]) ?? [];
+    if (barRows.length > 0 && barRows.every((r) => r.close === null || r.close === undefined)) {
+      const rawRes = await studioApi
+        .queryMarketData({ dataset: 'bars', instrument_id: sym, adjust: 'none', limit: 500 })
+        .catch(() => null);
+      if (rawRes && Array.isArray(rawRes.rows) && rawRes.rows.length > 0) {
+        barRows = rawRes.rows as PriceBarItem[];
+        usedProviders = (rawRes.provider_used as string[]) ?? usedProviders;
+      }
+    }
     setBars(barRows);
     setBarCurrency(barRows[0]?.currency || (sym.startsWith('US.') ? 'USD' : sym.startsWith('HK.') ? 'HKD' : 'CNY'));
-    setBarProviders((bRes.provider_used as string[]) ?? []);
+    setBarProviders(usedProviders);
     setFacts((fRes.rows as Array<Record<string, unknown>>) ?? []);
     setFactProviders((fRes.provider_used as string[]) ?? []);
     setFilings((filRes.rows as Array<Record<string, unknown>>) ?? []);
@@ -124,22 +137,33 @@ export function MarketDataDesk({ projects, onImportedToProject }: MarketDataDesk
         }),
       ]);
       await loadFromCache(selectedSymbol, section);
-      notify('行情与财务数据已更新');
+      notify(tr('行情与财务数据已更新', 'Prices and financials refreshed'));
+    } catch (err) {
+      notify(friendlyErrorMessage(err), 'error');
     } finally {
       setLoading(false);
     }
   };
 
   const handleCachePdf = async (releaseId: string) => {
-    const res = await studioApi.cacheFiling(selectedSymbol, releaseId);
-    setCachedReleases((prev) => ({ ...prev, [releaseId]: res.library_sha256.slice(0, 8) }));
-    notify('公告原文已下载到本地');
+    try {
+      const res = await studioApi.cacheFiling(selectedSymbol, releaseId);
+      setCachedReleases((prev) => ({ ...prev, [releaseId]: res.library_sha256.slice(0, 8) }));
+      notify(tr('公告原文已下载到本地', 'Filing cached locally'));
+    } catch (err) {
+      notify(friendlyErrorMessage(err), 'error');
+    }
   };
 
   const handleSendToProject = async () => {
     if (!targetProject) return;
     const cleanCode = selectedSymbol.replace(/\./g, '_').toLowerCase();
-    const secLabel = { quarterly: '单季财报', annual: '年度财报', ttm: 'TTM 财报', half_year: '半年度财报' }[section];
+    const secLabel = {
+      quarterly: tr('单季财报', 'Quarterly'),
+      annual: tr('年度财报', 'Annual'),
+      ttm: tr('TTM 财报', 'TTM'),
+      half_year: tr('半年度财报', 'Half-Year'),
+    }[section];
     await studioApi.importBaseTable(targetProject, {
       table_id: `${cleanCode}_${section}`,
       title: `${selectedSymbol} · ${secLabel}`,
@@ -157,13 +181,13 @@ export function MarketDataDesk({ projects, onImportedToProject }: MarketDataDesk
         ],
       },
     });
-    notify('已导入至项目资料');
+    notify(tr('已导入至项目资料', 'Imported to project sources'));
     onImportedToProject(targetProject);
   };
 
   const activeQuick = QUICK_SYMBOLS.find((q) => q.id === selectedSymbol);
   const displaySecurityName = activeQuick
-    ? `${activeQuick.name} (${activeQuick.code})`
+    ? `${locale === 'en' ? activeQuick.nameEn : activeQuick.nameZh} (${activeQuick.code})`
     : selectedSymbol;
 
   const pivoted = useMemo(() => {
@@ -185,126 +209,141 @@ export function MarketDataDesk({ projects, onImportedToProject }: MarketDataDesk
       });
     }
     const periods = Array.from(periodsSet).sort().slice(-6);
+    for (const [metric, pMap] of Array.from(byMetric.entries())) {
+      const hasAnyVisible = periods.some((p) => {
+        const cell = pMap.get(p);
+        return cell && (cell.value !== null || cell.reason === 'not_reported');
+      });
+      if (!hasAnyVisible) byMetric.delete(metric);
+    }
     const metricLabels: Record<string, string> = {
-      revenue: '营业总收入',
-      operating_income: '营业利润',
-      net_profit: '归母净利润',
-      operating_cashflow: '经营活动现金流净额',
-      rd_expense: '研发费用',
-      total_assets: '总资产',
-      monetary_funds: '货币资金',
-      cash_and_equivalents: '现金及等价物',
+      revenue: tr('营业总收入', 'Revenue'),
+      operating_income: tr('营业利润', 'Operating Income'),
+      net_profit: tr('归母净利润', 'Net Income'),
+      operating_cashflow: tr('经营活动现金流净额', 'Operating Cash Flow'),
+      rd_expense: tr('研发费用', 'R&D Expense'),
+      total_assets: tr('总资产', 'Total Assets'),
+      monetary_funds: tr('货币资金', 'Cash & Bank'),
+      cash_and_equivalents: tr('现金及等价物', 'Cash & Equivalents'),
     };
     return { periods, byMetric, metricLabels, reportCurrency };
-  }, [facts]);
+  }, [facts, tr]);
 
   return (
-    <div className="h-full overflow-y-auto px-7 pb-12 pt-2">
-      <div className="mx-auto max-w-[1180px] space-y-6">
-        {/* BoardUI Soft Surface Search & Ticker Bar */}
-        <div className="rounded-3xl bg-background-secondary-default p-2">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-background-inner-default px-4 py-3 shadow-card">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div className="relative w-[264px]">
-                <RiSearchLine className="pointer-events-none absolute top-2 left-3 size-4 text-foreground-icon-tertiary" />
-                <input
-                  type="text"
-                  value={searchInput}
-                  onChange={(e) => setSearchInput(e.target.value)}
-                  placeholder="搜索代码、公司简称或美股代码…"
-                  className="h-8 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 pr-3 pl-9 text-body-2-regular text-text-primary transition-colors focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
-                />
-                {hits.length > 0 && (
-                  <div className="absolute top-full left-0 z-20 mt-1.5 w-full rounded-2xl border border-border-button-default bg-background-primary-default p-1 shadow-xl">
-                    {hits.map((h) => (
-                      <button
-                        key={h.instrument_id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedSymbol(h.instrument_id);
-                          setSearchInput('');
-                          setHits([]);
-                        }}
-                        className="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-1.5 text-left text-body-2-regular transition-colors hover:bg-background-secondary-default"
-                      >
-                        <span className="font-medium text-text-primary">
-                          {h.name || h.instrument_id}
-                        </span>
-                        <span className="font-mono text-caption-2-medium text-text-tertiary">
-                          {h.instrument_id}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-background-secondary-default p-1">
-                {QUICK_SYMBOLS.map((item) => {
-                  const active = selectedSymbol === item.id;
-                  return (
+    <div className="studio-scroll h-full overflow-y-auto px-6 pt-5 pb-12">
+      <div className="mx-auto max-w-[1180px] space-y-5">
+        {/* Crisp Architectural Search & Ticker Control Bar */}
+        <div className="studio-card flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="relative w-[256px]">
+              <RiSearchLine className="pointer-events-none absolute top-2 left-3 size-4 text-foreground-icon-tertiary" />
+              <input
+                type="text"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder={tr('搜索代码、公司简称或美股代码…', 'Search US, A-share, or HK ticker…')}
+                className="h-8 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-well)] pr-3 pl-9 text-body-2-regular text-text-primary transition-colors focus:border-accent-500 focus:bg-[var(--bg-surface)] focus:outline-none"
+              />
+              {hits.length > 0 && (
+                <div className="studio-card absolute top-full left-0 z-20 mt-1.5 w-full p-1 shadow-xl">
+                  {hits.map((h) => (
                     <button
-                      key={item.id}
+                      key={h.instrument_id}
                       type="button"
-                      onClick={() => setSelectedSymbol(item.id)}
-                      className={cx(
-                        'cursor-pointer rounded-lg px-2.5 py-1 text-caption-1-medium transition-all duration-150',
-                        active
-                          ? 'bg-background-inner-default font-semibold text-text-primary shadow-card'
-                          : 'text-text-secondary hover:text-text-primary',
-                      )}
+                      onClick={() => {
+                        setSelectedSymbol(h.instrument_id);
+                        setSearchInput('');
+                        setHits([]);
+                      }}
+                      className="flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-1.5 text-left text-body-2-regular transition-colors hover:bg-[var(--bg-well)]"
                     >
-                      {item.name} · {item.code}
+                      <span className="font-medium text-text-primary">
+                        {h.name || h.instrument_id}
+                      </span>
+                      <span className="font-mono text-caption-2-medium text-text-tertiary">
+                        {h.instrument_id}
+                      </span>
                     </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              {projects.length > 0 && (
-                <div className="flex items-center gap-1.5">
-                  <select
-                    value={targetProject}
-                    onChange={(e) => setTargetProject(e.target.value)}
-                    aria-label="选择目标项目"
-                    className="h-8 max-w-[196px] truncate rounded-xl border border-border-button-default bg-background-primary-default px-2.5 text-caption-1-medium text-text-primary shadow-2xs"
-                  >
-                    {projects.map((p) => (
-                      <option key={p.slug} value={p.slug}>
-                        {p.title}
-                      </option>
-                    ))}
-                  </select>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    isDisabled={!facts.length}
-                    onPress={handleSendToProject}
-                  >
-                    导入到项目
-                  </Button>
+                  ))}
                 </div>
               )}
-
-              <Button
-                variant="primary"
-                size="sm"
-                loading={loading}
-                icon={<RiRefreshLine className="size-3.5" />}
-                onPress={handleFetchNow}
-              >
-                更新数据
-              </Button>
             </div>
+
+            <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-well)] p-1">
+              {QUICK_SYMBOLS.map((item) => {
+                const active = selectedSymbol === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setSelectedSymbol(item.id)}
+                    className={cx(
+                      'cursor-pointer rounded-lg px-2.5 py-1 text-caption-1-medium transition-all duration-150',
+                      active
+                        ? 'bg-[var(--bg-surface)] font-semibold text-text-primary shadow-card ring-1 ring-[var(--border-card)]'
+                        : 'text-text-secondary hover:text-text-primary',
+                    )}
+                  >
+                    {locale === 'en' ? item.nameEn : item.nameZh} · {item.code}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {projects.length > 0 && (
+              <div className="flex items-center gap-1.5">
+                <label htmlFor="market-desk-target-project" className="sr-only">
+                  {tr('选择目标项目', 'Select target project')}
+                </label>
+                <select
+                  id="market-desk-target-project"
+                  name="target_project"
+                  value={targetProject}
+                  onChange={(e) => setTargetProject(e.target.value)}
+                  className="studio-select max-w-[200px]"
+                >
+                  {projects.map((p) => {
+                    const shortName =
+                      (p.title || p.slug).split(/\s*[：—–]\s*|:\s+(?![^()]*\))/)[0]?.trim() ||
+                      p.title ||
+                      p.slug;
+                    return (
+                      <option key={p.slug} value={p.slug}>
+                        {shortName}
+                      </option>
+                    );
+                  })}
+                </select>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  isDisabled={!facts.length}
+                  onPress={handleSendToProject}
+                >
+                  {tr('导入到项目', 'Import to Project')}
+                </Button>
+              </div>
+            )}
+
+            <Button
+              variant="primary"
+              size="sm"
+              loading={loading}
+              icon={<RiRefreshLine className="size-3.5" />}
+              onPress={handleFetchNow}
+            >
+              {tr('更新数据', 'Refresh Data')}
+            </Button>
           </div>
         </div>
 
         {/* Price Chart */}
         <ChartCard
-          title={`${displaySecurityName} · 股价走势`}
-          subtitle={`前复权日线 · ${barCurrency}`}
-          sourceNote={barProviders.length ? `数据来源：${barProviders.join(', ').toUpperCase()}` : undefined}
+          title={`${displaySecurityName} · ${tr('股价走势', 'Price History')}`}
+          subtitle={`${tr('前复权日线', 'Adjusted Daily')} · ${barCurrency}`}
+          sourceNote={barProviders.length ? `${tr('数据来源：', 'Providers: ')}${barProviders.join(', ').toUpperCase()}` : undefined}
           exportSlug={`${selectedSymbol}-price`}
         >
           <MarketPriceCanvas bars={bars} currency={barCurrency} />
@@ -312,20 +351,20 @@ export function MarketDataDesk({ projects, onImportedToProject }: MarketDataDesk
 
         {/* Financial Summary Matrix */}
         <ChartCard
-          title={`${displaySecurityName} · 财务摘要`}
-          subtitle={pivoted.reportCurrency ? `报表币种：${pivoted.reportCurrency}` : undefined}
-          sourceNote={factProviders.length ? `数据来源：${factProviders.join(', ').toUpperCase()}` : undefined}
+          title={`${displaySecurityName} · ${tr('财务摘要', 'Financial Summary')}`}
+          subtitle={pivoted.reportCurrency ? `${tr('报表币种：', 'Reporting Currency: ')}${pivoted.reportCurrency}` : undefined}
+          sourceNote={factProviders.length ? `${tr('数据来源：', 'Providers: ')}${factProviders.join(', ').toUpperCase()}` : undefined}
           headerRight={
             <SegmentedControl
-              ariaLabel="财报口径"
+              ariaLabel={tr('财报口径', 'Reporting basis')}
               size="sm"
               value={section}
               onChange={(next) => setSection(next)}
               options={[
-                { id: 'quarterly', label: '单季' },
-                { id: 'annual', label: '年度' },
+                { id: 'quarterly', label: tr('单季', 'Quarterly') },
+                { id: 'annual', label: tr('年度', 'Annual') },
                 { id: 'ttm', label: 'TTM' },
-                { id: 'half_year', label: '半年度' },
+                { id: 'half_year', label: tr('半年度', 'Half-Year') },
               ]}
             />
           }
@@ -335,7 +374,7 @@ export function MarketDataDesk({ projects, onImportedToProject }: MarketDataDesk
               <table className="studio-table">
                 <thead>
                   <tr>
-                    <th>科目</th>
+                    <th>{tr('科目', 'Line Item')}</th>
                     {pivoted.periods.map((p) => (
                       <th key={p} data-numeric="true">
                         {p}
@@ -352,7 +391,7 @@ export function MarketDataDesk({ projects, onImportedToProject }: MarketDataDesk
                         if (!cell || cell.value === null) {
                           return (
                             <td key={p} data-numeric="true" className="text-text-tertiary">
-                              {cell?.reason === 'not_reported' ? '未披露' : '—'}
+                              {cell?.reason === 'not_reported' ? tr('未披露', 'N/R') : '—'}
                             </td>
                           );
                         }
@@ -372,32 +411,35 @@ export function MarketDataDesk({ projects, onImportedToProject }: MarketDataDesk
             </div>
           ) : (
             <p className="py-6 text-center text-body-2-regular text-text-tertiary">
-              本地暂无该标的财务数据，点击右上角「更新数据」即可获取。
+              {tr(
+                '本地暂无该标的财务数据，点击右上角「更新数据」即可获取。',
+                'No cached financials for this ticker yet. Click "Refresh Data" to fetch.',
+              )}
             </p>
           )}
         </ChartCard>
 
         {/* Filings */}
-        <section className="rounded-3xl bg-background-secondary-default p-2">
-          <div className="px-3.5 pt-2.5 pb-3">
+        <section className="studio-card overflow-hidden">
+          <div className="border-b border-[var(--border-hairline)] px-5 py-3.5">
             <h3 className="text-headline-semibold text-text-primary">
-              定期报告与公告
+              {tr('定期报告与公告', 'Primary Filings & Disclosures')}
             </h3>
           </div>
-          <div className="rounded-2xl bg-background-inner-default p-4 shadow-card">
+          <div className="px-5 py-3">
             {filings.length > 0 ? (
-              <div className="divide-y divide-separator-border">
+              <div className="divide-y divide-[var(--border-hairline)]">
                 {filings.map((f) => {
                   const rid = String(f.release_id ?? '');
                   const sha =
                     cachedReleases[rid] ||
                     (typeof f.library_sha256 === 'string' ? f.library_sha256.slice(0, 8) : '');
                   return (
-                    <div key={rid} className="flex items-center justify-between gap-4 py-2.5 text-body-2-regular">
+                    <div key={rid} className="flex items-center justify-between gap-4 py-3 text-body-2-regular">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
                           {Boolean(f.form) && (
-                            <span className="rounded-md bg-background-secondary-default px-2 py-0.5 font-mono text-caption-2-medium text-text-secondary">
+                            <span className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-well)] px-2 py-0.5 font-mono text-caption-2-medium text-text-secondary">
                               {String(f.form)}
                             </span>
                           )}
@@ -418,14 +460,14 @@ export function MarketDataDesk({ projects, onImportedToProject }: MarketDataDesk
                             rel="noreferrer"
                             className="inline-flex items-center gap-1 text-caption-1-medium text-text-secondary hover:text-accent-600"
                           >
-                            <span>查看原文</span>
+                            <span>{tr('查看原文', 'Original')}</span>
                             <RiExternalLinkLine className="size-3.5" />
                           </a>
                         )}
                         {sha ? (
                           <span className="inline-flex items-center gap-1 rounded-full bg-status-lime-background px-2.5 py-0.5 text-caption-2-semibold text-status-lime-text">
                             <RiCheckboxCircleFill className="size-3.5" />
-                            <span>已下载</span>
+                            <span>{tr('已下载', 'Cached')}</span>
                           </span>
                         ) : (
                           <Button
@@ -434,7 +476,7 @@ export function MarketDataDesk({ projects, onImportedToProject }: MarketDataDesk
                             icon={<RiDownloadCloud2Line className="size-3.5" />}
                             onPress={() => handleCachePdf(rid)}
                           >
-                            下载原文
+                            {tr('下载原文', 'Cache PDF')}
                           </Button>
                         )}
                       </div>
@@ -443,8 +485,8 @@ export function MarketDataDesk({ projects, onImportedToProject }: MarketDataDesk
                 })}
               </div>
             ) : (
-              <p className="py-2 text-body-2-regular text-text-tertiary">
-                点击「更新数据」后将列出最近公告。
+              <p className="py-3 text-body-2-regular text-text-tertiary">
+                {tr('点击「更新数据」后将列出最近公告。', 'Click "Refresh Data" to list recent filings.')}
               </p>
             )}
           </div>

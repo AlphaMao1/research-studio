@@ -2,44 +2,43 @@ import { useId, useMemo, useState } from 'react';
 import { RiArrowDownSLine, RiArrowUpSLine, RiListSettingsLine } from '@remixicon/react';
 import type { ColumnDefinition, TableMetadata } from '../../api/types';
 import { formatValue, measureBadgeLabel, scaleSuffix } from '../../lib/format';
+import { useI18n } from '../../lib/i18n';
 import { Button } from './Button';
 
-const collator = new Intl.Collator('zh-CN', { numeric: true, sensitivity: 'base' });
-
-const BUILTIN_COL_LABELS: Record<string, string> = {
-  period_end: '报告期',
-  period_start: '期初',
-  fiscal_period: '会计期间',
-  fiscal_year: '会计年度',
-  metric_id: '财务科目',
-  measure_kind: '统计口径',
-  value: '数值',
-  currency: '币种',
-  provider: '来源',
-  public_at: '披露日',
-  session_date: '交易日',
-  open: '开盘价',
-  high: '最高价',
-  low: '最低价',
-  close: '收盘价',
-  volume: '成交量',
-  amount: '成交额',
-  reason: '缺失原因',
+const BUILTIN_COL_LABELS: Record<string, [string, string]> = {
+  period_end: ['报告期', 'Period End'],
+  period_start: ['期初', 'Period Start'],
+  fiscal_period: ['会计期间', 'Fiscal Period'],
+  fiscal_year: ['会计年度', 'Fiscal Year'],
+  metric_id: ['财务科目', 'Metric'],
+  measure_kind: ['统计口径', 'Measure'],
+  value: ['数值', 'Value'],
+  currency: ['币种', 'Currency'],
+  provider: ['来源', 'Provider'],
+  public_at: ['披露日', 'Filed'],
+  session_date: ['交易日', 'Date'],
+  open: ['开盘价', 'Open'],
+  high: ['最高价', 'High'],
+  low: ['最低价', 'Low'],
+  close: ['收盘价', 'Close'],
+  volume: ['成交量', 'Volume'],
+  amount: ['成交额', 'Turnover'],
+  reason: ['缺失原因', 'Reason'],
 };
 
-const BUILTIN_METRIC_LABELS: Record<string, string> = {
-  revenue: '营业总收入',
-  operating_income: '营业利润',
-  net_profit: '归母净利润',
-  operating_cashflow: '经营活动现金流净额',
-  rd_expense: '研发费用',
-  total_assets: '总资产',
-  total_liabilities: '总负债',
-  total_equity: '归母净资产',
-  monetary_funds: '货币资金',
-  cash_and_equivalents: '现金及等价物',
-  gross_margin: '销售毛利率',
-  net_margin: '销售净利率',
+const BUILTIN_METRIC_LABELS: Record<string, [string, string]> = {
+  revenue: ['营业总收入', 'Revenue'],
+  operating_income: ['营业利润', 'Operating Income'],
+  net_profit: ['归母净利润', 'Net Income'],
+  operating_cashflow: ['经营活动现金流净额', 'Operating Cash Flow'],
+  rd_expense: ['研发费用', 'R&D Expense'],
+  total_assets: ['总资产', 'Total Assets'],
+  total_liabilities: ['总负债', 'Total Liabilities'],
+  total_equity: ['归母净资产', 'Shareholders Equity'],
+  monetary_funds: ['货币资金', 'Cash & Bank'],
+  cash_and_equivalents: ['现金及等价物', 'Cash & Equivalents'],
+  gross_margin: ['销售毛利率', 'Gross Margin'],
+  net_margin: ['销售净利率', 'Net Margin'],
 };
 
 const AUDIT_TECHNICAL_COLS = new Set([
@@ -76,6 +75,11 @@ export function DataTableView({
   maxHeight = 460,
   compact = false,
 }: DataTableViewProps) {
+  const { locale, tr } = useI18n();
+  const collator = useMemo(
+    () => new Intl.Collator(locale === 'en' ? 'en-US' : 'zh-CN', { numeric: true, sensitivity: 'base' }),
+    [locale],
+  );
   const captionId = useId();
   const [sortCol, setSortCol] = useState<string | null>(null);
   const [sortDir, setSortDir] = useState<'ascending' | 'descending'>('ascending');
@@ -127,7 +131,8 @@ export function DataTableView({
   const resolveColLabel = (col: string) => {
     const defLabel = colDefs[col]?.label;
     if (defLabel && defLabel !== col) return defLabel;
-    return BUILTIN_COL_LABELS[col] || defLabel || col;
+    const hit = BUILTIN_COL_LABELS[col];
+    return hit ? tr(hit[0], hit[1]) : defLabel || col;
   };
 
   const isNumericCol = (col: string) => {
@@ -153,7 +158,7 @@ export function DataTableView({
       }
       return factor * collator.compare(String(av), String(bv));
     });
-  }, [rows, sortCol, sortDir, colDefs]);
+  }, [rows, sortCol, sortDir, colDefs, collator]);
 
   const handleSort = (col: string) => {
     const nextDir: 'ascending' | 'descending' =
@@ -161,7 +166,12 @@ export function DataTableView({
     setSortCol(col);
     setSortDir(nextDir);
     const label = resolveColLabel(col);
-    setAnnouncement(`已按 ${label} ${nextDir === 'ascending' ? '升序' : '降序'}排列，共 ${rows.length} 行`);
+    setAnnouncement(
+      tr(
+        `已按 ${label} ${nextDir === 'ascending' ? '升序' : '降序'}排列，共 ${rows.length} 行`,
+        `Sorted by ${label} (${nextDir}), ${rows.length} rows`,
+      ),
+    );
   };
 
   const rowDimMap = metadata?.row_dimensions ?? {};
@@ -169,7 +179,7 @@ export function DataTableView({
   const rowCurrencyCol = rowDimMap.currency;
   const rowUnitCol = rowDimMap.unit;
 
-  const displayTitle = title || metadata?.title || metadata?.table_id || '数据表';
+  const displayTitle = title || metadata?.title || metadata?.table_id || tr('数据表', 'Data Table');
 
   const tableElement = (
     <>
@@ -263,9 +273,10 @@ export function DataTableView({
                     }
 
                     if (col === 'metric_id' && typeof val === 'string') {
+                      const hit = BUILTIN_METRIC_LABELS[val];
                       return (
                         <td key={col} className="font-medium text-text-primary">
-                          {BUILTIN_METRIC_LABELS[val] || val}
+                          {hit ? tr(hit[0], hit[1]) : val}
                         </td>
                       );
                     }
@@ -319,21 +330,21 @@ export function DataTableView({
   }
 
   return (
-    <section className="rounded-3xl bg-background-secondary-default p-2">
-      <div className="flex items-center justify-between gap-3 px-3.5 pt-2.5 pb-3">
+    <section className="studio-card overflow-hidden">
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] px-5 py-3.5">
         <div className="min-w-0 space-y-0.5">
           <div className="flex flex-wrap items-center gap-2">
             <h4 id={captionId} className="text-headline-semibold text-text-primary">
               {displayTitle}
             </h4>
             {metadata?.coverage?.from && metadata?.coverage?.through && (
-              <span className="tabular-nums whitespace-nowrap rounded-full bg-background-inner-default px-2.5 py-0.5 text-caption-2-medium text-text-tertiary shadow-2xs">
-                {metadata.coverage.from} 至 {metadata.coverage.through}
+              <span className="tabular-nums whitespace-nowrap rounded-md border border-[var(--border-hairline)] bg-[var(--bg-well)] px-2.5 py-0.5 text-caption-2-medium text-text-tertiary">
+                {metadata.coverage.from} {tr('至', 'to')} {metadata.coverage.through}
               </span>
             )}
           </div>
           {metadata?.subtitle && (
-            <p className="text-body-2-regular text-text-secondary">{metadata.subtitle}</p>
+            <p className="text-caption-1-regular text-text-secondary">{metadata.subtitle}</p>
           )}
         </div>
 
@@ -344,16 +355,17 @@ export function DataTableView({
             icon={<RiListSettingsLine className="size-3.5" />}
             onPress={() => setShowAllCols(!showAllCols)}
           >
-            {showAllCols ? '精简字段' : '完整字段'}
+            {showAllCols ? tr('精简字段', 'Compact') : tr('完整字段', 'All Columns')}
           </Button>
         )}
       </div>
 
-      <div className="rounded-2xl bg-background-inner-default p-3 shadow-card">
+      <div className="p-4">
         {tableElement}
         {metadata?.source_note && (
-          <p className="mt-3 border-t border-separator-border px-1 pt-2.5 text-caption-2-regular text-text-tertiary">
-            来源与口径：{metadata.source_note}
+          <p className="mt-3 border-t border-[var(--border-hairline)] px-1 pt-2.5 text-caption-2-regular text-text-tertiary">
+            {tr('来源与口径：', 'Source & Basis: ')}
+            {metadata.source_note}
           </p>
         )}
       </div>

@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { scaleBand, scaleLinear } from 'd3-scale';
 import type { WaterfallStep } from '../../api/types';
 import { formatValue } from '../../lib/format';
+import { useI18n } from '../../lib/i18n';
 
 interface WaterfallBridgeChartProps {
   start: number;
@@ -32,14 +33,17 @@ export function WaterfallBridgeChart({
   end,
   steps,
   termLabels = {},
-  startLabel = '基期起点',
-  endLabel = '期末合计',
+  startLabel,
+  endLabel,
   isAdditiveFromZero = false,
   unit,
   currency,
   scale = 1,
   height = 256,
 }: WaterfallBridgeChartProps) {
+  const { tr } = useI18n();
+  const resolvedStartLabel = startLabel ?? tr('基期起点', 'Start');
+  const resolvedEndLabel = endLabel ?? tr('期末合计', 'Total');
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(660);
 
@@ -59,7 +63,7 @@ export function WaterfallBridgeChart({
     if (!isAdditiveFromZero || Math.abs(start) > 1e-9) {
       list.push({
         id: '__start__',
-        label: startLabel,
+        label: resolvedStartLabel,
         from: 0,
         to: start,
         delta: start,
@@ -79,14 +83,14 @@ export function WaterfallBridgeChart({
     });
     list.push({
       id: '__end__',
-      label: endLabel,
+      label: resolvedEndLabel,
       from: 0,
       to: end,
       delta: end,
       kind: 'anchor',
     });
     return list;
-  }, [start, end, steps, termLabels, startLabel, endLabel, isAdditiveFromZero]);
+  }, [start, end, steps, termLabels, resolvedStartLabel, resolvedEndLabel, isAdditiveFromZero]);
 
   const margin = { top: 26, right: 16, bottom: 36, left: 56 };
   const innerW = Math.max(120, width - margin.left - margin.right);
@@ -151,10 +155,10 @@ export function WaterfallBridgeChart({
             const barH = Math.max(3, yBot - yTop);
             const fill =
               item.kind === 'anchor'
-                ? '#2563eb'
+                ? 'var(--chart-series-1)'
                 : item.kind === 'positive'
-                  ? '#10b981'
-                  : '#f43f5e';
+                  ? 'var(--positive)'
+                  : 'var(--negative)';
 
             const next = items[idx + 1];
             const connectorY = yScale(item.to);

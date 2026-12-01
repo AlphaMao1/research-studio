@@ -1,0 +1,17 @@
+{
+  "belief_id": "b_cloud_share_gap",
+  "title": "Astera Labs 与澜起在北美二线云厂的真实份额与价格差尚未查清",
+  "kind": "open_question",
+  "statement": "当前缺少北美云厂 PCIe 5.0 Retimer 一供/二供份额分配与单颗报价梯度的一手验证。",
+  "reasoning": "",
+  "falsifier": "",
+  "conviction": null,
+  "evidence_status": "unverified",
+  "source_refs": [],
+  "linked_targets": [],
+  "supersedes": null,
+  "revision_note": null,
+  "origin_thread_id": null,
+  "created_at": "2026-11-20T04:40:34.312077+00:00",
+  "updated_at": "2026-11-20T04:40:34.312077+00:00"
+}

@@ -283,7 +283,7 @@ def _apply_files(project, changes, error_code, *, finish=None):
 
 def _merged_anchors(previous, incoming, force):
     if not isinstance(incoming, list) or not isinstance(previous, list):
-        raise ValueError("invalid_source_anchors")  # noqa: TRY004
+        raise ValueError("invalid_source_anchors")
     merged = {}
     for anchor in previous:
         anchor_id = identifier(anchor.get("anchor_id") if isinstance(anchor, dict) else None)

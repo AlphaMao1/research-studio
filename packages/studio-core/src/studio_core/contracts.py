@@ -378,7 +378,10 @@ class ThreadOpen(BaseModel):
 class DraftWrite(BaseModel):
     expected_etag: str | None = Field(
         None,
-        description="Exact current ETag or an explicit null for an absent draft. If-Match can supply the ETag.",
+        description=(
+            "Exact current ETag or an explicit null for an absent draft. "
+            "If-Match can supply the ETag."
+        ),
     )
 
 
@@ -395,7 +398,8 @@ class ProposalItem(BaseModel):
         default_factory=dict,
         description=(
             "Draft operation fields. add_source uses source_id and source fields. "
-            "upsert_document uses doc_slug, markdown and mode. upsert_table uses table_id, csv and metadata. "
+            "upsert_document uses doc_slug, markdown and mode. "
+            "upsert_table uses table_id, csv and metadata. "
             "upsert_chart uses chart_id and spec. attach_evidence_to_belief uses belief_id, source_refs "
             "and evidence_status. challenge_belief uses belief_id, counter_evidence, source_refs and "
             "suggested_statement. propose_belief uses belief_id and belief fields. address_annotation "

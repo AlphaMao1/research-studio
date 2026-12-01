@@ -72,7 +72,7 @@ def _compatible(endpoint, reference_dimensions):
     return value, status
 
 
-def _item(model, request, options, key, offset, base, assumption, base_input, codes):
+def _item(model, request, options, key, offset, base, assumption, base_input, codes, upstream):
     spec = model.assumptions[assumption]
     target_spec = model.nodes[key]
     tier, reasons = _evidence(model, assumption, spec, codes)
@@ -81,12 +81,18 @@ def _item(model, request, options, key, offset, base, assumption, base_input, co
     low_status = high_status = "invalid_base_input"
     if base_input is not None:
         low_input, high_input, bounds_source = _bounds(spec, base_input, options.fallback_delta_pct)
-        endpoints = []
-        for value in (low_input, high_input):
-            _, trace = model._calculate(
-                request.scenario_id, {**request.overrides, assumption: value}, trace_only=True
-            )
-            endpoints.append(_target(trace, key, offset, target_spec))
+        if assumption not in upstream:
+            endpoints = [base, base]
+        else:
+            endpoints = []
+            for value in (low_input, high_input):
+                if value == base_input:
+                    endpoints.append(base)
+                else:
+                    _, trace = model._calculate(
+                        request.scenario_id, {**request.overrides, assumption: value}, trace_only=True
+                    )
+                    endpoints.append(_target(trace, key, offset, target_spec))
         # The target specification fixes display unit, currency and scale across runs.
         # Compare inferred dimensions as well, since an expression can choose different units.
         dimensions = base[1]
@@ -127,11 +133,23 @@ def elasticity_items(model, request, options, traces, key, offset, alerts):
     for alert in alerts:
         if alert["target_kind"] == "assumption":
             codes[alert["target_id"]].add(alert["code"])
+    upstream = model._upstream_assumptions.get(key, set())
     with localcontext() as context:
         context.prec = 38
         base = _target(traces, key, offset, model.nodes[key])
         items = [
-            _item(model, request, options, key, offset, base, assumption, value, codes[assumption])
+            _item(
+                model,
+                request,
+                options,
+                key,
+                offset,
+                base,
+                assumption,
+                value,
+                codes[assumption],
+                upstream,
+            )
             for assumption, value in traces.assumption_inputs.items()
         ]
         items.sort(key=lambda item: (item["swing_abs"] is None, -(item["swing_abs"] or Decimal(0))))

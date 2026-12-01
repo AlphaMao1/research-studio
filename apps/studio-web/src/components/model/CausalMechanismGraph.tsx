@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   RiAlertLine,
-  RiChatQuoteLine,
   RiCloseLine,
   RiCrosshair2Line,
   RiEditLine,
@@ -22,6 +21,7 @@ import type {
   ModelRunResult,
 } from '../../api/types';
 import { formatValue } from '../../lib/format';
+import { trLocale, useI18n, type Locale } from '../../lib/i18n';
 import { buildRsUri } from '../../lib/rsLinks';
 import { Button } from '../ui';
 
@@ -46,51 +46,81 @@ interface EdgePath {
   d: string;
 }
 
+function offsetRelativeTo(el: HTMLElement, ancestor: HTMLElement): { left: number; top: number } {
+  let left = 0;
+  let top = 0;
+  let cur: HTMLElement | null = el;
+  while (cur && cur !== ancestor) {
+    left += cur.offsetLeft;
+    top += cur.offsetTop;
+    cur = cur.offsetParent as HTMLElement | null;
+  }
+  return { left, top };
+}
+
 const CATEGORY_META: Record<
   ModelGraphNode['category'],
-  { label: string; dot: string; pill: string; border: string }
+  { labelZh: string; labelEn: string; dot: string; stripe: string; pill: string; border: string }
 > = {
   input: {
-    label: '底表输入',
+    labelZh: '底表输入',
+    labelEn: 'Table Input',
     dot: 'bg-slate-400',
+    stripe: 'bg-slate-400',
     pill: 'bg-slate-100 text-slate-600 dark:bg-slate-800/80 dark:text-slate-300',
-    border: 'border-border-card-default/80',
+    border: 'border-[var(--border-card)]',
   },
   assumption: {
-    label: '关键假设',
+    labelZh: '关键假设',
+    labelEn: 'Assumption',
     dot: 'bg-indigo-500',
+    stripe: 'bg-indigo-500 dark:bg-indigo-400',
     pill: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300',
-    border: 'border-indigo-200/70 dark:border-indigo-800/60',
+    border: 'border-indigo-200/80 dark:border-indigo-800/60',
   },
   qualitative: {
-    label: '定性骨架',
+    labelZh: '定性骨架',
+    labelEn: 'Qualitative',
     dot: 'bg-violet-500',
+    stripe: 'bg-violet-500 dark:bg-violet-400',
     pill: 'bg-violet-50 text-violet-700 dark:bg-violet-950/70 dark:text-violet-300',
     border: 'border-dashed border-violet-300 dark:border-violet-700/80',
   },
   driver: {
-    label: '经营驱动',
+    labelZh: '经营驱动',
+    labelEn: 'Driver',
     dot: 'bg-sky-500',
+    stripe: 'bg-sky-500 dark:bg-sky-400',
     pill: 'bg-sky-50 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300',
-    border: 'border-border-card-default',
+    border: 'border-[var(--border-card)]',
   },
   output: {
-    label: '核心产出',
+    labelZh: '核心产出',
+    labelEn: 'Core Output',
     dot: 'bg-emerald-500',
+    stripe: 'bg-emerald-500 dark:bg-emerald-400',
     pill: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300',
-    border: 'border-emerald-300/70 dark:border-emerald-800/60',
+    border: 'border-emerald-300/80 dark:border-emerald-800/60',
   },
 };
 
-function layerHeading(nodes: ModelGraphNode[], idx: number, total: number): string {
+function layerHeading(nodes: ModelGraphNode[], idx: number, total: number, locale: Locale): string {
   const cats = new Set(nodes.map((n) => n.category));
   if (idx === 0 && (cats.has('input') || cats.has('assumption'))) {
-    return cats.has('qualitative') ? '输入 · 假设 · 骨架' : '输入与关键假设';
+    return cats.has('qualitative')
+      ? trLocale('输入 · 假设 · 骨架', 'Inputs · Drivers · Qualitative', locale)
+      : trLocale('输入与关键假设', 'Inputs & Key Assumptions', locale);
   }
-  if (idx === total - 1 && cats.has('output')) return '核心财务与估值产出';
-  if (cats.has('qualitative') && cats.size === 1) return '定性因果骨架';
-  if (cats.has('output') && !cats.has('driver')) return '核心产出';
-  return `推演层 ${idx + 1}`;
+  if (idx === total - 1 && cats.has('output')) {
+    return trLocale('核心财务与估值产出', 'Core Financial & Valuation Outputs', locale);
+  }
+  if (cats.has('qualitative') && cats.size === 1) {
+    return trLocale('定性因果骨架', 'Qualitative Skeleton', locale);
+  }
+  if (cats.has('output') && !cats.has('driver')) {
+    return trLocale('核心产出', 'Core Outputs', locale);
+  }
+  return trLocale(`推演层 ${idx + 1}`, `Layer ${idx + 1}`, locale);
 }
 
 function formatNodeMetric(
@@ -124,16 +154,17 @@ function formatNodeMetric(
 function readableFormulaLines(
   spec: ModelFormulaNode | undefined,
   labelMap: Map<string, string>,
+  locale: Locale,
 ): Array<{ tag: string; text: string }> {
   if (!spec) return [];
   const humanize = (expr: string) =>
     expr.replace(/\b[A-Za-z_\u4e00-\u9fa5][A-Za-z0-9_\u4e00-\u9fa5]*\b/g, (tok) => {
       const label = labelMap.get(tok);
-      return label ? `「${label}」` : tok;
+      return label ? (locale === 'en' ? `[${label}]` : `「${label}」`) : tok;
     });
   const lines: Array<{ tag: string; text: string }> = [];
-  if (spec.actuals) lines.push({ tag: '实绩期', text: humanize(spec.actuals) });
-  if (spec.forecast) lines.push({ tag: '预测期', text: humanize(spec.forecast) });
+  if (spec.actuals) lines.push({ tag: trLocale('实绩期', 'Actuals', locale), text: humanize(spec.actuals) });
+  if (spec.forecast) lines.push({ tag: trLocale('预测期', 'Forecast', locale), text: humanize(spec.forecast) });
   if (spec.period_expressions && typeof spec.period_expressions === 'object') {
     for (const [period, expr] of Object.entries(spec.period_expressions)) {
       if (typeof expr === 'string' && expr.trim()) {
@@ -142,7 +173,10 @@ function readableFormulaLines(
     }
   }
   if (spec.expression) {
-    lines.push({ tag: lines.length ? '默认回退' : '计算关系', text: humanize(spec.expression) });
+    lines.push({
+      tag: lines.length ? trLocale('默认回退', 'Fallback', locale) : trLocale('计算关系', 'Formula', locale),
+      text: humanize(spec.expression),
+    });
   }
   return lines;
 }
@@ -161,14 +195,18 @@ export function CausalMechanismGraph({
   onEditQualitativeNode,
   onEditAssumption,
 }: CausalMechanismGraphProps) {
+  const { locale, tr } = useI18n();
   const graph: ModelGraph | undefined = runData.graph;
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [showInputs, setShowInputs] = useState(false);
+  const [fitToFrame, setFitToFrame] = useState(true);
 
   const canvasRef = useRef<HTMLDivElement | null>(null);
+  const innerRef = useRef<HTMLDivElement | null>(null);
   const nodeRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const [svgBox, setSvgBox] = useState<{ width: number; height: number }>({ width: 0, height: 0 });
+  const [fitScale, setFitScale] = useState(1);
   const [edgePaths, setEdgePaths] = useState<EdgePath[]>([]);
 
   const inputCount = useMemo(
@@ -271,25 +309,31 @@ export function CausalMechanismGraph({
   }, [activeFocusId, visibleEdges]);
 
   const recomputePaths = useCallback(() => {
-    const container = canvasRef.current;
-    if (!container || collapsed) return;
-    const cRect = container.getBoundingClientRect();
-    const width = container.scrollWidth;
-    const height = container.scrollHeight;
-    setSvgBox({ width, height });
+    const viewport = canvasRef.current;
+    const inner = innerRef.current;
+    if (!viewport || !inner || collapsed) return;
+    const naturalW = inner.scrollWidth;
+    const naturalH = inner.scrollHeight;
+    const availW = Math.max(0, viewport.clientWidth - 24);
+    const nextScale =
+      fitToFrame && availW > 0 && naturalW > availW
+        ? Math.max(0.44, availW / naturalW)
+        : 1;
+    setSvgBox({ width: naturalW, height: naturalH });
+    setFitScale(nextScale);
 
     const rects = new Map<string, { left: number; right: number; cy: number; cx: number; top: number; bottom: number }>();
     for (const [id, el] of nodeRefs.current.entries()) {
-      const r = el.getBoundingClientRect();
-      const left = r.left - cRect.left + container.scrollLeft;
-      const top = r.top - cRect.top + container.scrollTop;
+      const { left, top } = offsetRelativeTo(el, inner);
+      const w = el.offsetWidth;
+      const h = el.offsetHeight;
       rects.set(id, {
         left,
-        right: left + r.width,
+        right: left + w,
         top,
-        bottom: top + r.height,
-        cx: left + r.width / 2,
-        cy: top + r.height / 2,
+        bottom: top + h,
+        cx: left + w / 2,
+        cy: top + h / 2,
       });
     }
 
@@ -304,15 +348,13 @@ export function CausalMechanismGraph({
         const y1 = from.cy;
         const x2 = to.left;
         const y2 = to.cy;
-        const dx = Math.max(28, (x2 - x1) * 0.45);
+        const dx = Math.max(26, (x2 - x1) * 0.45);
         d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
       } else if (Math.abs(from.cx - to.cx) < 24) {
-        // Same column vertical arc along right side
         const x = Math.max(from.right, to.right);
         const bulge = 26;
         d = `M ${from.right} ${from.cy} C ${x + bulge} ${from.cy}, ${x + bulge} ${to.cy}, ${to.right} ${to.cy}`;
       } else {
-        // Feedback / cross-period reversal curving cleanly overhead
         const x1 = from.left;
         const y1 = from.cy;
         const x2 = to.right;
@@ -323,7 +365,7 @@ export function CausalMechanismGraph({
       paths.push({ key: `${edge.source}->${edge.target}:${edge.kind}`, edge, d });
     }
     setEdgePaths(paths);
-  }, [visibleEdges, collapsed]);
+  }, [visibleEdges, collapsed, fitToFrame]);
 
   useLayoutEffect(() => {
     recomputePaths();
@@ -364,196 +406,300 @@ export function CausalMechanismGraph({
   const highAlertCount = (runData.belief_alerts ?? []).filter((a) => a.severity === 'high').length;
 
   return (
-    <section className="rounded-3xl bg-background-secondary-default p-2">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 pt-2 pb-2.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <RiMindMap className="size-4 text-accent-600 dark:text-accent-400" />
-          <h3 className="text-headline-semibold text-text-primary">经营因果机制图</h3>
-          <span className="text-caption-1-regular text-text-tertiary">
-            点击任意节点高亮上下游因果链，可直接发起机制质疑或重构
-          </span>
+    <section className="studio-card overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] px-5 py-3.5">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <RiMindMap className="size-4 shrink-0 text-accent-600 dark:text-accent-400" />
+            <h3 className="text-headline-semibold text-text-primary">
+              {tr('经营因果机制图', 'Operating Causal Mechanism Graph')}
+            </h3>
+          </div>
+          <p className="mt-0.5 text-caption-2-regular text-text-tertiary">
+            {tr(
+              '点击任意节点高亮上下游因果链，可直接发起机制质疑或重构',
+              'Click any node to trace upstream/downstream links or challenge the mechanism',
+            )}
+          </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            role="group"
+            aria-label={tr('图谱缩放模式', 'Graph zoom mode')}
+            className="inline-flex items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-well)] p-0.5 font-mono text-[10.5px]"
+          >
+            <button
+              type="button"
+              onClick={() => setFitToFrame(true)}
+              className={cx(
+                'cursor-pointer rounded-md px-2 py-0.5 font-semibold transition-colors',
+                fitToFrame
+                  ? 'bg-[var(--bg-surface)] text-text-primary shadow-2xs'
+                  : 'text-text-tertiary hover:text-text-primary',
+              )}
+            >
+              {tr('全览', 'Fit')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setFitToFrame(false)}
+              className={cx(
+                'cursor-pointer rounded-md px-2 py-0.5 font-semibold transition-colors',
+                !fitToFrame
+                  ? 'bg-[var(--bg-surface)] text-text-primary shadow-2xs'
+                  : 'text-text-tertiary hover:text-text-primary',
+              )}
+            >
+              1:1
+            </button>
+          </div>
           {inputCount > 0 && (
             <Button
               variant={showInputs ? 'tertiary' : 'ghost'}
               size="xs"
               onPress={() => setShowInputs((v) => !v)}
             >
-              {showInputs ? `隐藏底表输入 (${inputCount})` : `显示底表输入 (${inputCount})`}
+              {showInputs
+                ? tr(`隐藏底表 (${inputCount})`, `Hide Inputs (${inputCount})`)
+                : tr(`底表输入 (${inputCount})`, `Inputs (${inputCount})`)}
             </Button>
           )}
           {qualCount > 0 && (
-            <span className="rounded-full bg-violet-100/80 px-2.5 py-0.5 text-caption-2-medium text-violet-700 dark:bg-violet-950/70 dark:text-violet-300">
-              含 {qualCount} 个定性骨架
+            <span className="rounded-md bg-violet-100/80 px-2 py-0.5 text-caption-2-medium text-violet-700 dark:bg-violet-950/70 dark:text-violet-300">
+              {tr(`${qualCount} 定性`, `${qualCount} qual`)}
             </span>
           )}
           {highAlertCount > 0 && (
-            <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-caption-2-semibold text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">
-              {highAlertCount} 项关联判断变动
+            <span className="rounded-md bg-amber-100 px-2 py-0.5 text-caption-2-semibold text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">
+              {tr(`${highAlertCount} 预警`, `${highAlertCount} alerts`)}
             </span>
           )}
           <Button variant="ghost" size="xs" onPress={() => setCollapsed((v) => !v)}>
-            {collapsed ? '展开图谱' : '收起'}
+            {collapsed ? tr('展开图谱', 'Expand') : tr('收起', 'Collapse')}
           </Button>
         </div>
       </div>
 
       {!collapsed && (
-        <div className="rounded-2xl bg-background-inner-default p-4 shadow-card">
+        <div className="p-4">
           <div
             ref={canvasRef}
-            className="relative overflow-x-auto pb-2"
+            className={cx(
+              'studio-dot-grid relative rounded-xl border border-[var(--border-hairline)] p-3',
+              fitToFrame ? 'overflow-hidden' : 'studio-scroll studio-scroll-fade-x overflow-x-auto pb-3.5',
+            )}
             onMouseLeave={() => setHoveredNodeId(null)}
           >
-            {/* Dynamic SVG Causal Connectors */}
-            <svg
-              aria-hidden="true"
-              width={svgBox.width}
-              height={svgBox.height}
-              className="pointer-events-none absolute top-0 left-0 z-0 overflow-visible"
+            <div
+              style={{
+                height:
+                  fitToFrame && svgBox.height > 0 && fitScale < 1
+                    ? Math.ceil(svgBox.height * fitScale)
+                    : undefined,
+              }}
             >
-              {edgePaths.map(({ key, edge, d }) => {
-                const isRelated =
-                  !highlightedSet ||
-                  (highlightedSet.has(edge.source) && highlightedSet.has(edge.target));
-                const isDirectFocus =
-                  activeFocusId && (edge.source === activeFocusId || edge.target === activeFocusId);
-                let strokeClass = 'stroke-neutral-300 dark:stroke-neutral-700';
-                if (edge.numeric_cycle) {
-                  strokeClass = 'stroke-rose-500';
-                } else if (edge.cross_period_reversal) {
-                  strokeClass = 'stroke-amber-500';
-                } else if (edge.kind === 'qualitative') {
-                  strokeClass = isRelated
-                    ? 'stroke-violet-400 dark:stroke-violet-500'
-                    : 'stroke-violet-200 dark:stroke-violet-900';
-                } else if (isDirectFocus) {
-                  strokeClass = 'stroke-accent-500 dark:stroke-accent-400';
-                } else if (highlightedSet && isRelated) {
-                  strokeClass = 'stroke-accent-400/80 dark:stroke-accent-500/80';
-                }
-
-                return (
-                  <path
-                    key={key}
-                    d={d}
-                    fill="none"
-                    strokeWidth={isDirectFocus ? 2 : 1.35}
-                    strokeDasharray={
-                      edge.kind === 'qualitative'
-                        ? '5 4'
-                        : edge.kind === 'lagged'
-                          ? '2 3'
-                          : undefined
+              <div
+                ref={innerRef}
+                className="relative w-max"
+                style={{
+                  transform: fitToFrame && fitScale < 1 ? `scale(${fitScale})` : undefined,
+                  transformOrigin: 'top left',
+                }}
+              >
+                {/* Dynamic SVG Causal Connectors */}
+                <svg
+                  aria-hidden="true"
+                  width={svgBox.width}
+                  height={svgBox.height}
+                  className="pointer-events-none absolute top-0 left-0 z-0 overflow-visible"
+                >
+                  <defs>
+                    <marker
+                      id="studio-edge-arrow"
+                      viewBox="0 0 8 8"
+                      refX="7"
+                      refY="4"
+                      markerWidth="5"
+                      markerHeight="5"
+                      orient="auto-start-reverse"
+                    >
+                      <path d="M 0 1.2 L 7 4 L 0 6.8 z" className="fill-neutral-400 dark:fill-neutral-600" />
+                    </marker>
+                    <marker
+                      id="studio-edge-arrow-active"
+                      viewBox="0 0 8 8"
+                      refX="7"
+                      refY="4"
+                      markerWidth="5.5"
+                      markerHeight="5.5"
+                      orient="auto-start-reverse"
+                    >
+                      <path d="M 0 1 L 7 4 L 0 7 z" className="fill-accent-600 dark:fill-accent-400" />
+                    </marker>
+                  </defs>
+                  {edgePaths.map(({ key, edge, d }) => {
+                    const isRelated =
+                      !highlightedSet ||
+                      (highlightedSet.has(edge.source) && highlightedSet.has(edge.target));
+                    const isDirectFocus =
+                      Boolean(activeFocusId) && (edge.source === activeFocusId || edge.target === activeFocusId);
+                    const showSignalPulse = Boolean(highlightedSet && isRelated && edge.kind !== 'qualitative');
+                    let strokeClass = 'stroke-neutral-300 dark:stroke-neutral-700';
+                    if (edge.numeric_cycle) {
+                      strokeClass = 'stroke-rose-500';
+                    } else if (edge.cross_period_reversal) {
+                      strokeClass = 'stroke-amber-500';
+                    } else if (edge.kind === 'qualitative') {
+                      strokeClass = isRelated
+                        ? 'stroke-violet-400 dark:stroke-violet-500'
+                        : 'stroke-violet-200 dark:stroke-violet-900';
+                    } else if (isDirectFocus) {
+                      strokeClass = 'stroke-accent-600 dark:stroke-accent-400';
+                    } else if (highlightedSet && isRelated) {
+                      strokeClass = 'stroke-accent-500/75 dark:stroke-accent-400/75';
                     }
-                    className={cx(
-                      'transition-opacity duration-150',
-                      strokeClass,
-                      highlightedSet ? (isRelated ? 'opacity-95' : 'opacity-15') : 'opacity-75',
-                    )}
-                  />
-                );
-              })}
-            </svg>
-
-            {/* Layered Columns */}
-            <div className="relative z-10 flex min-w-max items-start gap-9 px-1 py-1">
-              {columns.map((col, colIdx) => (
-                <div key={colIdx} className="flex w-[198px] shrink-0 flex-col gap-2.5">
-                  <div className="px-1 text-[11px] font-medium text-text-tertiary">
-                    {layerHeading(col, colIdx, columns.length)}
-                  </div>
-                  {col.map((node) => {
-                    const meta = CATEGORY_META[node.category];
-                    const alerts = alertsByTarget.get(node.id) ?? [];
-                    const hasHighAlert = alerts.some((a) => a.severity === 'high');
-                    const isFragile = fragileAssumptionIds.has(node.id);
-                    const isSelected = selectedNodeId === node.id;
-                    const dimmed = highlightedSet !== null && !highlightedSet.has(node.id);
-                    const valText = formatNodeMetric(node, runData, focusPeriod);
 
                     return (
-                      <button
-                        key={node.id}
-                        ref={(el) => {
-                          if (el) nodeRefs.current.set(node.id, el);
-                          else nodeRefs.current.delete(node.id);
-                        }}
-                        type="button"
-                        aria-pressed={isSelected}
-                        aria-label={`${meta.label}：${node.label}`}
-                        onClick={() => onSelectNode(isSelected ? null : node.id)}
-                        onMouseEnter={() => setHoveredNodeId(node.id)}
-                        onFocus={() => setHoveredNodeId(node.id)}
-                        onBlur={() => setHoveredNodeId((cur) => (cur === node.id ? null : cur))}
-                        className={cx(
-                          'group relative flex w-full cursor-pointer flex-col rounded-xl border bg-background-primary-default px-3 py-2 text-left transition-all duration-150 focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:outline-none',
-                          meta.border,
-                          isSelected
-                            ? 'ring-2 ring-accent-500 shadow-sm'
-                            : 'hover:border-accent-400/70 hover:shadow-xs',
-                          dimmed && 'opacity-30',
+                      <g key={key}>
+                        <path
+                          d={d}
+                          fill="none"
+                          strokeWidth={isDirectFocus ? 2.1 : 1.45}
+                          markerEnd={
+                            isDirectFocus || (highlightedSet && isRelated)
+                              ? 'url(#studio-edge-arrow-active)'
+                              : 'url(#studio-edge-arrow)'
+                          }
+                          strokeDasharray={
+                            edge.kind === 'qualitative'
+                              ? '5 4'
+                              : edge.kind === 'lagged'
+                                ? '2 3'
+                                : undefined
+                          }
+                          className={cx(
+                            'transition-opacity duration-150',
+                            strokeClass,
+                            highlightedSet ? (isRelated ? 'opacity-95' : 'opacity-18') : 'opacity-80',
+                          )}
+                        />
+                        {showSignalPulse && (
+                          <path
+                            d={d}
+                            fill="none"
+                            strokeWidth={isDirectFocus ? 2.4 : 1.8}
+                            className="studio-edge-pulse stroke-accent-500 opacity-85 dark:stroke-accent-300"
+                          />
                         )}
-                      >
-                        <div className="flex items-center justify-between gap-1.5">
-                          <div className="flex min-w-0 items-center gap-1.5">
-                            <span className={cx('size-1.5 shrink-0 rounded-full', meta.dot)} />
-                            <span className="truncate text-[10.5px] font-medium text-text-tertiary">
-                              {meta.label}
-                            </span>
-                          </div>
-                          <div className="flex shrink-0 items-center gap-1">
-                            {hasHighAlert && (
-                              <span
-                                title="关联认知判断存在争议或已修订"
-                                className="inline-flex size-4 items-center justify-center rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
-                              >
-                                <RiAlertLine className="size-2.5" />
-                              </span>
-                            )}
-                            {isFragile && (
-                              <span
-                                title="高影响且证据待补强"
-                                className="rounded-full bg-red-50 px-1.5 py-0.5 text-[10.5px] font-medium leading-none text-red-700 ring-1 ring-red-200/80 dark:bg-red-950/70 dark:text-red-200 dark:ring-red-800/70"
-                              >
-                                脆弱
-                              </span>
-                            )}
-                            {node.self_lagged && (
-                              <span
-                                title="跨期滚动计算"
-                                className="rounded-full bg-background-secondary-default px-1.5 py-0.5 text-[10.5px] leading-none text-text-tertiary"
-                              >
-                                跨期
-                              </span>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="mt-1 line-clamp-2 text-[12px] font-semibold leading-snug text-text-primary">
-                          {node.label}
-                        </div>
-
-                        {valText ? (
-                          <div className="tabular-nums mt-1 text-[11.5px] font-medium text-accent-700 dark:text-accent-300">
-                            {valText}
-                            {node.category !== 'assumption' && focusPeriod && runData.outputs[node.id]?.kind === 'series' && (
-                              <span className="ms-1 text-[10px] font-normal text-text-tertiary">
-                                ({focusPeriod})
-                              </span>
-                            )}
-                          </div>
-                        ) : node.category === 'qualitative' && node.open_question ? (
-                          <div className="mt-1 line-clamp-1 text-[10.5px] text-violet-600 dark:text-violet-400">
-                            待解：{node.open_question}
-                          </div>
-                        ) : null}
-                      </button>
+                      </g>
                     );
                   })}
+                </svg>
+
+                {/* Layered Columns */}
+                <div className="relative z-10 flex min-w-max items-start gap-5 px-1 py-1">
+                  {columns.map((col, colIdx) => (
+                    <div key={colIdx} className="flex w-[168px] shrink-0 flex-col gap-2">
+                      <div className="px-1 font-mono text-[10px] font-semibold tracking-wider uppercase text-text-tertiary">
+                        {layerHeading(col, colIdx, columns.length, locale)}
+                      </div>
+                      {col.map((node) => {
+                        const meta = CATEGORY_META[node.category];
+                        const catLabel = tr(meta.labelZh, meta.labelEn);
+                        const alerts = alertsByTarget.get(node.id) ?? [];
+                        const hasHighAlert = alerts.some((a) => a.severity === 'high');
+                        const isFragile = fragileAssumptionIds.has(node.id);
+                        const isSelected = selectedNodeId === node.id;
+                        const dimmed = highlightedSet !== null && !highlightedSet.has(node.id);
+                        const valText = formatNodeMetric(node, runData, focusPeriod);
+
+                        return (
+                          <button
+                            key={node.id}
+                            ref={(el) => {
+                              if (el) nodeRefs.current.set(node.id, el);
+                              else nodeRefs.current.delete(node.id);
+                            }}
+                            type="button"
+                            aria-pressed={isSelected}
+                            aria-label={`${catLabel}: ${node.label}`}
+                            onClick={() => onSelectNode(isSelected ? null : node.id)}
+                            onMouseEnter={() => setHoveredNodeId(node.id)}
+                            onFocus={() => setHoveredNodeId(node.id)}
+                            onBlur={() => setHoveredNodeId((cur) => (cur === node.id ? null : cur))}
+                            className={cx(
+                              'group relative flex w-full cursor-pointer flex-col overflow-hidden rounded-xl border bg-[var(--bg-surface)] py-2 ps-3.5 pe-2.5 text-left shadow-2xs transition-all duration-150 focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:outline-none',
+                              meta.border,
+                              isSelected
+                                ? 'ring-2 ring-accent-500 shadow-sm'
+                                : 'hover:border-accent-400/70 hover:shadow-sm',
+                              dimmed && 'opacity-45',
+                            )}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={cx('absolute inset-y-2 start-0 w-[3px] rounded-e-full', meta.stripe)}
+                            />
+                            <div className="flex items-center justify-between gap-1.5">
+                              <div className="flex min-w-0 items-center gap-1.5">
+                                <span className="truncate font-mono text-[9.5px] font-semibold tracking-wider uppercase text-text-tertiary">
+                                  {catLabel}
+                                </span>
+                              </div>
+                              <div className="flex shrink-0 items-center gap-1">
+                                {hasHighAlert && (
+                                  <span
+                                    title={tr('关联认知判断存在争议或已修订', 'Linked belief contested or superseded')}
+                                    className="inline-flex size-4 items-center justify-center rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
+                                  >
+                                    <RiAlertLine className="size-2.5" />
+                                  </span>
+                                )}
+                                {isFragile && (
+                                  <span
+                                    title={tr('高影响且证据待补强', 'High impact with weak/contested evidence')}
+                                    className="rounded-full bg-red-50 px-1.5 py-0.5 text-[10px] font-medium leading-none text-red-700 ring-1 ring-red-200/80 dark:bg-red-950/70 dark:text-red-200 dark:ring-red-800/70"
+                                  >
+                                    {tr('脆弱', 'Fragile')}
+                                  </span>
+                                )}
+                                {node.self_lagged && (
+                                  <span
+                                    title={tr('跨期滚动计算', 'Cross-period lagged roll-forward')}
+                                    className="rounded-full bg-[var(--bg-well)] px-1.5 py-0.5 text-[10px] leading-none text-text-tertiary"
+                                  >
+                                    {tr('跨期', 'Lag')}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="mt-1 line-clamp-2 text-[12px] font-semibold leading-snug text-text-primary">
+                              {node.label}
+                            </div>
+
+                            {valText ? (
+                              <div className="tabular-nums mt-1.5 inline-flex items-baseline gap-1 font-mono text-[11.5px] font-semibold text-accent-700 dark:text-accent-300">
+                                <span>{valText}</span>
+                                {node.category !== 'assumption' && focusPeriod && runData.outputs[node.id]?.kind === 'series' && (
+                                  <span className="font-sans text-[10px] font-normal text-text-tertiary">
+                                    ({focusPeriod})
+                                  </span>
+                                )}
+                              </div>
+                            ) : node.category === 'qualitative' && node.open_question ? (
+                              <div className="mt-1 line-clamp-1 text-[10.5px] text-violet-600 dark:text-violet-400">
+                                {tr('待解：', 'Open: ')}
+                                {node.open_question}
+                              </div>
+                            ) : null}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
                 </div>
-              ))}
+              </div>
             </div>
           </div>
 
@@ -562,15 +708,15 @@ export function CausalMechanismGraph({
             <div className="flex flex-wrap items-center gap-3.5">
               <span className="inline-flex items-center gap-1.5">
                 <span className="inline-block h-0.5 w-4 bg-neutral-400" />
-                当期因果公式
+                {tr('当期因果公式', 'Numeric Formula')}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="inline-block h-0.5 w-4 border-t border-dashed border-violet-500" />
-                定性传导关系
+                {tr('定性传导关系', 'Qualitative Link')}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="inline-block h-0.5 w-4 border-t border-dotted border-neutral-500" />
-                跨期递推
+                {tr('跨期递推', 'Lagged Roll-Forward')}
               </span>
             </div>
             {selectedNodeId && (
@@ -579,7 +725,7 @@ export function CausalMechanismGraph({
                 onClick={() => onSelectNode(null)}
                 className="cursor-pointer text-caption-2-medium text-text-secondary hover:text-text-primary"
               >
-                清除选中 (Esc)
+                {tr('清除选中 (Esc)', 'Clear selection (Esc)')}
               </button>
             )}
           </div>
@@ -596,7 +742,7 @@ export function CausalMechanismGraph({
                         CATEGORY_META[selectedNode.category].pill,
                       )}
                     >
-                      {CATEGORY_META[selectedNode.category].label}
+                      {tr(CATEGORY_META[selectedNode.category].labelZh, CATEGORY_META[selectedNode.category].labelEn)}
                     </span>
                     <span className="text-body-2-semibold text-text-primary">
                       {selectedNode.label}
@@ -610,7 +756,9 @@ export function CausalMechanismGraph({
 
                   {(selectedNode.mechanism || selectedAssumption?.rationale) && (
                     <p className="mt-2 text-caption-1-regular leading-relaxed text-text-secondary">
-                      <span className="font-semibold text-text-primary">经营机制：</span>
+                      <span className="font-semibold text-text-primary">
+                        {tr('经营机制：', 'Mechanism: ')}
+                      </span>
                       {selectedNode.mechanism || selectedAssumption?.rationale}
                     </p>
                   )}
@@ -618,21 +766,23 @@ export function CausalMechanismGraph({
                   {selectedNode.open_question && (
                     <p className="mt-1.5 text-caption-1-regular leading-relaxed text-violet-700 dark:text-violet-300">
                       <RiSparkling2Line className="me-1 inline size-3.5 align-text-bottom" />
-                      <span className="font-semibold">待量化问题：</span>
+                      <span className="font-semibold">{tr('待量化问题：', 'Open Question: ')}</span>
                       {selectedNode.open_question}
                     </p>
                   )}
 
                   {selectedAssumption?.falsifier && (
                     <p className="mt-1.5 text-caption-1-regular leading-relaxed text-text-secondary">
-                      <span className="font-semibold text-amber-700 dark:text-amber-300">证伪条件：</span>
+                      <span className="font-semibold text-amber-700 dark:text-amber-300">
+                        {tr('证伪条件：', 'Falsifier: ')}
+                      </span>
                       {selectedAssumption.falsifier}
                     </p>
                   )}
 
                   {selectedFormula && selectedNode.category !== 'qualitative' && (
                     <div className="mt-2 space-y-1 rounded-xl bg-background-inner-default/90 px-3 py-2">
-                      {readableFormulaLines(selectedFormula, labelMap).map((line, i) => (
+                      {readableFormulaLines(selectedFormula, labelMap, locale).map((line, i) => (
                         <div key={i} className="flex items-start gap-2 text-[11.5px]">
                           <span className="shrink-0 rounded bg-background-secondary-default px-1.5 py-0.5 text-[10.5px] font-medium text-text-tertiary">
                             {line.tag}
@@ -663,12 +813,16 @@ export function CausalMechanismGraph({
                             )}
                           >
                             {alert?.severity === 'high' && <RiAlertLine className="size-3" />}
-                            <span>{belief?.title || '关联判断'}</span>
+                            <span>{belief?.title || tr('关联判断', 'Linked Belief')}</span>
                             {alert?.code === 'belief_superseded' && alert.latest_belief_id && (
-                              <span className="text-[10px] opacity-80">· 已有新版</span>
+                              <span className="text-[10px] opacity-80">
+                                · {tr('已有新版', 'Superseded')}
+                              </span>
                             )}
                             {alert?.code === 'belief_contested' && (
-                              <span className="text-[10px] opacity-80">· 存疑</span>
+                              <span className="text-[10px] opacity-80">
+                                · {tr('存疑', 'Contested')}
+                              </span>
                             )}
                           </button>
                         );
@@ -685,7 +839,7 @@ export function CausalMechanismGraph({
                       icon={<RiEditLine className="size-3.5" />}
                       onPress={() => onEditQualitativeNode(selectedNode.id)}
                     >
-                      编辑骨架
+                      {tr('编辑骨架', 'Edit Node')}
                     </Button>
                   )}
                   {selectedNode.category === 'assumption' && onEditAssumption && (
@@ -695,7 +849,7 @@ export function CausalMechanismGraph({
                       icon={<RiEditLine className="size-3.5" />}
                       onPress={() => onEditAssumption(selectedNode.id)}
                     >
-                      编辑逻辑
+                      {tr('编辑逻辑', 'Edit Logic')}
                     </Button>
                   )}
                   {selectedUri && onPinToFocus && (
@@ -711,7 +865,7 @@ export function CausalMechanismGraph({
                         )
                       }
                     >
-                      加入焦点
+                      {tr('加入焦点', 'Pin')}
                     </Button>
                   )}
                   {selectedUri && onAnnotateTarget && (
@@ -732,12 +886,12 @@ export function CausalMechanismGraph({
                         );
                       }}
                     >
-                      质疑 / 重构此机制
+                      {tr('质疑 / 重构此机制', 'Challenge / Refactor')}
                     </Button>
                   )}
                   <button
                     type="button"
-                    aria-label="关闭节点详情"
+                    aria-label={tr('关闭节点详情', 'Close node inspector')}
                     onClick={() => onSelectNode(null)}
                     className="inline-flex size-7 cursor-pointer items-center justify-center rounded-lg text-text-tertiary hover:bg-background-inner-default hover:text-text-primary"
                   >

@@ -3,8 +3,9 @@
 import argparse
 import asyncio
 import json
+import os
 import sys
-from contextlib import aclosing
+from contextlib import aclosing, suppress
 from pathlib import Path
 from typing import get_args
 
@@ -91,7 +92,14 @@ def parser_for_cli():
     server = commands.add_parser("serve", help="启动本地数据和项目 API")
     location(server)
     server.add_argument("--host", default="127.0.0.1")
-    server.add_argument("--port", type=int, default=8765)
+    server.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8765")))
+    server.add_argument(
+        "--demo",
+        "--demo-sandbox",
+        dest="demo",
+        action="store_true",
+        help="Serve bundled example workspace & offline market cache in an ephemeral resettable sandbox",
+    )
 
     def group(name, help_text, *, within=commands):
         section = within.add_parser(name, help=help_text)
@@ -289,10 +297,8 @@ def project_command(workspace, args):
         return workspace.init(spec.model_dump()).as_dict()
     project = workspace.project(args.pid)
     if args.operation == "watch":
-        try:
+        with suppress(KeyboardInterrupt):
             asyncio.run(watch_project(project))
-        except KeyboardInterrupt:
-            pass
         return None
     return show_project(project, check=args.operation == "check")
 
@@ -449,7 +455,11 @@ def dispatch(args):
 
         from .api import create_app
 
-        uvicorn.run(create_app(cache_dir, workspace_dir), host=args.host, port=args.port)
+        uvicorn.run(
+            create_app(cache_dir, workspace_dir, demo_mode=True if args.demo else None),
+            host=args.host,
+            port=args.port,
+        )
         return None
     workspace = Workspace(workspace_dir)
     if args.command == "project":

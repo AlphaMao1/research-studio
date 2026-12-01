@@ -1,0 +1,29 @@
+{
+  "subject": "US.NVDA",
+  "dataset": "facts",
+  "data_version": "c500b6bfcd29494478ed5726faa2c2e68880a7f6fe50ec2086ee5a26012cb7d9",
+  "partitions": [
+    {
+      "path": "facts/US.NVDA/c500b6bfcd29494478ed5726faa2c2e68880a7f6fe50ec2086ee5a26012cb7d9.parquet",
+      "sha256": "c500b6bfcd29494478ed5726faa2c2e68880a7f6fe50ec2086ee5a26012cb7d9"
+    }
+  ],
+  "previous_partitions": [],
+  "coverage": {
+    "from": "2021-10-31",
+    "through": "2026-07-26"
+  },
+  "checks": {
+    "facts": {
+      "windows": [
+        [
+          "2021-09-28",
+          "2026-11-19"
+        ]
+      ],
+      "checked_at": "2026-11-19T10:56:37.295518+00:00"
+    }
+  },
+  "missing": [],
+  "last_checked_at": "2026-11-19T10:56:37.295518+00:00"
+}

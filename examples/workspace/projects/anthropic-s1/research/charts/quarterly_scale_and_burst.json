@@ -1,0 +1,73 @@
+{
+  "chart_id": "quarterly_scale_and_burst",
+  "title": "Revenue Scaled 12x YoY to $16.96B in Q3 — While $5.0B Short-Term Burst Compute Temporarily Compressed GAAP Operating Profit",
+  "subtitle": "Anthropic Unaudited Quarterly Revenue vs. Total Natural Compute & GAAP Operating Income ($B, 2025Q1-2026Q3)",
+  "takeaway": "Customer-serving gross margin held at 85.7% in Q3 (Note 8), proving the -$0.57B Q3 GAAP dip came from $5.0B short-term burst capacity and $2.09B donation matching rather than unit margin decay.",
+  "chart_type": "bar",
+  "x_key": "quarter",
+  "actual_through": "2026Q3",
+  "currency": "USD",
+  "scale": 1000000000,
+  "source_note": "Source: SEC Form 424B4 (Nov 19, 2026) P.164 Unaudited Quarterly Statements of Operations",
+  "series": [
+    {
+      "key": "revenue_b",
+      "label": "Quarterly Revenue ($B)",
+      "kind": "bar"
+    },
+    {
+      "key": "natural_compute_b",
+      "label": "Total Compute & Infrastructure ($B)",
+      "kind": "bar"
+    },
+    {
+      "key": "gaap_op_inc_b",
+      "label": "GAAP Operating Income ($B)",
+      "kind": "line"
+    }
+  ],
+  "data": [
+    {
+      "quarter": "2025Q1",
+      "revenue_b": 0.376,
+      "natural_compute_b": 0.944,
+      "gaap_op_inc_b": -0.935
+    },
+    {
+      "quarter": "2025Q2",
+      "revenue_b": 0.787,
+      "natural_compute_b": 1.39,
+      "gaap_op_inc_b": -1.2
+    },
+    {
+      "quarter": "2025Q3",
+      "revenue_b": 1.382,
+      "natural_compute_b": 2.047,
+      "gaap_op_inc_b": -3.089
+    },
+    {
+      "quarter": "2025Q4",
+      "revenue_b": 2.04,
+      "natural_compute_b": 2.945,
+      "gaap_op_inc_b": -2.836
+    },
+    {
+      "quarter": "2026Q1",
+      "revenue_b": 4.731,
+      "natural_compute_b": 3.387,
+      "gaap_op_inc_b": -1.667
+    },
+    {
+      "quarter": "2026Q2",
+      "revenue_b": 11.555,
+      "natural_compute_b": 5.558,
+      "gaap_op_inc_b": 0.974
+    },
+    {
+      "quarter": "2026Q3",
+      "revenue_b": 16.956,
+      "natural_compute_b": 9.863,
+      "gaap_op_inc_b": -0.567
+    }
+  ]
+}

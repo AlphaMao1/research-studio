@@ -180,8 +180,12 @@ def test_row_level_currency_scale_and_measure_qualifiers(project):
     project.put(
         "research/tables/evidence.csv",
         {
-            "csv": "metric,value,kind,units,scale,qualifier\nrev,10,FY_flow,USD,1000,\narr,15,run_rate,USD,1000,\n"
-            "contracts,60,commitment,USD,1000,lower_bound\n",
+            "csv": (
+                "metric,value,kind,units,scale,qualifier\n"
+                "rev,10,FY_flow,USD,1000,\n"
+                "arr,15,run_rate,USD,1000,\n"
+                "contracts,60,commitment,USD,1000,lower_bound\n"
+            ),
             "metadata": {
                 "columns": [{"col_id": "value", "dtype": "number"}],
                 "row_dimensions": {

@@ -5,6 +5,7 @@ import operator
 import re
 from dataclasses import dataclass
 from decimal import Decimal
+from functools import lru_cache
 
 from .tables import decimal
 
@@ -73,21 +74,24 @@ class FormulaError(ValueError):
         self.detail = detail
 
 
-def scale_of(spec):
-    scale = decimal(spec.get("scale") if spec.get("scale") not in ("", None) else 1)
+def _scale_value(raw_scale):
+    scale = decimal(raw_scale if raw_scale not in ("", None) else 1)
     if scale <= 0:
         raise FormulaError("invalid_scale")
     return scale
 
 
-def unit_info(spec):
-    unit = spec.get("unit")
-    currency = spec.get("currency")
+def scale_of(spec):
+    return _scale_value(spec.get("scale"))
+
+
+@lru_cache(maxsize=512)
+def _cached_unit_info(unit, currency, raw_scale):
     if unit is not None and not isinstance(unit, str):
         raise FormulaError("invalid_unit")
     if currency not in ("", None) and (not isinstance(currency, str) or not CURRENCY.fullmatch(currency)):
         raise FormulaError("invalid_currency")
-    factor = scale_of(spec) * UNIT_FACTORS.get(unit, 1)
+    factor = _scale_value(raw_scale) * UNIT_FACTORS.get(unit, 1)
     dimensions = {}
     if unit not in DIMENSIONLESS:
         numerator, *denominators = unit.replace(" ", "").split("/")
@@ -105,6 +109,21 @@ def unit_info(spec):
             raise FormulaError("currency_mismatch")
         dimensions[key] = 1
     return tuple(sorted((name, power) for name, power in dimensions.items() if power)), factor
+
+
+def unit_info(spec):
+    unit = spec.get("unit")
+    currency = spec.get("currency")
+    raw_scale = spec.get("scale")
+    try:
+        return _cached_unit_info(unit, currency, raw_scale)
+    except TypeError:
+        if unit is not None and not isinstance(unit, str):
+            raise FormulaError("invalid_unit") from None
+        if currency not in ("", None) and not isinstance(currency, str):
+            raise FormulaError("invalid_currency") from None
+        _scale_value(raw_scale)
+        raise FormulaError("invalid_scale") from None
 
 
 @dataclass(frozen=True)
@@ -159,8 +178,10 @@ class Quantity:
         return self
 
     def result(self, spec):
-        self.in_unit(spec)
-        factor = scale_of(spec) * UNIT_FACTORS.get(spec.get("unit"), 1)
+        _, factor = unit_info(spec)
+        if any(spec.get(key) not in ("", None) for key in ("unit", "currency")):
+            target, _ = unit_info(spec)
+            self.compatible(Quantity(Decimal(1), target))
         return decimal(self.amount / factor)
 
 

@@ -1,0 +1,63 @@
+{
+  "table_id": "interconnect_drivers",
+  "title": "澜起科技 · 分业务收入与盈利历史锚点表（百万元）",
+  "source_note": "依据公司定期报告分产品披露整理，互连类芯片含内存接口及模组配套芯片、PCIe Retimer 等运力芯片",
+  "source_refs": [
+    "cninfo_2025_ar#segment_mix"
+  ],
+  "columns": [
+    {
+      "col_id": "period_id",
+      "label": "期间",
+      "dtype": "str"
+    },
+    {
+      "col_id": "total_revenue_m",
+      "label": "营业总收入",
+      "dtype": "decimal",
+      "measure_kind": "FY_flow",
+      "currency": "CNY",
+      "scale": 1000000
+    },
+    {
+      "col_id": "interconnect_rev_m",
+      "label": "互连类芯片收入",
+      "dtype": "decimal",
+      "measure_kind": "FY_flow",
+      "currency": "CNY",
+      "scale": 1000000
+    },
+    {
+      "col_id": "jindai_rev_m",
+      "label": "津逮服务器平台收入",
+      "dtype": "decimal",
+      "measure_kind": "FY_flow",
+      "currency": "CNY",
+      "scale": 1000000
+    },
+    {
+      "col_id": "rd_expense_m",
+      "label": "研发费用",
+      "dtype": "decimal",
+      "measure_kind": "FY_flow",
+      "currency": "CNY",
+      "scale": 1000000
+    },
+    {
+      "col_id": "net_profit_m",
+      "label": "归母净利润",
+      "dtype": "decimal",
+      "measure_kind": "FY_flow",
+      "currency": "CNY",
+      "scale": 1000000
+    },
+    {
+      "col_id": "interconnect_gm_pct",
+      "label": "互连类毛利率",
+      "dtype": "decimal",
+      "measure_kind": "ratio",
+      "unit": "%",
+      "scale": 1
+    }
+  ]
+}

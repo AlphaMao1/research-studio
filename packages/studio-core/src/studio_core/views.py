@@ -77,7 +77,12 @@ def _rs_fragment(fragment, kind=None):
     key, sep, value = fragment.partition("=")
     if not sep or not value:
         raise ValueError("invalid_rs_fragment")
-    if kind == "model" and key in {"assumption", "node"} and value.isidentifier() and not keyword.iskeyword(value):
+    if (
+        kind == "model"
+        and key in {"assumption", "node"}
+        and value.isidentifier()
+        and not keyword.iskeyword(value)
+    ):
         return key, value
     return key, identifier(value)
 
@@ -132,18 +137,31 @@ def _markdown_lines(markdown):
 class Resolver:
     def __init__(self, project):
         self.project = project
+        self.assets = {}
+        self.tables = {}
         self.models = {}
         self.runs = {}
 
+    def _get(self, aid):
+        if aid not in self.assets:
+            self.assets[aid] = self.project.get(aid)
+        return self.assets[aid]
+
+    def _table(self, ref):
+        aid = self.project.table_id(ref)
+        if aid not in self.tables:
+            self.tables[aid] = open_table(self._get(aid))
+        return self.tables[aid]
+
     def source(self, sid, anchor_id=None):
-        asset = self.project.get(f"base/sources/{identifier(sid)}.json")
+        asset = self._get(f"base/sources/{identifier(sid)}.json")
         if not anchor_id:
             return {"source": asset.as_dict()}
         return {"source": asset.as_dict(), "anchor": _source_anchor(asset.content, anchor_id)}
 
     def rs_asset(self, kind, aid, fragment):
         """Read a link's asset and optional addressed object without evaluating models."""
-        asset = self.project.get(aid)
+        asset = self._get(aid)
         detail = None
         if fragment and kind == "source":
             detail = _source_anchor(asset.content, fragment.removeprefix("anchor="))
@@ -164,7 +182,7 @@ class Resolver:
             elif key == "scenario":
                 scenario = aid.removesuffix("model.json") + f"scenarios/{target}.json"
                 try:
-                    detail = self.project.get(scenario).content
+                    detail = self._get(scenario).content
                 except WorkspaceError as exc:
                     if target != "base" or exc.status != 404:
                         raise
@@ -178,7 +196,7 @@ class Resolver:
                 raise ValueError("invalid_rs_fragment")
             proposal_aid = aid.removesuffix("thread.json") + "proposal.json"
             try:
-                items = self.project.get(proposal_aid).content.get("items", [])
+                items = self._get(proposal_aid).content.get("items", [])
             except WorkspaceError as exc:
                 if exc.status != 404:
                     raise
@@ -193,7 +211,7 @@ class Resolver:
         return asset, detail
 
     def chart(self, chart_id):
-        chart = self.project.get(f"research/charts/{identifier(chart_id)}.json")
+        chart = self._get(f"research/charts/{identifier(chart_id)}.json")
         spec = chart.content
         source = spec.get("source") or spec.get("data_source") or {}
         reference = spec.get("table_ref")
@@ -203,7 +221,9 @@ class Resolver:
             reference = reference or source.get("table_ref") or source.get("table_id")
         payload = {"asset": chart.as_dict()}
         if reference:
-            payload["table"] = query_rows(self.project, reference, TableQuery())
+            payload["table"] = query_rows(
+                self.project, reference, TableQuery(), table=self._table(reference)
+            )
         elif not (
             spec.get("series") or spec.get("data") or (isinstance(source, dict) and source.get("series"))
         ):
@@ -298,6 +318,7 @@ class Resolver:
                                 if columns
                                 else None
                             ),
+                            table=self._table(ref),
                         )
                     elif kind == "chart":
                         data = self.chart(ref)
@@ -428,7 +449,7 @@ def show_project(project, *, check=False):
         item = {"aid": aid, "kind": kind}
         assets[layer].append(item)
         try:
-            asset = project.get(aid)
+            asset = resolver._get(aid)
             item["etag"] = asset.etag
             title = _asset_title(kind, asset.content)
             if title:
@@ -439,7 +460,9 @@ def show_project(project, *, check=False):
             if kind == "source":
                 issues = source_diagnostics(content)
             elif kind == "table":
-                issues = open_table(asset).diagnostics
+                parsed_table = open_table(asset)
+                resolver.tables[aid] = parsed_table
+                issues = parsed_table.diagnostics
                 for ref in (content.get("metadata") or {}).get("source_refs", []) or []:
                     try:
                         resolver.source(*_source_ref(ref))
@@ -464,7 +487,10 @@ def show_project(project, *, check=False):
         except (ValueError, WorkspaceError, TypeError) as exc:
             diagnostics.append({"code": str(exc), "aid": aid})
     return {
-        "project": project.get("project.json").content,
-        "assets": {key: assets[key] for key in ("project", "base", "research", "models", "ledger", "threads")},
+        "project": resolver._get("project.json").content,
+        "assets": {
+            key: assets[key]
+            for key in ("project", "base", "research", "models", "ledger", "threads")
+        },
         "diagnostics": diagnostics,
     }

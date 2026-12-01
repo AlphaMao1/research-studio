@@ -4,6 +4,7 @@ import { RiArrowDownCircleFill, RiArrowUpCircleFill } from '@remixicon/react';
 import { THEME_CHANGE_EVENT } from '@/components/application/theme/theme-toggle';
 import { cx } from '@/utils/cx';
 import { formatValue } from '../../lib/format';
+import { useI18n } from '../../lib/i18n';
 
 export interface PriceBarItem {
   session_date: string;
@@ -24,6 +25,7 @@ interface MarketPriceCanvasProps {
 type RangeKey = '3M' | '6M' | '1Y' | 'ALL';
 
 export function MarketPriceCanvas({ bars, currency = 'CNY', height = 264 }: MarketPriceCanvasProps) {
+  const { locale, tr } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const seriesRef = useRef<ISeriesApi<'Area'> | null>(null);
@@ -83,6 +85,9 @@ export function MarketPriceCanvas({ bars, currency = 'CNY', height = 264 }: Mark
     const chart = createChart(el, {
       width: el.clientWidth || 640,
       height,
+      localization: {
+        locale: locale === 'en' ? 'en-US' : 'zh-CN',
+      },
       layout: {
         background: { type: ColorType.Solid, color: 'transparent' },
         textColor: colors.text,
@@ -155,6 +160,13 @@ export function MarketPriceCanvas({ bars, currency = 'CNY', height = 264 }: Mark
   }, [height]);
 
   useEffect(() => {
+    if (!chartRef.current) return;
+    chartRef.current.applyOptions({
+      localization: { locale: locale === 'en' ? 'en-US' : 'zh-CN' },
+    });
+  }, [locale]);
+
+  useEffect(() => {
     if (!seriesRef.current || !chartRef.current) return;
     seriesRef.current.setData(
       filtered.map((b) => ({
@@ -162,7 +174,15 @@ export function MarketPriceCanvas({ bars, currency = 'CNY', height = 264 }: Mark
         value: Number(b.close),
       })),
     );
-    chartRef.current.timeScale().fitContent();
+    if (filtered.length > 0) {
+      const el = containerRef.current;
+      if (el && el.clientWidth > 80) {
+        chartRef.current.applyOptions({ width: Math.floor(el.clientWidth) });
+      }
+      requestAnimationFrame(() => {
+        chartRef.current?.timeScale().fitContent();
+      });
+    }
   }, [filtered]);
 
   return (
@@ -192,16 +212,18 @@ export function MarketPriceCanvas({ bars, currency = 'CNY', height = 264 }: Mark
               </span>
             </span>
             <span className="tabular-nums text-caption-1-regular text-text-tertiary">
-              截至 {summary.date}
+              {tr(`截至 ${summary.date}`, `As of ${summary.date}`)}
             </span>
           </div>
         ) : (
-          <span className="text-body-2-regular text-text-tertiary">暂无行情序列</span>
+          <span className="text-body-2-regular text-text-tertiary">
+            {tr('暂无行情序列', 'No price history')}
+          </span>
         )}
 
         <div
           role="group"
-          aria-label="行情时间跨度"
+          aria-label={tr('行情时间跨度', 'Price timeframe')}
           className="inline-flex items-center gap-0.5 rounded-xl bg-background-secondary-default p-1"
         >
           {(['3M', '6M', '1Y', 'ALL'] as const).map((r) => {
@@ -218,14 +240,17 @@ export function MarketPriceCanvas({ bars, currency = 'CNY', height = 264 }: Mark
                     : 'text-text-secondary hover:text-text-primary',
                 )}
               >
-                {r === 'ALL' ? '全部' : r}
+                {r === 'ALL' ? tr('全部', 'ALL') : r}
               </button>
             );
           })}
         </div>
       </div>
 
-      <div ref={containerRef} className="w-full" />
+      <div
+        ref={containerRef}
+        className={cx('w-full', filtered.length === 0 && 'pointer-events-none h-0 overflow-hidden opacity-0')}
+      />
     </div>
   );
 }

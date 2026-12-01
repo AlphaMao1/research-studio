@@ -1,0 +1,61 @@
+{
+  "round_id": "r01_aec_retimer_check",
+  "summary": "区分机柜外 AEC 与板内 Retimer 物理层边界，对原怀疑提出结构化反证并建议拆分新空白问题。",
+  "base_etags": {
+    "ledger/beliefs/b_aec_threat.json": "5a385c43267cffafccf2f36c746046afb7e8296d0f10d3c7ee5d2c49a77b5ca6",
+    "ledger/annotations/ann_retimer_split.json": "271be55d76de76f1dab8f4651e3a2c6fb4c408b31c316cda4747f77a891f55a2",
+    "ledger/beliefs/b_mrcd_split_gap.json": null
+  },
+  "items": [
+    {
+      "item_id": "it_challenge_aec",
+      "op": "challenge_belief",
+      "title": "AEC 与板级 Retimer 属不同物理层级，并非直接全面替代",
+      "summary": "AEC 主要覆盖机柜外部短距铜缆互联，板内 PCIe 5.0/6.0 仍需 Retimer 补偿 PCB 衰减；局部重叠限于部分高密背板方案。",
+      "payload": {
+        "belief_id": "b_aec_threat",
+        "counter_evidence": "AEC 有源铜缆主要作用于机柜外部 1–7 米互联，与服务器主板内 CPU/Switch 到 GPU 的板级 PCIe Retimer 处于不同物理层；仅部分高密直连背板存在局部颗数减少。",
+        "source_refs": [
+          "cninfo_2025_ar#retimer_ramp"
+        ],
+        "suggested_statement": "AEC 铜缆不会全面替代板级 PCIe Retimer，但部分高密机柜直连架构可能微幅压低单机配比，需区分 Retimer 与 MRCD 分别跟踪。"
+      },
+      "status": "pending",
+      "decision_at": null,
+      "rebuttal_annotation_id": null,
+      "applied_promote_id": null
+    },
+    {
+      "item_id": "it_propose_mrcd_gap",
+      "op": "propose_belief",
+      "title": "将 MRCD/CKD 与 Retimer 拆开核对各自下游渗透率",
+      "summary": "MRCD/CKD 随高容量 DDR5 内存条放量，与 AI GPU 卡数驱动的 Retimer 周期不同，建议单列为待查空白。",
+      "payload": {
+        "belief_id": "b_mrcd_split_gap",
+        "title": "需拆开核对 MRCD/CKD 与 PCIe Retimer 各自 2026 年出货占比",
+        "kind": "open_question",
+        "statement": "当前出货假设将 Retimer、MRCD 与 CKD 合并估算，需拆分三者各自的下游服务器配比与单颗均价。",
+        "reasoning": "三款产品下游绑定对象不同（AI 8 卡机 vs 通用大内存节点），合并估算会掩盖单产品增速分化。",
+        "evidence_status": "unverified"
+      },
+      "status": "pending",
+      "decision_at": null,
+      "rebuttal_annotation_id": null,
+      "applied_promote_id": null
+    },
+    {
+      "item_id": "it_addr_ann1",
+      "op": "address_annotation",
+      "title": "回应关于 Retimer/MRCD 混合口径与 AEC 替代的页边批注",
+      "summary": "已完成 AEC 物理边界核查，并建议后续将 Retimer 与 MRCD 拆分建模。",
+      "payload": {
+        "annotation_id": "ann_retimer_split",
+        "response_summary": "已在本轮核查中确认 AEC 与板级 Retimer 分属机柜外与板内，并非全面替代；同时已提出拆分 Retimer 与 MRCD 驱动口径的建议。"
+      },
+      "status": "pending",
+      "decision_at": null,
+      "rebuttal_annotation_id": null,
+      "applied_promote_id": null
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "subject": "US.NVDA",
+  "dataset": "filings",
+  "data_version": "afce6f05cf83938ec012f9a30eaf00d77b189ec70e1178084f515608763bc325",
+  "partitions": [
+    {
+      "path": "filings/US.NVDA/afce6f05cf83938ec012f9a30eaf00d77b189ec70e1178084f515608763bc325.parquet",
+      "sha256": "afce6f05cf83938ec012f9a30eaf00d77b189ec70e1178084f515608763bc325"
+    }
+  ],
+  "previous_partitions": [],
+  "coverage": {
+    "from": "2021-11-22",
+    "through": "2026-08-26"
+  },
+  "checks": {},
+  "missing": [],
+  "last_checked_at": "2026-11-19T10:56:37.262011+00:00"
+}

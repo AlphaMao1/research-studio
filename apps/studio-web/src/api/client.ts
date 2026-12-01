@@ -88,6 +88,12 @@ async function requestText(path: string, init?: RequestInit): Promise<string> {
 }
 
 export const studioApi = {
+  getDemoStatus: () =>
+    request<{ demo_mode: boolean; default_locale: 'en' | 'zh' | null; can_reset: boolean }>('/demo/status'),
+
+  resetDemoSandbox: () =>
+    request<{ reset: boolean; projects: ProjectMeta[] }>('/demo/reset', { method: 'POST' }),
+
   listProjects: () => request<{ projects: ProjectMeta[] }>('/projects'),
 
   initProject: (payload: {
@@ -137,10 +143,15 @@ export const studioApi = {
       body: JSON.stringify(payload),
     }),
 
-  resolveViews: (pid: string, payload: { doc_slug?: string; markdown?: string }) =>
+  resolveViews: (
+    pid: string,
+    payload: { doc_slug?: string; markdown?: string },
+    signal?: AbortSignal,
+  ) =>
     request<ResolveMarkdownResult>(`/projects/${encodeURIComponent(pid)}/views/resolve`, {
       method: 'POST',
       body: JSON.stringify(payload),
+      signal,
     }),
 
   runModel: (
@@ -158,10 +169,11 @@ export const studioApi = {
         period_id?: string | null;
       } | null;
     },
+    signal?: AbortSignal,
   ) =>
     request<ModelRunResult>(
       `/projects/${encodeURIComponent(pid)}/models/${encodeURIComponent(mid)}/run`,
-      { method: 'POST', body: JSON.stringify(payload) },
+      { method: 'POST', body: JSON.stringify(payload), signal },
     ),
 
   diffModel: (
@@ -189,10 +201,11 @@ export const studioApi = {
     pid: string,
     mid: string,
     scenarios: Array<string | { scenario_id: string; overrides?: Record<string, number>; label?: string }>,
+    signal?: AbortSignal,
   ) =>
     request<ModelCompareResult>(
       `/projects/${encodeURIComponent(pid)}/models/${encodeURIComponent(mid)}/compare`,
-      { method: 'POST', body: JSON.stringify({ scenarios }) },
+      { method: 'POST', body: JSON.stringify({ scenarios }), signal },
     ),
 
   pinSnapshot: (

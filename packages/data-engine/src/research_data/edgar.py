@@ -55,7 +55,7 @@ CONCEPTS = {
 def filing_rows(payload, cik, issuer_id):
     captured = now()
     keys = list(payload)
-    for values in zip(*(payload[key] for key in keys)):
+    for values in zip(*(payload[key] for key in keys), strict=False):
         row = dict(zip(keys, values, strict=True))
         accession = row.get("accessionNumber")
         if not accession:

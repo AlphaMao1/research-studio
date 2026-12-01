@@ -1,5 +1,6 @@
 import type { ChartSpec, ModelOutput, ResolvedViewItem, TableRowsResponse, WaterfallBridge } from '../api/types';
 import { formatValue, scaleSuffix } from '../lib/format';
+import { useI18n } from '../lib/i18n';
 import { ChartCard } from '../components/charts/ChartCard';
 import { DonutChart } from '../components/charts/DonutChart';
 import { SeriesBarLineChart, type SeriesItem } from '../components/charts/SeriesBarLineChart';
@@ -14,6 +15,7 @@ export function StandaloneChartView({
   spec: ChartSpec;
   table?: TableRowsResponse;
 }) {
+  const { tr } = useI18n();
   const rows = (spec.data ?? table?.rows ?? []) as Array<Record<string, string | number | null>>;
   const xKey = spec.x_key || table?.columns[0] || 'period';
 
@@ -36,7 +38,7 @@ export function StandaloneChartView({
           currency={spec.currency}
           scale={spec.scale}
         >
-          <DonutChart.Center label="合计" />
+          <DonutChart.Center label={tr('合计', 'Total')} />
           <DonutChart.Labels valueType="relative" />
           <DonutChart.Legend />
         </DonutChart>
@@ -87,10 +89,11 @@ export function StandaloneChartView({
 }
 
 export function ResolvedEmbedRenderer({ item }: { item: ResolvedViewItem }) {
+  const { tr } = useI18n();
   if (!item.data) {
     return (
       <div className="my-5 rounded-2xl bg-background-secondary-default px-4 py-3 text-body-2-regular text-text-secondary">
-        待关联图表或表格 <code className="font-mono">{item.ref}</code>
+        {tr('待关联图表或表格', 'Unlinked embed')} <code className="font-mono">{item.ref}</code>
       </div>
     );
   }
@@ -132,8 +135,8 @@ export function ResolvedEmbedRenderer({ item }: { item: ResolvedViewItem }) {
 
   const isPinned = Boolean(mv.snapshot_id);
   const badge = isPinned
-    ? { label: '已存快照', tone: 'pinned' as const }
-    : { label: '实时测算', tone: 'live' as const };
+    ? { label: tr('已存快照', 'Pinned Snapshot'), tone: 'pinned' as const }
+    : { label: tr('实时测算', 'Live Model'), tone: 'live' as const };
 
   if (mv.view && (mv.view.chart_type === 'waterfall' || mv.view.type === 'waterfall') && mv.waterfall) {
     const targetPeriod =
@@ -149,7 +152,7 @@ export function ResolvedEmbedRenderer({ item }: { item: ResolvedViewItem }) {
         <div className="my-6">
           <ChartCard
             title={String(mv.view.title || nodeOut?.label || item.ref)}
-            subtitle={String(mv.view.subtitle || (targetPeriod ? `期间：${targetPeriod}` : ''))}
+            subtitle={String(mv.view.subtitle || (targetPeriod ? tr(`期间：${targetPeriod}`, `Period: ${targetPeriod}`) : ''))}
             unitLabel={scaleSuffix(nodeOut?.scale, nodeOut?.currency, nodeOut?.unit)}
             badge={badge}
             sourceNote={String(mv.view.source_note || '')}
@@ -187,10 +190,10 @@ export function ResolvedEmbedRenderer({ item }: { item: ResolvedViewItem }) {
           <SparklineCard
             key={id}
             label={out.label}
-            periodTag={out.kind === 'qualitative' ? '定性骨架' : badge.label}
+            periodTag={out.kind === 'qualitative' ? tr('定性骨架', 'Qualitative') : badge.label}
             valueText={
               out.kind === 'qualitative'
-                ? '待量化机制'
+                ? tr('待量化机制', 'Unquantified')
                 : typeof out.value === 'number'
                   ? formatValue(out.value, {
                       unit: out.unit,
@@ -202,8 +205,8 @@ export function ResolvedEmbedRenderer({ item }: { item: ResolvedViewItem }) {
             }
             deltaText={
               out.kind === 'qualitative'
-                ? '未纳入数值运算，仅作结构推演骨架'
-                : scaleSuffix(out.scale, out.currency, out.unit) || '模型测算值'
+                ? tr('未纳入数值运算，仅作结构推演骨架', 'Qualitative causal skeleton — excluded from numeric solve')
+                : scaleSuffix(out.scale, out.currency, out.unit) || tr('模型测算值', 'Model Output')
             }
           />
         ))}

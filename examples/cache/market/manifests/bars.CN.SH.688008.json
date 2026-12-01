@@ -1,0 +1,29 @@
+{
+  "subject": "CN.SH.688008",
+  "dataset": "bars",
+  "data_version": "40b37c3f12b82d333ea0830e8875bd63033a78381e420a35ff49a5dd34398fa9",
+  "partitions": [
+    {
+      "path": "bars/CN.SH.688008/40b37c3f12b82d333ea0830e8875bd63033a78381e420a35ff49a5dd34398fa9.parquet",
+      "sha256": "40b37c3f12b82d333ea0830e8875bd63033a78381e420a35ff49a5dd34398fa9"
+    }
+  ],
+  "previous_partitions": [],
+  "coverage": {
+    "from": "2025-01-02",
+    "through": "2026-11-19"
+  },
+  "checks": {
+    "bars.forward": {
+      "windows": [
+        [
+          "2025-01-01",
+          "2026-11-19"
+        ]
+      ],
+      "checked_at": "2026-11-19T10:56:25.131964+00:00"
+    }
+  },
+  "missing": [],
+  "last_checked_at": "2026-11-19T10:56:25.131964+00:00"
+}

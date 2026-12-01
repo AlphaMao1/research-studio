@@ -1,0 +1,23 @@
+{
+  "belief_id": "b_broken_ipo_83_debate",
+  "title": "At $82.79 (~$972B EV / 12x Oct ARR), market prices sharp deceleration vs. $120-$150 Street targets",
+  "kind": "open_question",
+  "statement": "With ANT closing at $82.79 on Nov 25 ($1,094B issued market cap across 13.220B shares, or ~$972B EV net of $122.61B pro forma net cash), what combination of 2027-2030 enterprise retention and frontier R&D discipline separates $83 broken-issue pricing from $140+ upside?",
+  "reasoning": "Pro forma cash of $232.351B ($104.8B net IPO + $26B strategic placement from Google/NVIDIA/Microsoft/TSMC) de-risks near-term liquidity, shifting the valuation debate entirely onto 2028-2030 operating cash conversion.",
+  "falsifier": "Sustained short-term compute premiums and >30%/yr R&D escalation keep GAAP operating margins below 15% through 2029E.",
+  "conviction": "medium",
+  "evidence_status": "partial",
+  "source_refs": [
+    "sec_424b4_20261119#cash_bridge_and_pro_forma",
+    "sec_8k_fwp_20261125#ipo_and_strategic_placement",
+    "post_ipo_market_20261125#week1_price_action"
+  ],
+  "linked_targets": [
+    "rs://anthropic-s1/model/operating_cash_valuation#implied_share_price"
+  ],
+  "supersedes": null,
+  "revision_note": null,
+  "origin_thread_id": null,
+  "created_at": "2026-11-25T21:30:00+00:00",
+  "updated_at": "2026-11-25T21:30:00+00:00"
+}

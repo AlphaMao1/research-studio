@@ -253,8 +253,10 @@ def resolve_views(request: Request, pid: str, body: ResolveRequest):
             "content": {
                 "text/event-stream": {
                     "schema": {"type": "string"},
-                    "example": 'id: 1\nevent: change\ndata: {"seq":1,"changed_assets":["research/overview.md"],'
-                    '"etags":{"research/overview.md":"sha256"},"timestamp":"2026-01-01T00:00:00Z"}\n\n',
+                    "example": (
+                        'id: 1\nevent: change\ndata: {"seq":1,"changed_assets":["research/overview.md"],'
+                        '"etags":{"research/overview.md":"sha256"},"timestamp":"2026-01-01T00:00:00Z"}\n\n'
+                    ),
                 }
             }
         },

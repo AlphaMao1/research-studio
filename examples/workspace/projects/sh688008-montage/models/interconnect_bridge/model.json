@@ -1,0 +1,326 @@
+{
+  "model_id": "interconnect_bridge",
+  "title": "澜起科技 · 互连子代升级与 AI 运力芯片多期经营推演",
+  "calendar": {
+    "period_ids": [
+      "2024A",
+      "2025A",
+      "2026E",
+      "2027E",
+      "2028E"
+    ],
+    "actual_through": "2025A"
+  },
+  "inputs": [
+    {
+      "id": "rev_2024_base",
+      "table_ref": "interconnect_drivers",
+      "value_column": "total_revenue_m",
+      "filters": {
+        "period_id": "2024A"
+      }
+    },
+    {
+      "id": "rev_2025_base",
+      "table_ref": "interconnect_drivers",
+      "value_column": "total_revenue_m",
+      "filters": {
+        "period_id": "2025A"
+      }
+    },
+    {
+      "id": "interconnect_2025_base",
+      "table_ref": "interconnect_drivers",
+      "value_column": "interconnect_rev_m",
+      "filters": {
+        "period_id": "2025A"
+      }
+    },
+    {
+      "id": "jindai_2025_base",
+      "table_ref": "interconnect_drivers",
+      "value_column": "jindai_rev_m",
+      "filters": {
+        "period_id": "2025A"
+      }
+    },
+    {
+      "id": "np_2024_base",
+      "table_ref": "interconnect_drivers",
+      "value_column": "net_profit_m",
+      "filters": {
+        "period_id": "2024A"
+      }
+    },
+    {
+      "id": "np_2025_base",
+      "table_ref": "interconnect_drivers",
+      "value_column": "net_profit_m",
+      "filters": {
+        "period_id": "2025A"
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "rcd_growth_2026",
+      "label": "2026E 内存接口芯片增速 (DDR5 Gen3/4 提价+渗透)",
+      "default_value": 24.0,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "working_assumption",
+      "rationale": "DDR5 第三子代占比过半并向第四子代切换，子代首发期 ASP 溢价对冲成熟子代年降。",
+      "falsifier": "通用服务器出货复苏弱于预期或新子代切换推迟两个季度以上。",
+      "range_hint": {
+        "min": 8.0,
+        "max": 40.0,
+        "step": 1.0
+      },
+      "source_refs": [
+        "cninfo_2025_ar#segment_mix"
+      ],
+      "belief_refs": [
+        "b_ddr5_margin_v1"
+      ],
+      "mechanism": "DDR5 子代迭代速度决定内存接口芯片 ASP 溢价与毛利中枢。"
+    },
+    {
+      "id": "retimer_shipments_2026",
+      "label": "2026E AI 运力芯片出货量 (百万颗，含 Retimer/MRCD/CKD)",
+      "default_value": 13.5,
+      "unit": "chip",
+      "scale": 1000000,
+      "stance_kind": "judgment",
+      "rationale": "8 卡 AI 服务器单机标配 8–16 颗 Retimer，叠加国内及北美二线云厂导入放量。",
+      "falsifier": "海外头部云厂自研或 AEC 铜缆方案挤压板级 Retimer 用量。",
+      "range_hint": {
+        "min": 6.0,
+        "max": 24.0,
+        "step": 0.5
+      },
+      "source_refs": [
+        "cninfo_2025_ar#retimer_ramp"
+      ],
+      "belief_refs": [
+        "b_aec_threat"
+      ],
+      "mechanism": "8 卡 AI 服务器板级 PCIe 5.0 信号中继标配需求，受 AEC 方案替代边界制约。"
+    },
+    {
+      "id": "retimer_asp_cny",
+      "label": "AI 运力芯片综合单颗均价 (元/颗)",
+      "default_value": 130.0,
+      "unit": "CNY/chip",
+      "scale": 1,
+      "stance_kind": "working_assumption",
+      "rationale": "PCIe 5.0 Retimer 与 MRCD 组合均价显著高于传统 RCD，2026 年处于规模效应甜点期。",
+      "range_hint": {
+        "min": 95.0,
+        "max": 175.0,
+        "step": 5.0
+      }
+    },
+    {
+      "id": "post_2026_interconnect_cagr",
+      "label": "2027E–2028E 互连与运力复合增速",
+      "default_value": 21.0,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "working_assumption",
+      "rationale": "PCIe 6.0 Retimer 与 CXL 内存池化控制器在 2027–2028 接力商业化。",
+      "range_hint": {
+        "min": 8.0,
+        "max": 35.0,
+        "step": 1.0
+      }
+    },
+    {
+      "id": "q4_signoff_slip_pct",
+      "label": "年末跨季签收延迟占 2026E 互连收入比例",
+      "default_value": 0.0,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "fact_bound",
+      "rationale": "基准情景假设全年交付节奏正常；压力情景用于测算年末 2–3 周签收顺延至次年一季度的表观冲击。",
+      "range_hint": {
+        "min": 0.0,
+        "max": 12.0,
+        "step": 0.5
+      },
+      "source_refs": [
+        "ir_2026_signoff#delivery_cadence"
+      ],
+      "belief_refs": [
+        "b_signoff_timing"
+      ]
+    },
+    {
+      "id": "blended_gross_margin",
+      "label": "预测期综合毛利率",
+      "default_value": 61.8,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "working_assumption",
+      "rationale": "高毛利互连芯片占比近 93%，部分被低毛利津逮服务器平台稀释。",
+      "range_hint": {
+        "min": 55.0,
+        "max": 66.0,
+        "step": 0.2
+      }
+    },
+    {
+      "id": "opex_ratio",
+      "label": "研发与期间费用率合计 (含股份支付)",
+      "default_value": 23.5,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "fact_bound",
+      "rationale": "规模效应显现后研发费用率由 21% 稳步向 17%–18% 收敛。",
+      "range_hint": {
+        "min": 18.0,
+        "max": 30.0,
+        "step": 0.5
+      }
+    },
+    {
+      "id": "target_pe_2026",
+      "label": "2026E 目标估值倍数 (P/E)",
+      "default_value": 36.0,
+      "unit": "multiple",
+      "scale": 1,
+      "stance_kind": "judgment",
+      "rationale": "对照全球高速互连可比公司（Rambus / Astera Labs）及科创板算力芯片龙头历史估值中枢。",
+      "range_hint": {
+        "min": 22.0,
+        "max": 50.0,
+        "step": 1.0
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "period_idx",
+      "label": "期数索引",
+      "expression": "cum_sum(1)",
+      "unit": "1",
+      "scale": 1,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "rcd_and_base_interconnect",
+      "label": "内存接口及模组配套收入",
+      "expression": "where(period_idx == 1, rev_2024_base * 0.80, where(period_idx == 2, interconnect_2025_base * 0.81, where(period_idx == 3, interconnect_2025_base * 0.81 * (1 + rcd_growth_2026) * (1 - q4_signoff_slip_pct), lag(rcd_and_base_interconnect, 1, initial=rev_2024_base) * (1 + post_2026_interconnect_cagr * 0.75))))",
+      "currency": "CNY",
+      "scale": 1000000
+    },
+    {
+      "id": "ai_interconnect_rev",
+      "label": "AI 运力新品收入 (Retimer/MRCD/CKD)",
+      "expression": "where(period_idx == 1, rev_2024_base * 0.12, where(period_idx == 2, interconnect_2025_base * 0.19, where(period_idx == 3, retimer_shipments_2026 * retimer_asp_cny * (1 - q4_signoff_slip_pct), lag(ai_interconnect_rev, 1, initial=rev_2024_base) * (1 + post_2026_interconnect_cagr * 1.45))))",
+      "currency": "CNY",
+      "scale": 1000000
+    },
+    {
+      "id": "jindai_platform_rev",
+      "label": "津逮服务器平台收入",
+      "expression": "where(period_idx <= 2, where(period_idx == 1, rev_2024_base * 0.08, jindai_2025_base), lag(jindai_platform_rev, 1, initial=jindai_2025_base) * 1.12)",
+      "currency": "CNY",
+      "scale": 1000000
+    },
+    {
+      "id": "revenue",
+      "label": "营业总收入",
+      "expression": "where(period_idx == 1, rev_2024_base, where(period_idx == 2, rev_2025_base, rcd_and_base_interconnect + ai_interconnect_rev + jindai_platform_rev))",
+      "currency": "CNY",
+      "scale": 1000000,
+      "chart_role": "primary"
+    },
+    {
+      "id": "net_profit",
+      "label": "归母净利润",
+      "expression": "where(period_idx == 1, np_2024_base, where(period_idx == 2, np_2025_base, revenue * (blended_gross_margin - opex_ratio) * 0.92))",
+      "currency": "CNY",
+      "scale": 1000000,
+      "chart_role": "primary"
+    },
+    {
+      "id": "forecast_2026_rev_bridge",
+      "label": "2026E 营业收入拆解桥",
+      "expression": "rcd_and_base_interconnect + ai_interconnect_rev + jindai_platform_rev",
+      "currency": "CNY",
+      "scale": 1000000
+    },
+    {
+      "id": "implied_2026_mcap_b",
+      "label": "2026E 隐含目标市值 (十亿元)",
+      "kind": "scalar",
+      "expression": "(interconnect_2025_base * 0.81 * (1 + rcd_growth_2026) * (1 - q4_signoff_slip_pct) + retimer_shipments_2026 * retimer_asp_cny * (1 - q4_signoff_slip_pct) + jindai_2025_base * 1.12) * (blended_gross_margin - opex_ratio) * 0.92 * target_pe_2026",
+      "currency": "CNY",
+      "scale": 1000000000,
+      "chart_role": "valuation"
+    },
+    {
+      "id": "qual_aec_boundary",
+      "label": "AEC 有源铜缆替代边界",
+      "kind": "qualitative",
+      "affects": [
+        "retimer_shipments_2026",
+        "ai_interconnect_rev"
+      ],
+      "mechanism": "若北美头部云厂在机柜内短距互连大比例采用 AEC 铜缆方案，板级 PCIe Retimer 单机用量可能低于 8 颗。",
+      "open_question": "北美二线与头部云厂 2026 年机柜内 AEC 实际渗透率及对 Retimer 的挤压幅度",
+      "belief_refs": [
+        "b_aec_threat"
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "revenue_and_profit",
+      "title": "营业收入与归母净利润实绩及预测轨迹",
+      "chart_type": "bar",
+      "outputs": [
+        "revenue",
+        "net_profit"
+      ]
+    },
+    {
+      "id": "rev_bridge_waterfall",
+      "title": "分业务板块营业收入构成阶梯拆解",
+      "chart_type": "waterfall",
+      "node_id": "forecast_2026_rev_bridge"
+    },
+    {
+      "id": "profit_sensitivity_2d",
+      "title": "2026E 归母净利润敏感性矩阵",
+      "chart_type": "sensitivity_heatmap",
+      "node_id": "net_profit",
+      "period_id": "2026E",
+      "x": {
+        "assumption_id": "retimer_shipments_2026",
+        "values": [
+          8.0,
+          11.0,
+          13.5,
+          16.5,
+          20.0
+        ]
+      },
+      "y": {
+        "assumption_id": "rcd_growth_2026",
+        "values": [
+          12.0,
+          18.0,
+          24.0,
+          30.0
+        ]
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "positive_revenue",
+      "expression": "revenue > 0"
+    }
+  ]
+}

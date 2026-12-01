@@ -1,39 +1,51 @@
 # Research Studio — Visual & Component Design System
 
-## 1. Visual Philosophy & Surface Hierarchy (BoardUI + Linear Crispness)
+## 1. Visual Philosophy & Surface Hierarchy
 
-- **Zero Box-itis & Borderless Surface Nesting**:
-  - **Page Ground (`bg-background-full`)**: Pure crisp `#FFFFFF` in Light Mode and `#121212` in Dark Mode. Never wash the entire viewport in dull yellow-gray.
-  - **Soft Outer Shells (`bg-background-secondary-default rounded-3xl p-2`)**: Cool-neutral `#F5F6F8` (`dark:#171717`) borderless outer trays that frame floating content without `1px` wireframes everywhere.
-  - **Crisp Inner Canvases (`bg-background-inner-default rounded-2xl shadow-card`)**: Pure `#FFFFFF` (`dark:neutral-800/60`) inner cards for charts, tables, assumption controls, and stat-card footers.
+- **Institutional Editorial Calm + Tactile Precision**:
+  - **Light Mode (Warm Architectural Limestone & Editorial Ivory)**:
+    - App Frame / Rail (`--bg-app-frame`, `--bg-sidebar`): `#e9e5dd`
+    - Stage Ground (`--bg-stage`, `--bg-canvas`): `#f6f4ef`
+    - Elevated Card Surfaces (`--bg-surface`): `#fffefc` with crisp hairline borders (`--border-card: rgb(20 20 18 / 0.095)`) and warm multi-layered shadow (`--shadow-studio-card`).
+  - **Dark Mode (Obsidian Terminal)**:
+    - App Frame / Rail: `#06080b`
+    - Stage Ground: `#0b0e14`
+    - Card Surfaces: `#11161f` with subtle top-edge specular inset (`inset 0 1px 0 0 rgb(255 255 255 / 0.06)`).
 - **Single Floating Navigation Rail**:
-  - One floating rounded left rail (`w-[260px] rounded-3xl bg-background-secondary-default`).
-  - Sub-surfaces (`研究` / `资料`) use clean horizontal pill switchers at the top of the stage — never stack two vertical sidebars side-by-side.
+  - One left navigation rail (`w-[252px]`) grouping project switching, primary research surfaces (`Beliefs`, `Models`, `Memos`, `Review`, `Dossier`, `Markets`), live `EN | 中` locale toggle, theme toggle, and Demo Sandbox reset.
+  - Sub-surfaces use clean horizontal segmented controls at the top of the stage — never stack two vertical sidebars side-by-side.
 - **Progressive Disclosure**:
-  - Assumption cards stay compact (`label` + `NumberInputField` + `Slider`); detailed rationale and falsifiers live inside accessible `TooltipTrigger` + click-to-pin disclosure instead of cluttering every card.
+  - Assumption cards stay compact (`label` + `NumberInputField` + `Slider` + `belief_alerts` pill); detailed rationale, falsifiers, and provenance anchors live inside accessible tooltips and click-to-inspect drawers instead of cluttering every card.
 
-## 2. Color & Typography Tokens
+## 2. Color & Typography Tokens (`apps/studio-web/src/index.css`)
 
-- **Typography**: `Inter` + `'PingFang SC'` / `'Microsoft YaHei UI'` across UI and editorial Markdown; `JetBrains Mono` for tickers, dates, and formulas; `font-variant-numeric: tabular-nums lining-nums` on every financial numeral.
-- **Data Palette**:
-  - Primary Actuals / Focus: Electric Blue (`#2563EB` light / `#3B82F6` dark)
-  - Secondary / Positive: Emerald (`#10B981` light / `#34D399` dark)
-  - Tertiary / Judgment: Violet (`#8B5CF6` light / `#A78BFA` dark)
-  - Negative / Drawdown: Rose (`#F43F5E` light / `#FB7185` dark)
-- **KPI Numerals**: Always pure ink black (`text-text-primary`) on neutral card surfaces; positive/negative direction is carried by compact status pills (`bg-status-lime-background` / `bg-status-rose-background`) in the floating inner footer band.
+- **Bundled Variable Typography (Zero External Font Requests)**:
+  - UI Sans (`--font-inter`): `'Inter Variable'` + `'PingFang SC'` / `'Microsoft YaHei UI'` (`cv02`, `cv03`, `cv04`, `cv11`).
+  - Editorial Thesis Headings (`--font-editorial`): `'Newsreader Variable'` + `'Songti SC'` / `'Source Han Serif SC'`.
+  - Financial & Code Mono (`--font-mono-source`): `'JetBrains Mono Variable'` with `font-variant-numeric: tabular-nums lining-nums` across all tickers, dates, formulas, and financial numerals.
+- **Semantic & Data Palette**:
+  - **Primary Accent / Historical Actuals (`--accent`, `--chart-series-1`)**: Sovereign Oxford Petrol (`#116676` light) / Luminous Teal (`#2dd4bf` dark).
+  - **Working Assumptions & Forecast Periods (`--assumption`, `--chart-series-3`)**: Burnished Ochre (`#b45309` / `#c26a1b` light) / Warm Amber (`#f59e0b` / `#fbbf24` dark).
+  - **Positive / Constructive (`--positive`, `--chart-series-2`)**: Emerald (`#059669` light / `#34d399` dark).
+  - **Contested / Downside / Rebuttal (`--negative`)**: Rose (`#e11d48` light / `#fb7185` dark).
 
 ## 3. Component Registry (`apps/studio-web/src/`)
 
-- **BoardUI Official Primitives (`src/components/base/*`, `src/components/application/*`)**:
-  - 5-tier tactile `Button`, measured sliding-pill `SegmentedControl`, React Aria `Slider`, `Tooltip`, `ThemeToggle` (820ms Gaussian-circle View Transition), and `DirectionProvider`.
+- **Core UI & Application Primitives (`src/components/ui/*`, `src/components/application/*`)**:
+  - Tactile `Button`, measured sliding-pill `SegmentedControl`, React Aria `NumberInputField`, `StudioDialog`, `DataTableView`, `ThemeToggle` (View Transition circular reveal), and `DirectionProvider`.
 - **Financial Visualization Suite (`src/components/charts/*`)**:
-  - `ChartCard`: BoardUI nested `rounded-3xl -> rounded-2xl` container with 3x Retina PNG export (`html-to-image`).
-  - `SparklineCard`: BoardUI `FooterStatCard` layout + smooth D3 monotone area sparkline.
-  - `DonutChart`: Dynatrace Strato compound API (`<DonutChart.Center />`, `<DonutChart.Labels />`, `<DonutChart.Legend />`), `0.72` thin inner-radius ring, `2px` crisp slice gaps, and external `%` callouts.
-  - `SeriesBarLineChart`: Soft rounded column background tracks, vertical gradient actual bars, translucent + top-cap forecast bars (zero dated 45° hatch stripes), and `motion` spring transitions.
-  - `WaterfallBridgeChart` & `SensitivityMatrixView`: Spring-animated variance/additive bridges and rounded-tile 2D sensitivity heatmaps.
-  - `MarketPriceCanvas`: Theme-synchronized `lightweight-charts` v5 financial price canvas.
+  - `ChartCard`: Hairline-framed card container with lazy-loaded 3× Retina PNG export (`html-to-image`).
+  - `SparklineCard`: KPI stat card with smooth D3 monotone area sparkline.
+  - `DonutChart`: Compound ring chart (`<DonutChart.Center />`, `<DonutChart.Labels />`, `<DonutChart.Legend />`).
+  - `SeriesBarLineChart`: Rounded column tracks, solid actuals vs. ochre-accented forecast bars, reference lines, and `motion` spring transitions.
+  - `WaterfallBridgeChart` & `SensitivityMatrixView`: Variance/additive bridges and 2D sensitivity heatmaps (`d3-scale`).
+  - `MarketPriceCanvas`: Theme-synchronized `lightweight-charts` v5 financial OHLCV price canvas (lazy-loaded on `MarketDataDesk`).
+- **Causal & Sandbox Modeling Suite (`src/components/model/*`)**:
+  - `CausalMechanismGraph`: Auto-layered topological DAG rendering quantitative drivers, dashed `qualitative` skeleton mechanisms, lagged edges, and live `belief_alerts`.
+  - `ElasticityTornadoCard`: 1-factor `Decimal` range impact tornado highlighting Fragile High-Impact Assumptions.
+  - `ModelDiffPanel` & `ModelNodeEditors`: Side-by-side structural, scenario, and numerical Sandbox Model Diff inspector plus optimistic-locked inline assumption/skeleton editors.
 
 ## 4. UI Copy Sanity Rules
 
-- Zero internal engineering jargon (`Parquet`, `DuckDB`, `ETag`, `run_id`), zero raw `snake_case` slugs in navigation, and zero raw formula expressions inside KPI cards.
+- Zero internal storage/protocol jargon (`Parquet`, `DuckDB`, `ETag`, `run_id`) in end-user badges, zero raw `snake_case` slugs in navigation chrome, and zero raw formula expressions inside KPI summary cards.
+- Every user-facing string supports instant bilingual switching (`EN` / `中`) via `src/lib/i18n.tsx`.

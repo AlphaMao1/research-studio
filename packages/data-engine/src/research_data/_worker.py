@@ -94,7 +94,7 @@ def main():
                 raise SourceError("unknown_provider")
     except SourceError as exc:
         output = {"error": exc.code}
-    except Exception:  # noqa: BLE001 - SDK errors can contain authentication headers
+    except Exception:  # SDK errors can contain authentication headers
         output = {"error": "provider_unavailable"}
     print(json.dumps(output, ensure_ascii=False, allow_nan=False))
 

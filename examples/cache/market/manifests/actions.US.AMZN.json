@@ -1,0 +1,29 @@
+{
+  "subject": "US.AMZN",
+  "dataset": "actions",
+  "data_version": "d626e00e6509ea62cc3722b438670267510316b444f615b6d30c5973c6486e51",
+  "partitions": [
+    {
+      "path": "actions/US.AMZN/d626e00e6509ea62cc3722b438670267510316b444f615b6d30c5973c6486e51.parquet",
+      "sha256": "d626e00e6509ea62cc3722b438670267510316b444f615b6d30c5973c6486e51"
+    }
+  ],
+  "previous_partitions": [],
+  "coverage": {
+    "from": "2025-01-02",
+    "through": "2026-11-25"
+  },
+  "checks": {
+    "actions": {
+      "windows": [
+        [
+          "2025-01-01",
+          "2026-11-26"
+        ]
+      ],
+      "checked_at": "2026-11-26T12:33:47.963249+00:00"
+    }
+  },
+  "missing": [],
+  "last_checked_at": "2026-11-26T12:33:47.963249+00:00"
+}

@@ -1,0 +1,29 @@
+{
+  "subject": "US.ANT",
+  "dataset": "facts",
+  "data_version": "75f9b1e5e8ea86104a4b772c7de2a733eb2b4b0236115cae44e02aa098a64099",
+  "partitions": [
+    {
+      "path": "facts/US.ANT/75f9b1e5e8ea86104a4b772c7de2a733eb2b4b0236115cae44e02aa098a64099.parquet",
+      "sha256": "75f9b1e5e8ea86104a4b772c7de2a733eb2b4b0236115cae44e02aa098a64099"
+    }
+  ],
+  "previous_partitions": [],
+  "coverage": {
+    "from": "2023-12-31",
+    "through": "2026-09-30"
+  },
+  "checks": {
+    "facts": {
+      "windows": [
+        [
+          "2023-01-01",
+          "2026-09-30"
+        ]
+      ],
+      "checked_at": "2026-11-26T12:41:49.973926+00:00"
+    }
+  },
+  "missing": [],
+  "last_checked_at": "2026-11-26T12:41:49.973926+00:00"
+}

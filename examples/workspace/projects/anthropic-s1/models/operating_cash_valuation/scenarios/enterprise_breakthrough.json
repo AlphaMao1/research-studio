@@ -1,0 +1,14 @@
+{
+  "scenario_id": "enterprise_breakthrough",
+  "title": "Bull Case: Claude Code + Cowork Multi-Vertical Expansion ($150 Street Case)",
+  "summary": "Autonomous coding and knowledge-work agents unlock broad Fortune 500 workflow budgets while reserved partner silicon retires short-term burst premiums.",
+  "overrides": {
+    "usage_growth_2027": 106.0,
+    "seat_growth_2027": 112.0,
+    "annual_price_cut": 12.0,
+    "seat_compute_intensity": 1.1,
+    "unit_inference_efficiency_gain": 26.0,
+    "rd_annual_growth_rate": 26.0,
+    "exit_nopat_multiple_2030": 26.0
+  }
+}

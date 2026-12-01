@@ -29,17 +29,21 @@ apps/studio-web/.vite/
 *.duckdb.wal
 *.lock
 !uv.lock
+!.kiro/**
 .studio.lock
 workspace/
+!examples/workspace/
 cache/
+!examples/cache/
 tmp/
 .scratch/
 backups/
 restored/
 
-# Parquet / Binary Originals (allowed only inside tests/fixtures/)
+# Parquet / Binary Originals (allowed only inside tests/fixtures/ and examples/cache/)
 *.parquet
 !tests/fixtures/**/*.parquet
+!examples/cache/**/*.parquet
 *.pdf
 !tests/fixtures/**/*.pdf
 

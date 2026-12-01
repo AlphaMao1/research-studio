@@ -127,7 +127,10 @@ TOOLS = {
     ),
     "studio_thread_status": ("Read the round, draft ETags, proposal and human decisions.", RoundArguments),
     "studio_model_inspect": (
-        "Run a model with temporary overrides and read its causal graph, belief alerts and optional range impact.",
+        (
+            "Run a model with temporary overrides and read its causal graph, "
+            "belief alerts and optional range impact."
+        ),
         InspectArguments,
     ),
     "studio_model_diff": (
@@ -292,5 +295,5 @@ async def message(request: Request):
         return _tool_result(request_id, {"error": {"code": str(exc)}}, error=True)
     except OSError:
         return _tool_result(request_id, {"error": {"code": "io_error"}}, error=True)
-    except Exception:  # noqa: BLE001 - Unexpected tool failures still use the JSON-RPC envelope.
+    except Exception:  # Unexpected tool failures still use the JSON-RPC envelope.
         return _rpc_error(request_id, -32603, "Internal error")

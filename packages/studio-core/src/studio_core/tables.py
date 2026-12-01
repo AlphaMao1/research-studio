@@ -95,15 +95,20 @@ def open_table(asset):
         if not columns or len(set(columns)) != len(columns) or any(not col for col in columns):
             issue("invalid_table_header")
             return Table(asset, meta, columns, rows, definitions, issues)
+        col_dtypes = [(col, definitions.get(col, {}).get("dtype")) for col in columns]
+        width = len(columns)
         for line, values in enumerate(reader, start=2):
             if not values:
                 continue
-            if len(values) != len(columns):
+            if len(values) != width:
                 issue("table_row_width_mismatch", row=line)
+                padded = values[:width] + [None] * max(0, width - len(values))
+            else:
+                padded = values
             row = {}
-            for col, value in zip(columns, values + [None] * len(columns)):
+            for (col, dtype), value in zip(col_dtypes, padded, strict=True):
                 try:
-                    row[col] = decode_cell(value, definitions.get(col, {}).get("dtype"))
+                    row[col] = decode_cell(value, dtype)
                 except ValueError as exc:
                     issue(str(exc), row=line, column=col)
                     row[col] = None
@@ -162,8 +167,9 @@ def filtered(table, filters):
     return [row for row in table.rows if all(matches(row, c) for c in clauses)]
 
 
-def query_rows(project, tid, request):
-    table = open_table(project.get(project.table_id(tid)))
+def query_rows(project, tid, request, *, table=None):
+    if table is None:
+        table = open_table(project.get(project.table_id(tid)))
     rows = filtered(table, request.filters)
     columns = table.columns if request.columns is None else request.columns
     if unknown := next((col for col in columns if col not in table.columns), None):

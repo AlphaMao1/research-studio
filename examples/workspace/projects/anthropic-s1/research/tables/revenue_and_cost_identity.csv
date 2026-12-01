@@ -1,0 +1,7 @@
+slice_type,line_item,amount_9m_26_b,implied_q3_26_b,economic_identity_and_caution
+Revenue Stream,Consumption-Based (Metered API & Cloud Marketplace),$26.31B,$13.24B,Scales directly with enterprise token volume (~48% transacted via AWS/Google marketplaces)
+Revenue Stream,Subscription-Based (Claude Code / Cowork / Seats),$6.94B,$3.71B,Q3 alone ($3.71B) surpassed full H1 ($3.22B); heavy agentic loops consume serving compute first
+Note 8 Function,Cost of Revenue (Customer-Serving Compute),$4.81B,$2.43B,Implies 85.5% (9M) and 85.7% (Q3) serving gross margin — unit economics remain intact
+Note 8 Function,Research & Development (Frontier Training & Talent),$19.24B,$9.50B,4x larger than serving COGS; funded ahead of uncertain next-generation capability gains
+Note 8 Function,Sales & Marketing + G&A (Incl. $2.09B Donation Match),$10.45B,$5.59B,Reconciles to exact $34.50B 9M OpEx; never add F-7 natural compute ($18.81B 9M) on top
+Cash & Commitments,9M Operating Cash Flow vs. Pre-2031 Commitments,+$6.57B CFO,$451.6B (to 2030),$900.9B total infrastructure commitments ($70.7B NTM) replace $5B burst premiums with fixed floors

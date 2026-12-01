@@ -1,0 +1,12 @@
+{
+  "scenario_id": "bull_ai_rack",
+  "title": "乐观情景：AI 机柜互连超预期 + MRCD 提前放量",
+  "summary": "云厂高密度 AI 机柜加速导入 PCIe Retimer 与 MRCD，2026E 运力芯片出货达 1,850 万颗，毛利率升至 63.5%。",
+  "overrides": {
+    "rcd_growth_2026": 29.0,
+    "retimer_shipments_2026": 18.5,
+    "retimer_asp_cny": 142.0,
+    "blended_gross_margin": 63.5,
+    "target_pe_2026": 40.0
+  }
+}

@@ -19,6 +19,8 @@ from research_data.instruments import Instrument
 from research_data.metrics import MetricStore, compute
 from research_data.service import DataService
 
+from ..workspace import WorkspaceError
+
 router = APIRouter(tags=["data"])
 
 
@@ -82,6 +84,11 @@ def _service(request, profile):
     return DataService(request.app.state.cache_dir, profile or "personal_free")
 
 
+def _require_live_fetch(request: Request):
+    if getattr(request.app.state, "demo_mode", False):
+        raise WorkspaceError("demo_fetch_disabled", 403)
+
+
 @router.get("/catalog", response_model=CatalogResult)
 def catalog(request: Request, profile: Profile = "personal_free"):
     with _service(request, profile) as service:
@@ -102,18 +109,22 @@ def query(request: Request, body: DataRequest):
 
 @router.post("/fetch", response_model=DataResult)
 def fetch(request: Request, body: DataRequest):
+    _require_live_fetch(request)
     with _service(request, body.profile) as service:
         return service.fetch(body)
 
 
 @router.post("/filings/list", response_model=FilingsResult)
 def filings(request: Request, body: FilingsRequest):
+    if not body.cached_only:
+        _require_live_fetch(request)
     with _service(request, body.profile) as service:
         return service.filings(body)
 
 
 @router.post("/filings/cache", response_model=LibraryResult)
 def library(request: Request, body: DocumentRequest):
+    _require_live_fetch(request)
     with _service(request, body.profile) as service:
         return service.cache_filing(body)
 

@@ -1,0 +1,56 @@
+{
+  "subject": "HK.00700",
+  "dataset": "facts",
+  "data_version": "d76c9dffbd45e2e1eaa43df552f0e71e9fee4bce1ab4286eff740af46ac9760c",
+  "partitions": [
+    {
+      "path": "facts/HK.00700/d76c9dffbd45e2e1eaa43df552f0e71e9fee4bce1ab4286eff740af46ac9760c.parquet",
+      "sha256": "d76c9dffbd45e2e1eaa43df552f0e71e9fee4bce1ab4286eff740af46ac9760c"
+    }
+  ],
+  "previous_partitions": [],
+  "coverage": {
+    "from": "2021-09-30",
+    "through": "2026-09-30"
+  },
+  "checks": {
+    "income": {
+      "windows": [
+        [
+          "2021-09-28",
+          "2026-11-19"
+        ]
+      ],
+      "checked_at": "2026-11-19T10:56:39.538927+00:00"
+    },
+    "balance": {
+      "windows": [
+        [
+          "2021-09-28",
+          "2026-11-19"
+        ]
+      ],
+      "checked_at": "2026-11-19T10:56:42.391377+00:00"
+    },
+    "cashflow": {
+      "windows": [
+        [
+          "2021-09-28",
+          "2026-11-19"
+        ]
+      ],
+      "checked_at": "2026-11-19T10:56:44.105898+00:00"
+    },
+    "facts": {
+      "windows": [
+        [
+          "2023-01-01",
+          "2026-11-19"
+        ]
+      ],
+      "checked_at": "2026-11-19T10:56:44.139914+00:00"
+    }
+  },
+  "missing": [],
+  "last_checked_at": "2026-11-19T10:56:44.139914+00:00"
+}

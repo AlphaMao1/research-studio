@@ -1,0 +1,29 @@
+{
+  "subject": "US.ANT",
+  "dataset": "bars",
+  "data_version": "2cb46d3701980da10d10cf99a05a990354aeeaa2fd25c3153fd87dee3787cf50",
+  "partitions": [
+    {
+      "path": "bars/US.ANT/2cb46d3701980da10d10cf99a05a990354aeeaa2fd25c3153fd87dee3787cf50.parquet",
+      "sha256": "2cb46d3701980da10d10cf99a05a990354aeeaa2fd25c3153fd87dee3787cf50"
+    }
+  ],
+  "previous_partitions": [],
+  "coverage": {
+    "from": "2026-11-19",
+    "through": "2026-11-25"
+  },
+  "checks": {
+    "bars": {
+      "windows": [
+        [
+          "2026-11-19",
+          "2026-11-26"
+        ]
+      ],
+      "checked_at": "2026-11-26T12:00:12.287981+00:00"
+    }
+  },
+  "missing": [],
+  "last_checked_at": "2026-11-26T12:00:12.287981+00:00"
+}

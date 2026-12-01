@@ -1,0 +1,24 @@
+{
+  "source_id": "cninfo_2025_ar",
+  "title": "澜起科技关于2026年第二次回购A股股份方案回购实施结果的公告",
+  "type": "filing",
+  "url": "https://static.cninfo.com.cn/finalpage/2026-11-19/1225678561.PDF",
+  "library_sha256": "ea1879273cc18c1e69a4a6bdfa09cfd15646c11384769c4a1f918ee50e8608b3",
+  "library_path": "library/ea/ea1879273cc18c1e69a4a6bdfa09cfd15646c11384769c4a1f918ee50e8608b3.pdf",
+  "published_at": "2026-11-19",
+  "anchors": [
+    {
+      "anchor_id": "segment_mix",
+      "label": "互连类芯片收入与子代结构",
+      "pdf_page": 18,
+      "quote": "受益于 DDR5 内存接口芯片渗透率持续提升及子代迭代，互连类芯片产品线销售收入创历史新高，高毛利新子代产品占比显著上升。",
+      "note": "验证历史互连类芯片毛利率随子代迭代抬升的定价机制。"
+    },
+    {
+      "anchor_id": "retimer_ramp",
+      "label": "PCIe Retimer / MRCD / CKD 三款新运力芯片进展",
+      "pdf_page": 22,
+      "quote": "公司 PCIe 5.0 Retimer 芯片在下游 AI 服务器及主流云厂商规模出货，MRCD/MDB 与 CKD 芯片开始在行业客户端导入试产与放量。"
+    }
+  ]
+}

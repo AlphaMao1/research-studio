@@ -1,0 +1,16 @@
+{
+  "source_id": "post_ipo_market_20261125",
+  "title": "Nasdaq: ANT Week-1 Trading ($111.50 Debut -> $82.79 Close) & Street Initiations",
+  "type": "report",
+  "url": "https://www.nasdaq.com/market-activity/stocks/ant",
+  "library_sha256": null,
+  "library_path": null,
+  "published_at": "2026-11-25",
+  "anchors": [
+    {
+      "anchor_id": "week1_price_action",
+      "label": "First 5 Nasdaq Sessions (Nov 19-25, 2026) & Broken-Issue Debate",
+      "quote": "Following the $83.00 IPO pricing, ANT opened at $111.50 on November 19, 2026 (intraday high $115.10, close $97.17 on 857.3M volume), before pulling back to $88.91 (Nov 20), $87.64 (Nov 23), $81.91 (Nov 24, first close below issue), and $82.79 on November 25, 2026 ahead of Thanksgiving. Early Wall Street initiations (Needham $150 Buy, Oppenheimer $150 Buy, Canaccord $135, Wedbush $120) frame sub-$83 as a debate between 1,200% enterprise scale and the $900.9B compute commitment schedule."
+    }
+  ]
+}

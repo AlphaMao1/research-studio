@@ -1,6 +1,7 @@
 import { Children, isValidElement, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { arc as d3Arc, pie as d3Pie, type PieArcDatum } from 'd3-shape';
 import { formatValue } from '../../lib/format';
+import { useI18n } from '../../lib/i18n';
 
 const SLICE_COLORS = ['#2563eb', '#10b981', '#8b5cf6', '#06b6d4', '#f59e0b'];
 
@@ -71,6 +72,7 @@ function DonutChartRoot({
   size = 240,
   children,
 }: DonutChartProps) {
+  const { tr } = useI18n();
   const wrapRef = useRef<HTMLDivElement>(null);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
@@ -146,7 +148,7 @@ function DonutChartRoot({
       scale,
       compact: scale === 1,
     });
-  const centerLabelText = centerCfg?.label ?? '合计';
+  const centerLabelText = centerCfg?.label ?? tr('合计', 'Total');
 
   return (
     <div

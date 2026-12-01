@@ -1,5 +1,6 @@
 import { useEffect, useState, type KeyboardEvent } from 'react';
 import { RiAddLine, RiSubtractLine } from '@remixicon/react';
+import { useI18n } from '../../lib/i18n';
 
 interface NumberInputFieldProps {
   ariaLabel: string;
@@ -39,6 +40,7 @@ export function NumberInputField({
   step = 1,
   onChange,
 }: NumberInputFieldProps) {
+  const { tr } = useI18n();
   const [draft, setDraft] = useState(() => formatDisplay(value));
   const [focused, setFocused] = useState(false);
 
@@ -92,7 +94,7 @@ export function NumberInputField({
     <div className="inline-flex h-7 shrink-0 items-center overflow-hidden rounded-lg border border-border-button-default bg-background-primary-default shadow-2xs transition-colors focus-within:border-accent-500">
       <button
         type="button"
-        aria-label={`减小 ${ariaLabel}`}
+        aria-label={tr(`减小 ${ariaLabel}`, `Decrease ${ariaLabel}`)}
         disabled={atMin}
         onClick={() => nudge(-1)}
         className="flex h-full w-6 cursor-pointer items-center justify-center text-foreground-icon-secondary transition-colors hover:bg-background-primary-hover hover:text-foreground-icon-primary disabled:cursor-not-allowed disabled:opacity-35"
@@ -115,7 +117,7 @@ export function NumberInputField({
       />
       <button
         type="button"
-        aria-label={`增大 ${ariaLabel}`}
+        aria-label={tr(`增大 ${ariaLabel}`, `Increase ${ariaLabel}`)}
         disabled={atMax}
         onClick={() => nudge(1)}
         className="flex h-full w-6 cursor-pointer items-center justify-center text-foreground-icon-secondary transition-colors hover:bg-background-primary-hover hover:text-foreground-icon-primary disabled:cursor-not-allowed disabled:opacity-35"

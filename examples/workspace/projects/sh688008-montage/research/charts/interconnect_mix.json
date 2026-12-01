@@ -1,0 +1,61 @@
+{
+  "chart_id": "interconnect_mix",
+  "title": "AI 运力新品正在接棒成为第二增长曲线",
+  "subtitle": "澜起科技分产品线营业收入结构演进（2024A–2028E，基准情景）",
+  "takeaway": "2026E 起 PCIe Retimer + MRCD/CKD 合计收入占比预计突破 24%，驱动互连板块综合毛利率稳居 63% 以上",
+  "chart_type": "stacked_bar",
+  "x_key": "period",
+  "actual_through": "2025A",
+  "currency": "CNY",
+  "scale": 1000000,
+  "source_note": "2024A–2025A 为公司披露口径，2026E–2028E 为本工作台基准推演",
+  "series": [
+    {
+      "key": "rcd_companion",
+      "label": "DDR4/DDR5 RCD 及模组配套",
+      "kind": "bar"
+    },
+    {
+      "key": "ai_interconnect",
+      "label": "AI 运力新品 (Retimer/MRCD/CKD)",
+      "kind": "bar"
+    },
+    {
+      "key": "jindai_platform",
+      "label": "津逮服务器平台",
+      "kind": "bar"
+    }
+  ],
+  "data": [
+    {
+      "period": "2024A",
+      "rcd_companion": 2910,
+      "ai_interconnect": 439,
+      "jindai_platform": 290
+    },
+    {
+      "period": "2025A",
+      "rcd_companion": 3895,
+      "ai_interconnect": 920,
+      "jindai_platform": 363
+    },
+    {
+      "period": "2026E",
+      "rcd_companion": 4760,
+      "ai_interconnect": 1755,
+      "jindai_platform": 410
+    },
+    {
+      "period": "2027E",
+      "rcd_companion": 5480,
+      "ai_interconnect": 2680,
+      "jindai_platform": 450
+    },
+    {
+      "period": "2028E",
+      "rcd_companion": 6050,
+      "ai_interconnect": 3620,
+      "jindai_platform": 490
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button as AriaButton } from 'react-aria-components';
 import {
   RiAddLine,
@@ -34,6 +34,7 @@ import type {
   ThreadSummary,
 } from '../api/types';
 import { formatValue, scaleSuffix, stanceBadgeMeta } from '../lib/format';
+import { trLocale, useI18n, type Locale } from '../lib/i18n';
 import { buildRsUri, friendlyErrorMessage } from '../lib/rsLinks';
 import {
   ChartCard,
@@ -45,11 +46,6 @@ import {
 } from '../components/charts';
 import { CausalMechanismGraph } from '../components/model/CausalMechanismGraph';
 import { ElasticityTornadoCard } from '../components/model/ElasticityTornadoCard';
-import { ModelDiffPanel } from '../components/model/ModelDiffPanel';
-import {
-  AssumptionEditorDialog,
-  QualitativeNodeDialog,
-} from '../components/model/ModelNodeEditors';
 import {
   Button,
   NumberInputField,
@@ -58,9 +54,20 @@ import {
   useStudioToast,
 } from '../components/ui';
 
+const ModelDiffPanel = lazy(() =>
+  import('../components/model/ModelDiffPanel').then((m) => ({ default: m.ModelDiffPanel })),
+);
+const AssumptionEditorDialog = lazy(() =>
+  import('../components/model/ModelNodeEditors').then((m) => ({ default: m.AssumptionEditorDialog })),
+);
+const QualitativeNodeDialog = lazy(() =>
+  import('../components/model/ModelNodeEditors').then((m) => ({ default: m.QualitativeNodeDialog })),
+);
+
 interface AssumptionLabSurfaceProps {
   projectSlug: string;
   projectData: ProjectShow;
+  modelSpecsById?: Record<string, Record<string, unknown>>;
   beliefs?: BeliefItem[];
   threads?: ThreadSummary[];
   syncTick: number;
@@ -83,21 +90,21 @@ interface PendingModelRevision {
   changeSummary: string;
 }
 
-function shortScenarioLabel(sid: string, rawTitle?: string): string {
+function shortScenarioLabel(sid: string, rawTitle?: string, locale?: Locale): string {
   if (rawTitle) {
     const head = rawTitle.split(/[：:]/)[0]?.trim();
-    if (head && head.length <= 12) return head;
-    return rawTitle.length > 12 ? `${rawTitle.slice(0, 11)}…` : rawTitle;
+    if (head && head.length <= 16) return head;
+    return rawTitle.length > 16 ? `${rawTitle.slice(0, 15)}…` : rawTitle;
   }
-  if (sid === 'base') return '基准情景';
+  if (sid === 'base') return trLocale('基准情景', 'Base Case', locale);
   return sid;
 }
 
-function summarizeFormulaSpec(spec: ModelFormulaNode | undefined): string {
+function summarizeFormulaSpec(spec: ModelFormulaNode | undefined, locale?: Locale): string {
   if (!spec) return '—';
   const parts: string[] = [];
-  if (spec.actuals) parts.push(`实绩: ${spec.actuals}`);
-  if (spec.forecast) parts.push(`预测: ${spec.forecast}`);
+  if (spec.actuals) parts.push(`${trLocale('实绩', 'Actuals', locale)}: ${spec.actuals}`);
+  if (spec.forecast) parts.push(`${trLocale('预测', 'Forecast', locale)}: ${spec.forecast}`);
   if (spec.period_expressions && typeof spec.period_expressions === 'object') {
     for (const [p, expr] of Object.entries(spec.period_expressions)) {
       if (expr) parts.push(`${p}: ${expr}`);
@@ -107,9 +114,28 @@ function summarizeFormulaSpec(spec: ModelFormulaNode | undefined): string {
   return parts.join(' | ') || '—';
 }
 
+function extractEnrichmentSpec(views: Array<Record<string, unknown>> | undefined) {
+  if (!views) return { wfNodes: [] as string[], sensView: undefined };
+  const wfNodes = views
+    .filter((v) => (v.chart_type || v.type) === 'waterfall' && typeof v.node_id === 'string')
+    .map((v) => String(v.node_id));
+  const sensView = views.find(
+    (v) => (v.chart_type || v.type) === 'sensitivity_heatmap' && v.x && v.y && v.node_id,
+  ) as
+    | {
+        x: { assumption_id: string; values: number[] };
+        y: { assumption_id: string; values: number[] };
+        node_id: string;
+        period_id?: string;
+      }
+    | undefined;
+  return { wfNodes, sensView };
+}
+
 export function AssumptionLabSurface({
   projectSlug,
   projectData,
+  modelSpecsById,
   beliefs = [],
   threads = [],
   syncTick,
@@ -124,6 +150,7 @@ export function AssumptionLabSurface({
   onProjectMutated,
 }: AssumptionLabSurfaceProps) {
   const { notify } = useStudioToast();
+  const { locale, tr } = useI18n();
   const modelAssets = projectData.assets.models ?? [];
   const models = useMemo(() => modelAssets.filter((a) => a.kind === 'model'), [modelAssets]);
 
@@ -134,6 +161,8 @@ export function AssumptionLabSurface({
   const [runData, setRunData] = useState<ModelRunResult | null>(null);
   const [compareMode, setCompareMode] = useState(false);
   const [compareData, setCompareData] = useState<ModelCompareResult | null>(null);
+  const [spectrumCompare, setSpectrumCompare] = useState<ModelCompareResult | null>(null);
+  const [railCollapsed, setRailCollapsed] = useState(false);
   const [showFormulas, setShowFormulas] = useState(false);
   const [pinOpen, setPinOpen] = useState(false);
   const [snapshotId, setSnapshotId] = useState('');
@@ -191,15 +220,15 @@ export function AssumptionLabSurface({
   }, [modelAssets, modelId]);
 
   const scenarioTitles = useMemo(() => {
-    const map: Record<string, string> = { base: '基准情景' };
+    const map: Record<string, string> = { base: tr('基准情景', 'Base Case') };
     for (const a of modelAssets) {
       if (a.kind === 'scenario' && a.aid.startsWith(`models/${modelId}/scenarios/`)) {
         const sid = a.aid.split('/').pop()!.replace(/\.json$/, '');
-        map[sid] = shortScenarioLabel(sid, a.title ?? undefined);
+        map[sid] = shortScenarioLabel(sid, a.title ?? undefined, locale);
       }
     }
     return map;
-  }, [modelAssets, modelId]);
+  }, [modelAssets, modelId, locale, tr]);
 
   const snapshotsForModel = useMemo(
     () =>
@@ -209,22 +238,26 @@ export function AssumptionLabSurface({
     [modelAssets, modelId],
   );
 
+  const candidateRoundIdsKey = useMemo(
+    () =>
+      threads
+        .filter((t) => (t.status === 'ready_for_review' || t.status === 'open') && t.counts.pending > 0)
+        .slice(0, 6)
+        .map((t) => `${t.round_id}:${t.proposal_etag ?? ''}:${t.counts.pending}`)
+        .join('|'),
+    [threads],
+  );
+
   // Detect open/ready threads with pending `propose_model_revision` items for active modelId
   useEffect(() => {
-    if (!modelId) {
+    if (!modelId || !candidateRoundIdsKey) {
       setPendingRevisions([]);
       return;
     }
-    const candidates = threads.filter(
-      (t) => (t.status === 'ready_for_review' || t.status === 'open') && t.counts.pending > 0,
-    );
-    if (!candidates.length) {
-      setPendingRevisions([]);
-      return;
-    }
+    const roundIds = candidateRoundIdsKey.split('|').map((entry) => entry.split(':')[0]);
     let cancelled = false;
     Promise.all(
-      candidates.slice(0, 6).map((t) => studioApi.getThread(projectSlug, t.round_id).catch(() => null)),
+      roundIds.map((rid) => studioApi.getThread(projectSlug, rid).catch(() => null)),
     ).then((details) => {
       if (cancelled) return;
       const found: PendingModelRevision[] = [];
@@ -240,7 +273,7 @@ export function AssumptionLabSurface({
               roundId: detail.round_id,
               roundTitle: detail.title || detail.round_id,
               itemId: item.item_id,
-              itemTitle: item.title || '模型结构重构建议',
+              itemTitle: item.title || tr('模型结构重构建议', 'Proposed Model Revision'),
               changeSummary:
                 typeof item.payload?.change_summary === 'string'
                   ? item.payload.change_summary
@@ -254,65 +287,91 @@ export function AssumptionLabSurface({
     return () => {
       cancelled = true;
     };
-  }, [projectSlug, modelId, threads, syncTick]);
+  }, [projectSlug, modelId, candidateRoundIdsKey, tr]);
 
-  // Core interactive model run (fast 35ms debounce for sliders) + deferred elasticity scan (220ms)
+  const preloadedViews = useMemo(() => {
+    const rawViews = modelSpecsById?.[modelId]?.views;
+    if (Array.isArray(rawViews)) {
+      return rawViews as Array<Record<string, unknown>>;
+    }
+    return undefined;
+  }, [modelSpecsById, modelId]);
+
+  const runDataViewsRef = useRef<{ modelId: string; views: Array<Record<string, unknown>> } | null>(null);
+
+  // Single-pass interactive model run (uses preloaded view metadata to avoid a 2-step HTTP waterfall + aborts stale slider runs)
   useEffect(() => {
     if (!modelId) return;
     const seq = ++reqSeqRef.current;
+    const controller = new AbortController();
 
     const timer = window.setTimeout(async () => {
       try {
-        const initial = await studioApi.runModel(projectSlug, modelId, {
-          scenario_id: scenarioId,
-          overrides,
-        });
-        if (seq !== reqSeqRef.current) return;
+        const knownViews =
+          preloadedViews ??
+          (runDataViewsRef.current?.modelId === modelId ? runDataViewsRef.current.views : undefined);
+        const knownSpec = extractEnrichmentSpec(knownViews);
 
-        const wfNodes = initial.views
-          .filter((v) => (v.chart_type || v.type) === 'waterfall' && typeof v.node_id === 'string')
-          .map((v) => String(v.node_id));
-
-        const sensView = initial.views.find(
-          (v) => (v.chart_type || v.type) === 'sensitivity_heatmap' && v.x && v.y && v.node_id,
-        ) as
-          | {
-              x: { assumption_id: string; values: number[] };
-              y: { assumption_id: string; values: number[] };
-              node_id: string;
-              period_id?: string;
-            }
-          | undefined;
-
-        if (wfNodes.length > 0 || sensView) {
-          const enriched = await studioApi.runModel(projectSlug, modelId, {
+        const initial = await studioApi.runModel(
+          projectSlug,
+          modelId,
+          {
             scenario_id: scenarioId,
             overrides,
-            waterfall: wfNodes,
-            sensitivity: sensView ?? null,
-          });
-          if (seq === reqSeqRef.current) {
-            setRunData((prev) => ({
-              ...enriched,
-              elasticity: prev?.model_id === enriched.model_id ? prev.elasticity : null,
-            }));
+            ...(knownViews
+              ? {
+                  waterfall: knownSpec.wfNodes,
+                  sensitivity: knownSpec.sensView ?? null,
+                }
+              : {}),
+          },
+          controller.signal,
+        );
+        if (seq !== reqSeqRef.current) return;
+        runDataViewsRef.current = { modelId, views: initial.views };
+
+        if (!knownViews) {
+          const discovered = extractEnrichmentSpec(initial.views);
+          if (discovered.wfNodes.length > 0 || discovered.sensView) {
+            const enriched = await studioApi.runModel(
+              projectSlug,
+              modelId,
+              {
+                scenario_id: scenarioId,
+                overrides,
+                waterfall: discovered.wfNodes,
+                sensitivity: discovered.sensView ?? null,
+              },
+              controller.signal,
+            );
+            if (seq === reqSeqRef.current) {
+              setRunData((prev) => ({
+                ...enriched,
+                elasticity: prev?.model_id === enriched.model_id ? prev.elasticity : null,
+              }));
+            }
+            return;
           }
-        } else {
-          setRunData((prev) => ({
-            ...initial,
-            elasticity: prev?.model_id === initial.model_id ? prev.elasticity : null,
-          }));
         }
+
+        setRunData((prev) => ({
+          ...initial,
+          elasticity: prev?.model_id === initial.model_id ? prev.elasticity : null,
+        }));
       } catch {}
     }, 35);
 
-    return () => window.clearTimeout(timer);
-  }, [projectSlug, modelId, scenarioId, overrides, syncTick]);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [projectSlug, modelId, scenarioId, overrides, syncTick, preloadedViews]);
 
-  // Decoupled One-at-a-Time Range Impact (Elasticity) Scan — avoids slider lag
+  // Decoupled One-at-a-Time Range Impact (Elasticity) Scan — avoids slider lag & aborts superseded runs
   useEffect(() => {
     if (!modelId) return;
     const seq = ++elastSeqRef.current;
+    const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       setElasticityLoading(true);
       try {
@@ -323,11 +382,16 @@ export function AssumptionLabSurface({
                 ...(elasticityPeriodId ? { period_id: elasticityPeriodId } : {}),
               }
             : true;
-        const res = await studioApi.runModel(projectSlug, modelId, {
-          scenario_id: scenarioId,
-          overrides,
-          elasticity: elasticityParam,
-        });
+        const res = await studioApi.runModel(
+          projectSlug,
+          modelId,
+          {
+            scenario_id: scenarioId,
+            overrides,
+            elasticity: elasticityParam,
+          },
+          controller.signal,
+        );
         if (seq !== elastSeqRef.current) return;
         setRunData((prev) =>
           prev && prev.model_id === modelId
@@ -335,14 +399,41 @@ export function AssumptionLabSurface({
             : res,
         );
       } catch {
-        // Keep base run intact if elasticity fails
+        // Keep base run intact if elasticity fails or is aborted
       } finally {
         if (seq === elastSeqRef.current) setElasticityLoading(false);
       }
     }, 220);
 
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
   }, [projectSlug, modelId, scenarioId, overrides, elasticityTargetId, elasticityPeriodId, syncTick]);
+
+  // Background multi-scenario baseline spectrum for Valuation Hero Card
+  useEffect(() => {
+    if (!modelId || scenariosForModel.length < 2) {
+      setSpectrumCompare(null);
+      return;
+    }
+    const controller = new AbortController();
+    const cases = scenariosForModel.slice(0, 4).map((sid) => ({
+      scenario_id: sid,
+      label: scenarioTitles[sid] || shortScenarioLabel(sid, undefined, locale),
+    }));
+    studioApi
+      .compareModel(projectSlug, modelId, cases, controller.signal)
+      .then((res) => {
+        if (!controller.signal.aborted) setSpectrumCompare(res);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setSpectrumCompare(null);
+      });
+    return () => {
+      controller.abort();
+    };
+  }, [projectSlug, modelId, scenariosForModel, scenarioTitles, syncTick, locale]);
 
   useEffect(() => {
     if (!compareMode || !modelId || scenariosForModel.length < 2) {
@@ -352,20 +443,20 @@ export function AssumptionLabSurface({
     const cases: Array<string | { scenario_id: string; overrides?: Record<string, number>; label?: string }> =
       scenariosForModel.slice(0, 4).map((sid) => ({
         scenario_id: sid,
-        label: scenarioTitles[sid] || shortScenarioLabel(sid),
+        label: scenarioTitles[sid] || shortScenarioLabel(sid, undefined, locale),
       }));
     if (Object.keys(overrides).length > 0) {
       cases.push({
         scenario_id: scenarioId,
         overrides,
-        label: `${scenarioTitles[scenarioId] || scenarioId}（当前调整）`,
+        label: `${scenarioTitles[scenarioId] || scenarioId}${tr('（当前调整）', ' (Adjusted)')}`,
       });
     }
     studioApi
       .compareModel(projectSlug, modelId, cases)
       .then((res) => setCompareData(res))
       .catch(() => {});
-  }, [compareMode, projectSlug, modelId, scenariosForModel, scenarioId, overrides, scenarioTitles, syncTick]);
+  }, [compareMode, projectSlug, modelId, scenariosForModel, scenarioId, overrides, scenarioTitles, syncTick, locale, tr]);
 
   const handlePersistOverridesToScenario = async () => {
     if (!modelId || !Object.keys(overrides).length) return;
@@ -385,7 +476,12 @@ export function AssumptionLabSurface({
       };
       await studioApi.putAsset(projectSlug, aid, { ...existing, overrides: mergedOverrides }, etag);
       setOverrides({});
-      notify(`已保存至「${scenarioTitles[scenarioId] || scenarioId}」`);
+      notify(
+        tr(
+          `已保存至「${scenarioTitles[scenarioId] || scenarioId}」`,
+          `Saved overrides to "${scenarioTitles[scenarioId] || scenarioId}"`,
+        ),
+      );
       onProjectMutated();
     } finally {
       setSavingScenario(false);
@@ -401,7 +497,7 @@ export function AssumptionLabSurface({
       overrides,
     });
     setPinOpen(false);
-    notify(`快照 ${clean} 已保存`);
+    notify(tr(`快照 ${clean} 已保存`, `Snapshot ${clean} pinned`));
     onProjectMutated();
   };
 
@@ -422,7 +518,13 @@ export function AssumptionLabSurface({
         onProjectMutated();
       } catch (err) {
         if (err instanceof ApiConflictError) {
-          notify('模型文件刚在外部发生变动，已自动刷新，请重新保存', 'error');
+          notify(
+            tr(
+              '模型文件刚在外部发生变动，已自动刷新，请重新保存',
+              'Model changed on disk and was refreshed — please save again',
+            ),
+            'error',
+          );
           onProjectMutated();
         } else {
           notify(friendlyErrorMessage(err), 'error');
@@ -432,7 +534,7 @@ export function AssumptionLabSurface({
         setSavingModelMeta(false);
       }
     },
-    [modelId, projectSlug, notify, onProjectMutated],
+    [modelId, projectSlug, notify, onProjectMutated, tr],
   );
 
   const handleSaveAssumptionMeta = async (patch: {
@@ -468,7 +570,7 @@ export function AssumptionLabSurface({
         return updated;
       });
       return { ...doc, assumptions: nextList };
-    }, `已更新「${editingAssumption.label}」的逻辑与绑定判断`);
+    }, tr(`已更新「${editingAssumption.label}」的逻辑与绑定判断`, `Updated logic and linked beliefs for "${editingAssumption.label}"`));
     setEditingAssumption(null);
   };
 
@@ -481,26 +583,31 @@ export function AssumptionLabSurface({
     affects: string[];
     belief_refs: string[];
   }) => {
-    await mutateModelDefinition((doc) => {
-      const nodes = Array.isArray(doc.nodes)
-        ? (doc.nodes as Array<Record<string, unknown>>)
-        : [];
-      const nextNode: Record<string, unknown> = {
-        id: payload.id,
-        label: payload.label,
-        kind: 'qualitative',
-        ...(payload.mechanism ? { mechanism: payload.mechanism } : {}),
-        ...(payload.open_question ? { open_question: payload.open_question } : {}),
-        ...(payload.depends_on.length ? { depends_on: payload.depends_on } : {}),
-        ...(payload.affects.length ? { affects: payload.affects } : {}),
-        ...(payload.belief_refs.length ? { belief_refs: payload.belief_refs } : {}),
-      };
-      const exists = nodes.some((n) => n.id === payload.id);
-      const nextNodes = exists
-        ? nodes.map((n) => (n.id === payload.id ? nextNode : n))
-        : [...nodes, nextNode];
-      return { ...doc, nodes: nextNodes };
-    }, editingQualNode ? `已更新定性骨架「${payload.label}」` : `已将定性骨架「${payload.label}」加入因果图谱`);
+    await mutateModelDefinition(
+      (doc) => {
+        const nodes = Array.isArray(doc.nodes)
+          ? (doc.nodes as Array<Record<string, unknown>>)
+          : [];
+        const nextNode: Record<string, unknown> = {
+          id: payload.id,
+          label: payload.label,
+          kind: 'qualitative',
+          ...(payload.mechanism ? { mechanism: payload.mechanism } : {}),
+          ...(payload.open_question ? { open_question: payload.open_question } : {}),
+          ...(payload.depends_on.length ? { depends_on: payload.depends_on } : {}),
+          ...(payload.affects.length ? { affects: payload.affects } : {}),
+          ...(payload.belief_refs.length ? { belief_refs: payload.belief_refs } : {}),
+        };
+        const exists = nodes.some((n) => n.id === payload.id);
+        const nextNodes = exists
+          ? nodes.map((n) => (n.id === payload.id ? nextNode : n))
+          : [...nodes, nextNode];
+        return { ...doc, nodes: nextNodes };
+      },
+      editingQualNode
+        ? tr(`已更新定性骨架「${payload.label}」`, `Updated qualitative node "${payload.label}"`)
+        : tr(`已将定性骨架「${payload.label}」加入因果图谱`, `Added qualitative node "${payload.label}" to causal graph`),
+    );
     setQualDialogOpen(false);
     setEditingQualNode(null);
     setSelectedGraphNodeId(payload.id);
@@ -512,7 +619,7 @@ export function AssumptionLabSurface({
         ? (doc.nodes as Array<Record<string, unknown>>)
         : [];
       return { ...doc, nodes: nodes.filter((n) => n.id !== nodeId) };
-    }, '已移除该定性骨架节点');
+    }, tr('已移除该定性骨架节点', 'Removed qualitative node'));
     setQualDialogOpen(false);
     setEditingQualNode(null);
     if (selectedGraphNodeId === nodeId) setSelectedGraphNodeId(null);
@@ -544,10 +651,13 @@ export function AssumptionLabSurface({
           <div className="rounded-2xl bg-background-inner-default p-7 text-center shadow-card">
             <RiEqualizer2Line className="mx-auto size-7 text-foreground-icon-tertiary" />
             <h3 className="mt-3 text-headline-semibold text-text-primary">
-              暂无推演模型
+              {tr('暂无推演模型', 'No Operating Models Yet')}
             </h3>
             <p className="mt-1.5 text-body-2-regular leading-relaxed text-text-secondary">
-              定性研究可直接在「认知」与「文稿」页记录判断与表格；需要测算经营驱动、因果骨架或情景弹性时，再按需创建模型。
+              {tr(
+                '定性研究可直接在「认知」与「文稿」页记录判断与表格；需要测算经营驱动、因果骨架或情景弹性时，再按需创建模型。',
+                'Record qualitative calls and notes in Beliefs & Memos first; add an operating model whenever you are ready to quantify drivers and sensitivities.',
+              )}
             </p>
           </div>
         </div>
@@ -575,6 +685,8 @@ export function AssumptionLabSurface({
 
   const heroEntry: [string, ModelOutput] | undefined =
     visibleOutputs.find(([, o]) => o.chart_role === 'hero') ||
+    visibleOutputs.find(([, o]) => o.chart_role === 'valuation') ||
+    visibleOutputs.find(([, o]) => /share|intrinsic|valuation|估值|每股/i.test(o.label)) ||
     visibleOutputs.find(([, o]) => o.chart_role === 'primary') ||
     visibleOutputs[0];
   const roleWeight = (role?: string | null) =>
@@ -583,6 +695,39 @@ export function AssumptionLabSurface({
     .filter(([k]) => k !== heroEntry?.[0])
     .sort((a, b) => roleWeight(a[1].chart_role) - roleWeight(b[1].chart_role))
     .slice(0, 4);
+
+  const heroSpectrum = useMemo(() => {
+    if (!heroEntry || !spectrumCompare) return undefined;
+    const [hid, hout] = heroEntry;
+    const diff = spectrumCompare.output_differences[hid];
+    if (!diff) return undefined;
+    const targetP = firstForecastPeriod || focusPeriod;
+    type DiffVector = { values: Array<number | null> };
+    const vec: DiffVector | undefined = Array.isArray((diff as DiffVector).values)
+      ? (diff as DiffVector)
+      : targetP
+        ? (diff as Record<string, DiffVector>)[targetP]
+        : undefined;
+    if (!vec) return undefined;
+    const stops = spectrumCompare.scenarios
+      .map((sc, idx) => {
+        const val = vec.values[idx];
+        if (typeof val !== 'number' || !Number.isFinite(val)) return null;
+        return {
+          id: `${sc.scenario_id ?? idx}`,
+          label: sc.label,
+          value: val,
+          formatted: formatValue(val, {
+            unit: hout.unit,
+            currency: hout.currency,
+            scale: hout.scale,
+            compact: hout.scale === 1,
+          }),
+        };
+      })
+      .filter((s): s is NonNullable<typeof s> => s !== null);
+    return stops.length >= 2 ? stops : undefined;
+  }, [heroEntry, spectrumCompare, firstForecastPeriod, focusPeriod]);
 
   const readMetricSummary = (
     out: ModelOutput,
@@ -611,7 +756,7 @@ export function AssumptionLabSurface({
       if (typeof prevVal === 'number' && prevVal !== 0) {
         const pct = ((val - prevVal) / Math.abs(prevVal)) * 100;
         deltaPositive = pct >= 0;
-        deltaText = `较 ${prevKey} ${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%`;
+        deltaText = `${tr('较 ', 'vs ')}${prevKey} ${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%`;
       }
     }
     return { val, periodLabel: p, deltaText, deltaPositive, trend };
@@ -687,12 +832,12 @@ export function AssumptionLabSurface({
 
   const availableAffects = useMemo(
     () => [
-      ...assumptionList.map((a) => ({ id: a.id, label: `假设 · ${a.label}` })),
+      ...assumptionList.map((a) => ({ id: a.id, label: `${tr('假设', 'Assumption')} · ${a.label}` })),
       ...Object.values(runData?.formulas ?? {})
         .filter((n) => n.chart_role !== 'hidden')
-        .map((n) => ({ id: n.id, label: `节点 · ${n.label || n.id}` })),
+        .map((n) => ({ id: n.id, label: `${tr('节点', 'Node')} · ${n.label || n.id}` })),
     ],
-    [assumptionList, runData?.formulas],
+    [assumptionList, runData?.formulas, tr],
   );
 
   const availableUpstream = useMemo(
@@ -708,7 +853,10 @@ export function AssumptionLabSurface({
       fragment: `assumption=${item.assumption_id}`,
     });
     const spec = runData?.assumption_specs[item.assumption_id];
-    const quote = `单因素区间影响排名 #${item.impact_rank ?? '-'}（${item.swing_pct !== null ? `波动 ${(item.swing_pct * 100).toFixed(1)}%` : '显著影响'}），请核验依据与证伪边界：${spec?.falsifier || spec?.rationale || item.label}`;
+    const quote = tr(
+      `单因素区间影响排名 #${item.impact_rank ?? '-'}（${item.swing_pct !== null ? `波动 ${(item.swing_pct * 100).toFixed(1)}%` : '显著影响'}），请核验依据与证伪边界：${spec?.falsifier || spec?.rationale || item.label}`,
+      `Elasticity rank #${item.impact_rank ?? '-'} (${item.swing_pct !== null ? `swing ${(item.swing_pct * 100).toFixed(1)}%` : 'high impact'}). Verify premise & falsifier: ${spec?.falsifier || spec?.rationale || item.label}`,
+    );
     onPinToFocus?.(uri, item.label, quote);
     onAnnotateTarget?.(uri, item.label, quote);
   };
@@ -716,36 +864,52 @@ export function AssumptionLabSurface({
   return (
     <div className="flex h-full min-h-0 flex-col">
       {/* Top Scenario & Action Bar */}
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 px-7 pt-1 pb-3">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]/55 px-6 py-2.5">
         <div className="flex flex-wrap items-center gap-2.5">
+          <Button
+            variant={railCollapsed ? 'secondary' : 'tertiary'}
+            size="sm"
+            icon={<RiEqualizer2Line className="size-3.5" />}
+            onPress={() => setRailCollapsed((v) => !v)}
+          >
+            {railCollapsed
+              ? tr(`展开假设 (${assumptionList.length})`, `Drivers (${assumptionList.length})`)
+              : tr('收起假设栏', 'Hide Drivers')}
+          </Button>
           {models.length > 1 && (
-            <select
-              value={modelId}
-              onChange={(e) => {
-                setModelId(e.target.value);
-                setScenarioId('base');
-                setOverrides({});
-                setSelectedGraphNodeId(null);
-                setElasticityTargetId('');
-                setElasticityPeriodId('');
-              }}
-              aria-label="选择模型"
-              className="h-8 rounded-xl border border-border-button-default bg-background-primary-default px-3 text-caption-1-medium text-text-primary shadow-2xs"
-            >
-              {models.map((m) => {
-                const id = m.aid.split('/')[1];
-                return (
-                  <option key={id} value={id}>
-                    {m.title || id}
-                  </option>
-                );
-              })}
-            </select>
+            <>
+              <label htmlFor="studio-model-select" className="sr-only">
+                {tr('选择模型', 'Select model')}
+              </label>
+              <select
+                id="studio-model-select"
+                name="model_id"
+                value={modelId}
+                onChange={(e) => {
+                  setModelId(e.target.value);
+                  setScenarioId('base');
+                  setOverrides({});
+                  setSelectedGraphNodeId(null);
+                  setElasticityTargetId('');
+                  setElasticityPeriodId('');
+                }}
+                className="studio-select"
+              >
+                {models.map((m) => {
+                  const id = m.aid.split('/')[1];
+                  return (
+                    <option key={id} value={id}>
+                      {m.title || id}
+                    </option>
+                  );
+                })}
+              </select>
+            </>
           )}
 
           {scenariosForModel.length <= 4 ? (
             <SegmentedControl
-              ariaLabel="情景切换"
+              ariaLabel={tr('情景切换', 'Switch scenario')}
               size="sm"
               value={scenarioId}
               onChange={(next) => {
@@ -755,26 +919,32 @@ export function AssumptionLabSurface({
               }}
               options={scenariosForModel.map((sid) => ({
                 id: sid,
-                label: scenarioTitles[sid] || shortScenarioLabel(sid),
+                label: scenarioTitles[sid] || shortScenarioLabel(sid, undefined, locale),
               }))}
             />
           ) : (
-            <select
-              value={scenarioId}
-              onChange={(e) => {
-                setCompareMode(false);
-                setScenarioId(e.target.value);
-                setOverrides({});
-              }}
-              aria-label="情景切换"
-              className="h-8 rounded-xl border border-border-button-default bg-background-primary-default px-3 text-caption-1-medium text-text-primary shadow-2xs"
-            >
-              {scenariosForModel.map((sid) => (
-                <option key={sid} value={sid}>
-                  {scenarioTitles[sid] || shortScenarioLabel(sid)}
-                </option>
-              ))}
-            </select>
+            <>
+              <label htmlFor="studio-scenario-select" className="sr-only">
+                {tr('情景切换', 'Switch scenario')}
+              </label>
+              <select
+                id="studio-scenario-select"
+                name="scenario_id"
+                value={scenarioId}
+                onChange={(e) => {
+                  setCompareMode(false);
+                  setScenarioId(e.target.value);
+                  setOverrides({});
+                }}
+                className="studio-select"
+              >
+                {scenariosForModel.map((sid) => (
+                  <option key={sid} value={sid}>
+                    {scenarioTitles[sid] || shortScenarioLabel(sid, undefined, locale)}
+                  </option>
+                ))}
+              </select>
+            </>
           )}
 
           {scenariosForModel.length >= 2 && (
@@ -784,7 +954,7 @@ export function AssumptionLabSurface({
               icon={<RiGitBranchLine className="size-3.5" />}
               onPress={() => setCompareMode(!compareMode)}
             >
-              情景对比
+              {tr('情景对比', 'Compare')}
             </Button>
           )}
         </div>
@@ -799,7 +969,7 @@ export function AssumptionLabSurface({
               setQualDialogOpen(true);
             }}
           >
-            新增定性骨架
+            {tr('新增定性骨架', 'Add Qualitative Node')}
           </Button>
 
           {hasDirtyOverrides && (
@@ -810,7 +980,7 @@ export function AssumptionLabSurface({
                 icon={<RiRestartLine className="size-3.5" />}
                 onPress={() => setOverrides({})}
               >
-                重置 ({Object.keys(overrides).length})
+                {tr(`重置 (${Object.keys(overrides).length})`, `Reset (${Object.keys(overrides).length})`)}
               </Button>
               <Button
                 variant="secondary"
@@ -818,7 +988,7 @@ export function AssumptionLabSurface({
                 loading={savingScenario}
                 onPress={handlePersistOverridesToScenario}
               >
-                保存到「{activeScenarioLabel}」
+                {tr(`保存到「${activeScenarioLabel}」`, `Save to "${activeScenarioLabel}"`)}
               </Button>
             </>
           )}
@@ -832,32 +1002,37 @@ export function AssumptionLabSurface({
               setPinOpen(true);
             }}
           >
-            保存快照
+            {tr('保存快照', 'Pin Snapshot')}
           </Button>
         </div>
       </div>
 
       {/* Non-blocking Pending Model Structural Revision Banner */}
       {pendingRevisions.length > 0 && (
-        <div className="shrink-0 px-7 pb-3">
+        <div className="shrink-0 px-6 pt-3 pb-1">
           {pendingRevisions.slice(0, 1).map((rev) => (
             <div
               key={`${rev.roundId}-${rev.itemId}`}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-accent-200 bg-accent-50/70 px-4 py-2.5 dark:border-accent-800/60 dark:bg-accent-950/40"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-accent-200/80 bg-accent-50/80 px-4 py-2.5 shadow-2xs dark:border-accent-800/60 dark:bg-accent-950/45"
             >
               <div className="flex min-w-0 items-center gap-2.5">
                 <RiGitBranchLine className="size-4 shrink-0 text-accent-600 dark:text-accent-400" />
                 <div className="min-w-0 text-body-2-regular text-text-primary">
-                  <span className="font-semibold">待审结构重构建议：</span>
+                  <span className="font-semibold">
+                    {tr('待审结构重构建议：', 'Pending Model Refactor: ')}
+                  </span>
                   <span className="text-text-secondary">
-                    探索回合「{rev.roundTitle}」提交了「{rev.itemTitle}」
+                    {tr(
+                      `探索回合「${rev.roundTitle}」提交了「${rev.itemTitle}」`,
+                      `Round "${rev.roundTitle}" proposed "${rev.itemTitle}"`,
+                    )}
                     {rev.changeSummary ? ` — ${rev.changeSummary}` : ''}
                   </span>
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 <Button variant="primary" size="xs" onPress={() => handleOpenPendingDiff(rev)}>
-                  查看沙盘结构与结果对比
+                  {tr('查看沙盘结构与结果对比', 'Preview Sandbox Diff')}
                 </Button>
                 {onOpenThread && (
                   <Button
@@ -865,7 +1040,7 @@ export function AssumptionLabSurface({
                     size="xs"
                     onPress={() => onOpenThread(rev.roundId, rev.itemId)}
                   >
-                    前往审阅
+                    {tr('前往审阅', 'Review')}
                   </Button>
                 )}
               </div>
@@ -875,22 +1050,23 @@ export function AssumptionLabSurface({
       )}
 
       {/* Main Split Stage */}
-      <div className="flex min-h-0 flex-1 gap-6 overflow-hidden px-7 pb-6">
+      <div className="flex min-h-0 flex-1 gap-5 overflow-hidden px-6 pt-3 pb-4">
         {/* Left: Live Assumptions + Belief Alerts + Qualitative Skeleton */}
-        <div className="w-[372px] shrink-0 overflow-y-auto rounded-3xl bg-background-secondary-default p-2.5">
-          <div className="flex items-center justify-between px-2.5 pt-1.5 pb-2.5">
-            <span className="text-caption-1-semibold text-text-secondary">
-              关键假设 ({assumptionList.length})
+        {!railCollapsed && (
+        <div className="studio-scroll w-[338px] shrink-0 overflow-y-auto rounded-2xl border border-[var(--border-card)] bg-[var(--bg-well)]/75 p-2.5">
+          <div className="flex items-center justify-between px-2 pt-1 pb-2.5">
+            <span className="text-[11px] font-semibold tracking-wider uppercase text-text-tertiary">
+              {tr(`关键假设 (${assumptionList.length})`, `Key Assumptions (${assumptionList.length})`)}
             </span>
             <div className="flex items-center gap-1.5">
               {highBeliefAlerts.length > 0 && (
                 <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10.5px] font-semibold text-amber-800 dark:bg-amber-950/80 dark:text-amber-300">
-                  {highBeliefAlerts.length} 项判断预警
+                  {tr(`${highBeliefAlerts.length} 项判断预警`, `${highBeliefAlerts.length} alerts`)}
                 </span>
               )}
               {snapshotsForModel.length > 0 && (
-                <span className="rounded-full bg-background-inner-default px-2 py-0.5 text-caption-2-medium text-text-tertiary shadow-2xs">
-                  快照 {snapshotsForModel.length}
+                <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-0.5 text-caption-2-medium text-text-tertiary">
+                  {tr(`快照 ${snapshotsForModel.length}`, `Snaps ${snapshotsForModel.length}`)}
                 </span>
               )}
             </div>
@@ -898,7 +1074,7 @@ export function AssumptionLabSurface({
 
           <div className="space-y-2.5">
             {runData?.narrative?.summary && (
-              <div className="rounded-2xl bg-background-inner-default px-4 py-3 shadow-card">
+              <div className="studio-card-hero px-3.5 py-3">
                 <div className="text-body-2-semibold text-text-primary">
                   {runData.narrative.title || activeScenarioLabel}
                 </div>
@@ -935,31 +1111,31 @@ export function AssumptionLabSurface({
                 <div
                   key={spec.id}
                   className={cx(
-                    'rounded-2xl bg-background-inner-default p-3.5 shadow-card transition-all duration-150',
+                    'studio-card p-3.5 transition-all duration-150',
                     isHighlighted
                       ? 'ring-2 ring-accent-500/70'
                       : highAlerts.length > 0
                         ? 'ring-1 ring-amber-400/70 dark:ring-amber-600/60'
-                        : isOverridden && 'ring-1 ring-accent-500/50',
+                        : isOverridden && 'ring-1 ring-accent-500/55',
                   )}
                 >
                   <div className="flex items-start justify-between gap-2.5">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="truncate text-body-2-semibold text-text-primary">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start gap-1">
+                        <span className="line-clamp-2 text-[13px] font-semibold leading-snug text-text-primary">
                           {spec.label}
                         </span>
                         {hasNote && (
                           <TooltipTrigger delay={120}>
                             <AriaButton
-                              aria-label={`查看 ${spec.label} 依据与风险说明`}
+                              aria-label={tr(`查看 ${spec.label} 依据与风险说明`, `Inspect rationale & falsifier for ${spec.label}`)}
                               onPress={() =>
                                 setExpandedNotes((prev) => ({
                                   ...prev,
                                   [spec.id]: !prev[spec.id],
                                 }))
                               }
-                              className="inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-foreground-icon-tertiary transition-colors hover:bg-background-secondary-default hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:outline-none"
+                              className="inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-foreground-icon-tertiary transition-colors hover:bg-[var(--bg-well)] hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:outline-none"
                             >
                               <RiInformationLine className="size-3.5" />
                             </AriaButton>
@@ -968,7 +1144,8 @@ export function AssumptionLabSurface({
                                 {spec.rationale && <div>{spec.rationale}</div>}
                                 {spec.falsifier && (
                                   <div className="text-text-secondary">
-                                    跟踪风险：{spec.falsifier}
+                                    {tr('跟踪风险：', 'Falsifier: ')}
+                                    {spec.falsifier}
                                   </div>
                                 )}
                               </div>
@@ -977,55 +1154,59 @@ export function AssumptionLabSurface({
                         )}
                       </div>
 
-                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-caption-2-regular text-text-tertiary">
-                        <span
-                          className="size-1.5 rounded-full"
-                          style={{ backgroundColor: badge.dotColor }}
-                        />
-                        <span>{badge.label}</span>
-                        {unitHint && <span>· {unitHint}</span>}
-                        {isFragile && (
-                          <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-medium leading-none text-red-700 ring-1 ring-red-200/80 dark:bg-red-950/70 dark:text-red-200 dark:ring-red-800/70">
-                            优先核验
-                          </span>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => setEditingAssumption(spec)}
-                          title="编辑假设逻辑、证伪条件与绑定判断"
-                          className="ms-0.5 inline-flex cursor-pointer items-center text-text-tertiary transition-colors hover:text-text-primary"
-                        >
-                          <RiEditLine className="size-3.5" />
-                        </button>
-                        {onPinToFocus && (
+                      <div className="mt-1.5 flex items-center justify-between gap-2 text-caption-2-regular text-text-tertiary">
+                        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                          <span
+                            className="size-1.5 shrink-0 rounded-full"
+                            style={{ backgroundColor: badge.dotColor }}
+                          />
+                          <span className="truncate">{badge.label}</span>
+                          {unitHint && <span className="shrink-0">· {unitHint}</span>}
+                          {isFragile && (
+                            <span className="shrink-0 rounded-full bg-red-50 px-1.5 py-0.5 text-[10px] font-medium leading-none text-red-700 ring-1 ring-red-200/80 dark:bg-red-950/70 dark:text-red-200 dark:ring-red-800/70">
+                              {tr('优先核验', 'Verify First')}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5">
                           <button
                             type="button"
-                            onClick={() =>
-                              onPinToFocus(assumptionUri, spec.label, spec.rationale || undefined)
-                            }
-                            title="将此假设加入协同焦点"
-                            className="inline-flex cursor-pointer items-center text-text-tertiary transition-colors hover:text-accent-600 dark:hover:text-accent-400"
-                          >
-                            <RiCrosshair2Line className="size-3.5" />
-                          </button>
-                        )}
-                        {onAnnotateTarget && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onAnnotateTarget(assumptionUri, spec.label, spec.rationale || undefined)
-                            }
-                            title="针对此假设写页边批注"
+                            onClick={() => setEditingAssumption(spec)}
+                            title={tr('编辑假设逻辑、证伪条件与绑定判断', 'Edit assumption logic, falsifier & linked beliefs')}
                             className="inline-flex cursor-pointer items-center text-text-tertiary transition-colors hover:text-text-primary"
                           >
-                            <RiChatQuoteLine className="size-3.5" />
+                            <RiEditLine className="size-3.5" />
                           </button>
-                        )}
+                          {onPinToFocus && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onPinToFocus(assumptionUri, spec.label, spec.rationale || undefined)
+                              }
+                              title={tr('将此假设加入协同焦点', 'Pin assumption to Live Focus')}
+                              className="inline-flex cursor-pointer items-center text-text-tertiary transition-colors hover:text-accent-600 dark:hover:text-accent-400"
+                            >
+                              <RiCrosshair2Line className="size-3.5" />
+                            </button>
+                          )}
+                          {onAnnotateTarget && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onAnnotateTarget(assumptionUri, spec.label, spec.rationale || undefined)
+                              }
+                              title={tr('针对此假设写页边批注', 'Add margin note on this assumption')}
+                              className="inline-flex cursor-pointer items-center text-text-tertiary transition-colors hover:text-text-primary"
+                            >
+                              <RiChatQuoteLine className="size-3.5" />
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
 
                     <NumberInputField
-                      ariaLabel={`${spec.label} 数值`}
+                      ariaLabel={`${spec.label} ${tr('数值', 'value')}`}
                       value={currentVal}
                       min={min}
                       max={max}
@@ -1042,7 +1223,7 @@ export function AssumptionLabSurface({
                         const beliefTitle =
                           alert.latest_belief_title ||
                           beliefsById.get(alert.belief_id)?.title ||
-                          '关联认知判断';
+                          tr('关联认知判断', 'Linked Belief');
                         return (
                           <button
                             key={`${alert.belief_id}-${idx}`}
@@ -1060,8 +1241,8 @@ export function AssumptionLabSurface({
                             <RiAlertLine className="size-3.5 shrink-0" />
                             <span className="truncate">
                               {alert.code === 'belief_superseded'
-                                ? `前提已修订 → 查看新版「${beliefTitle}」`
-                                : `关联判断存疑：「${beliefTitle}」`}
+                                ? tr(`前提已修订 → 查看新版「${beliefTitle}」`, `Premise revised → "${beliefTitle}"`)
+                                : tr(`关联判断存疑：「${beliefTitle}」`, `Linked belief contested: "${beliefTitle}"`)}
                             </span>
                           </button>
                         );
@@ -1082,7 +1263,7 @@ export function AssumptionLabSurface({
                             className="inline-flex max-w-full cursor-pointer items-center gap-1 rounded-full bg-background-secondary-default px-2 py-0.5 text-[10.5px] text-text-secondary transition-colors hover:text-accent-600"
                           >
                             <RiLinksLine className="size-2.5 shrink-0" />
-                            <span className="truncate">{b?.title || '关联判断'}</span>
+                            <span className="truncate">{b?.title || tr('关联判断', 'Linked Belief')}</span>
                           </button>
                         );
                       })}
@@ -1111,14 +1292,16 @@ export function AssumptionLabSurface({
                       {spec.rationale && <p>{spec.rationale}</p>}
                       {spec.mechanism && (
                         <p className="text-caption-2-regular">
-                          <span className="font-semibold text-text-primary">因果机制：</span>
+                          <span className="font-semibold text-text-primary">
+                            {tr('因果机制：', 'Mechanism: ')}
+                          </span>
                           {spec.mechanism}
                         </p>
                       )}
                       {spec.falsifier && (
                         <p className="text-caption-2-regular text-text-tertiary">
                           <span className="font-semibold text-indigo-600 dark:text-indigo-400">
-                            风险与证伪：
+                            {tr('风险与证伪：', 'Falsifier: ')}
                           </span>
                           {spec.falsifier}
                         </p>
@@ -1135,7 +1318,7 @@ export function AssumptionLabSurface({
                                 className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-background-inner-default px-2 py-0.5 text-[10.5px] font-medium text-accent-700 hover:underline dark:text-accent-300"
                               >
                                 <RiFileTextLine className="size-3" />
-                                <span>查看依据原文</span>
+                                <span>{tr('查看依据原文', 'Inspect Source')}</span>
                               </button>
                             );
                           })}
@@ -1151,7 +1334,7 @@ export function AssumptionLabSurface({
             <div className="pt-2">
               <div className="flex items-center justify-between px-2 pb-1.5">
                 <span className="text-caption-1-semibold text-text-secondary">
-                  定性因果骨架 ({qualitativeNodes.length})
+                  {tr(`定性因果骨架 (${qualitativeNodes.length})`, `Qualitative Skeleton (${qualitativeNodes.length})`)}
                 </span>
                 <button
                   type="button"
@@ -1162,13 +1345,16 @@ export function AssumptionLabSurface({
                   className="inline-flex cursor-pointer items-center gap-0.5 rounded-lg px-1.5 py-0.5 text-[11px] font-medium text-violet-700 transition-colors hover:bg-violet-100/70 dark:text-violet-300 dark:hover:bg-violet-950/60"
                 >
                   <RiAddLine className="size-3.5" />
-                  <span>新增</span>
+                  <span>{tr('新增', 'Add')}</span>
                 </button>
               </div>
 
               {qualitativeNodes.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-border-card-default px-3.5 py-3 text-caption-2-regular leading-relaxed text-text-tertiary">
-                  尚未添加定性骨架。研究早期可先放入尚未量化的竞争约束或行业变量，不影响数值推演。
+                  {tr(
+                    '尚未添加定性骨架。研究早期可先放入尚未量化的竞争约束或行业变量，不影响数值推演。',
+                    'No qualitative nodes yet. Map unquantified competitive constraints or structural risks without blocking numeric solve.',
+                  )}
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -1193,13 +1379,14 @@ export function AssumptionLabSurface({
                           )}
                           {qNode.open_question && (
                             <p className="mt-1 text-[11px] text-violet-700 dark:text-violet-300">
-                              待量化：{qNode.open_question}
+                              {tr('待量化：', 'Open: ')}
+                              {qNode.open_question}
                             </p>
                           )}
                         </div>
                         <button
                           type="button"
-                          aria-label={`编辑定性骨架 ${qNode.label || qNode.id}`}
+                          aria-label={tr(`编辑定性骨架 ${qNode.label || qNode.id}`, `Edit qualitative node ${qNode.label || qNode.id}`)}
                           onClick={(e) => {
                             e.stopPropagation();
                             setEditingQualNode(qNode);
@@ -1217,14 +1404,31 @@ export function AssumptionLabSurface({
             </div>
           </div>
         </div>
+        )}
 
         {/* Right: KPI Sparklines + Causal Mechanism Graph + Single-Factor Range Impact + Charts + Summary Table */}
-        <div className="@container min-w-0 flex-1 space-y-5 overflow-y-auto pe-1 pb-6">
+        <div className="studio-scroll @container min-w-0 flex-1 space-y-5 overflow-y-auto pe-1 pb-6">
           {heroEntry && (
             <div className="grid grid-cols-1 gap-3.5 @[820px]:grid-cols-12">
               {(() => {
                 const [, heroOut] = heroEntry;
                 const summary = readMetricSummary(heroOut);
+                const baseStop = heroSpectrum?.[0];
+                const baseCaseStop =
+                  heroSpectrum?.find((s) => s.id === 'base' || /base|基准/i.test(s.label)) ?? baseStop;
+                let heroDeltaText = summary.deltaText || activeScenarioLabel;
+                let heroDeltaPos = summary.deltaPositive;
+                if (
+                  !summary.deltaText &&
+                  typeof summary.val === 'number' &&
+                  baseCaseStop &&
+                  Math.abs(summary.val - baseCaseStop.value) > 1e-6 &&
+                  baseCaseStop.value !== 0
+                ) {
+                  const pct = ((summary.val - baseCaseStop.value) / Math.abs(baseCaseStop.value)) * 100;
+                  heroDeltaPos = pct >= 0;
+                  heroDeltaText = `${tr('较基准 ', 'vs Base ')}${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%`;
+                }
                 return (
                   <div className="@[820px]:col-span-5">
                     <SparklineCard
@@ -1237,8 +1441,10 @@ export function AssumptionLabSurface({
                         scale: heroOut.scale,
                         compact: heroOut.scale === 1,
                       })}
-                      deltaText={summary.deltaText || activeScenarioLabel}
-                      deltaPositive={summary.deltaPositive}
+                      currentValue={summary.val}
+                      scenarioSpectrum={heroSpectrum}
+                      deltaText={heroDeltaText}
+                      deltaPositive={heroDeltaPos}
                       trendValues={summary.trend}
                     />
                   </div>
@@ -1318,21 +1524,21 @@ export function AssumptionLabSurface({
           {/* Side-by-Side Scenario Comparison Matrix */}
           {compareMode && compareData && (
             <ChartCard
-              title="多情景对比"
-              subtitle="对比不同情景假设下的关键假设与核心产出差异"
+              title={tr('多情景对比', 'Scenario Comparison')}
+              subtitle={tr('对比不同情景假设下的关键假设与核心产出差异', 'Side-by-side assumption and output deltas across scenarios')}
               exportSlug={`${projectSlug}-${modelId}-compare`}
             >
               <div className="studio-table-region">
                 <table className="studio-table">
                   <thead>
                     <tr>
-                      <th>指标 / 假设</th>
+                      <th>{tr('指标 / 假设', 'Metric / Driver')}</th>
                       {compareData.scenarios.map((sc, i) => (
                         <th key={i} data-numeric="true">
                           {sc.label}
                         </th>
                       ))}
-                      <th data-numeric="true">较基准差额</th>
+                      <th data-numeric="true">{tr('较基准差额', 'Δ vs Base')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1405,15 +1611,15 @@ export function AssumptionLabSurface({
           {/* Primary Trajectory Chart */}
           {periods.length > 0 && primaryChartSeries.length > 0 && (
             <ChartCard
-              title="核心财务预测"
-              subtitle={`${activeScenarioLabel}${hasDirtyOverrides ? ' · 已调整参数' : ''}`}
+              title={tr('核心财务预测', 'Core Financial Trajectory')}
+              subtitle={`${activeScenarioLabel}${hasDirtyOverrides ? tr(' · 已调整参数', ' · Modified') : ''}`}
               unitLabel={scaleSuffix(
                 primaryChartOutputs[0]?.[1].scale,
                 primaryChartOutputs[0]?.[1].currency,
                 primaryChartOutputs[0]?.[1].unit,
               )}
               hasForecastSplit={Boolean(actualThrough)}
-              badge={hasDirtyOverrides ? { label: '参数未保存', tone: 'pinned' } : undefined}
+              badge={hasDirtyOverrides ? { label: tr('参数未保存', 'Unsaved Overrides'), tone: 'pinned' } : undefined}
               exportSlug={`${projectSlug}-${modelId}-trajectory`}
             >
               <SeriesBarLineChart
@@ -1443,9 +1649,9 @@ export function AssumptionLabSurface({
             return (
               <ChartCard
                 key={nodeId}
-                title={String(viewSpec?.title || `${nodeOut?.label || nodeId} 构成拆解`)}
+                title={String(viewSpec?.title || `${nodeOut?.label || nodeId} ${tr('构成拆解', 'Bridge')}`)}
                 subtitle={String(
-                  viewSpec?.subtitle || (periodBridge.period_id ? `期间：${periodBridge.period_id}` : ''),
+                  viewSpec?.subtitle || (periodBridge.period_id ? `${tr('期间：', 'Period: ')}${periodBridge.period_id}` : ''),
                 )}
                 unitLabel={scaleSuffix(nodeOut?.scale, nodeOut?.currency, nodeOut?.unit)}
                 exportSlug={`${projectSlug}-${nodeId}-bridge`}
@@ -1455,7 +1661,7 @@ export function AssumptionLabSurface({
                   end={periodBridge.end}
                   steps={periodBridge.steps}
                   termLabels={termLabels}
-                  endLabel={nodeOut?.label || '合计'}
+                  endLabel={nodeOut?.label || tr('合计', 'Total')}
                   isAdditiveFromZero={(periodBridge.kind ?? bridge.kind) === 'sum'}
                   unit={nodeOut?.unit}
                   currency={nodeOut?.currency}
@@ -1470,9 +1676,9 @@ export function AssumptionLabSurface({
             <ChartCard
               title={String(
                 runData.views.find((v) => (v.chart_type || v.type) === 'sensitivity_heatmap')?.title ||
-                  '敏感性分析',
+                  tr('敏感性分析', '2D Sensitivity Matrix'),
               )}
-              subtitle={`目标指标：${runData.outputs[runData.sensitivity.node_id]?.label || runData.sensitivity.node_id}${
+              subtitle={`${tr('目标指标：', 'Target: ')}${runData.outputs[runData.sensitivity.node_id]?.label || runData.sensitivity.node_id}${
                 runData.sensitivity.period_id ? ` (${runData.sensitivity.period_id})` : ''
               }`}
               unitLabel={scaleSuffix(
@@ -1504,10 +1710,10 @@ export function AssumptionLabSurface({
           )}
 
           {/* Clean Financial Summary Table */}
-          <section className="rounded-3xl bg-background-secondary-default p-2">
-            <div className="flex items-center justify-between px-3.5 pt-2.5 pb-3">
+          <section className="studio-card overflow-hidden">
+            <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-5 py-3.5">
               <h3 className="text-headline-semibold text-text-primary">
-                预测明细表
+                {tr('预测明细表', 'Projection Schedule')}
               </h3>
               <Button
                 variant="secondary"
@@ -1515,17 +1721,17 @@ export function AssumptionLabSurface({
                 icon={<RiCodeSSlashLine className="size-3.5" />}
                 onPress={() => setShowFormulas(!showFormulas)}
               >
-                {showFormulas ? '隐藏公式' : '查看公式'}
+                {showFormulas ? tr('隐藏公式', 'Hide Formulas') : tr('查看公式', 'Show Formulas')}
               </Button>
             </div>
 
-            <div className="rounded-2xl bg-background-inner-default p-3 shadow-card">
+            <div className="p-4">
               <div className="studio-table-region">
                 <table className="studio-table">
                   <thead>
                     <tr>
-                      <th>指标</th>
-                      {showFormulas && <th>计算公式</th>}
+                      <th>{tr('指标', 'Line Item')}</th>
+                      {showFormulas && <th>{tr('计算公式', 'Formula')}</th>}
                       {periods.length > 0 ? (
                         periods.map((p) => (
                           <th key={p} data-numeric="true">
@@ -1533,7 +1739,7 @@ export function AssumptionLabSurface({
                           </th>
                         ))
                       ) : (
-                        <th data-numeric="true">测算值</th>
+                        <th data-numeric="true">{tr('测算值', 'Value')}</th>
                       )}
                     </tr>
                   </thead>
@@ -1550,7 +1756,7 @@ export function AssumptionLabSurface({
                         </th>
                         {showFormulas && (
                           <td className="max-w-[340px] truncate font-mono text-[11.5px] text-text-secondary">
-                            {summarizeFormulaSpec(runData?.formulas[id])}
+                            {summarizeFormulaSpec(runData?.formulas[id], locale)}
                           </td>
                         )}
                         {periods.length > 0 ? (
@@ -1594,13 +1800,16 @@ export function AssumptionLabSurface({
       <StudioDialog
         open={pinOpen}
         onClose={() => setPinOpen(false)}
-        title="保存结果快照"
-        subtitle="保存当前假设与计算结果，便于在研究文稿中稳定引用"
+        title={tr('保存结果快照', 'Pin Model Snapshot')}
+        subtitle={tr(
+          '保存当前假设与计算结果，便于在研究文稿中稳定引用',
+          'Freeze current assumptions and outputs for stable citation inside memos',
+        )}
       >
         <div className="space-y-4">
           <div>
             <label className="block text-caption-1-medium text-text-secondary">
-              快照名称
+              {tr('快照名称', 'Snapshot ID')}
             </label>
             <input
               type="text"
@@ -1611,7 +1820,7 @@ export function AssumptionLabSurface({
           </div>
           {snapshotId && (
             <div className="rounded-xl bg-background-secondary-default p-3 font-mono text-[11.5px] text-text-secondary">
-              文稿内嵌引用代码：
+              {tr('文稿内嵌引用代码：', 'Memo embed directive:')}
               <div className="mt-1 select-all text-accent-600 dark:text-accent-400">
                 {`::model-view{ref="snap:${modelId}/${snapshotId}#${heroEntry?.[0] || 'output'}"}`}
               </div>
@@ -1619,49 +1828,61 @@ export function AssumptionLabSurface({
           )}
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="ghost" onPress={() => setPinOpen(false)}>
-              取消
+              {tr('取消', 'Cancel')}
             </Button>
             <Button variant="primary" onPress={handlePinSnapshot}>
-              确认保存
+              {tr('确认保存', 'Pin Snapshot')}
             </Button>
           </div>
         </div>
       </StudioDialog>
 
       {/* Inline Assumption Logic & Belief Binding Editor */}
-      <AssumptionEditorDialog
-        open={Boolean(editingAssumption)}
-        spec={editingAssumption}
-        beliefs={beliefs}
-        saving={savingModelMeta}
-        onClose={() => setEditingAssumption(null)}
-        onSave={handleSaveAssumptionMeta}
-      />
+      {editingAssumption && (
+        <Suspense fallback={null}>
+          <AssumptionEditorDialog
+            open={Boolean(editingAssumption)}
+            spec={editingAssumption}
+            beliefs={beliefs}
+            saving={savingModelMeta}
+            onClose={() => setEditingAssumption(null)}
+            onSave={handleSaveAssumptionMeta}
+          />
+        </Suspense>
+      )}
 
       {/* Qualitative Skeleton Node Editor */}
-      <QualitativeNodeDialog
-        open={qualDialogOpen}
-        editingNode={editingQualNode}
-        availableUpstream={availableUpstream}
-        availableAffects={availableAffects}
-        beliefs={beliefs}
-        saving={savingModelMeta}
-        onClose={() => {
-          setQualDialogOpen(false);
-          setEditingQualNode(null);
-        }}
-        onSave={handleSaveQualitativeNode}
-        onDelete={handleDeleteQualitativeNode}
-      />
+      {qualDialogOpen && (
+        <Suspense fallback={null}>
+          <QualitativeNodeDialog
+            open={qualDialogOpen}
+            editingNode={editingQualNode}
+            availableUpstream={availableUpstream}
+            availableAffects={availableAffects}
+            beliefs={beliefs}
+            saving={savingModelMeta}
+            onClose={() => {
+              setQualDialogOpen(false);
+              setEditingQualNode(null);
+            }}
+            onSave={handleSaveQualitativeNode}
+            onDelete={handleDeleteQualitativeNode}
+          />
+        </Suspense>
+      )}
 
       {/* Pending Model Revision Sandbox Diff Modal */}
       <StudioDialog
         open={Boolean(activeDiffTarget)}
         onClose={() => setActiveDiffTarget(null)}
-        title={activeDiffTarget ? `模型结构重构沙盘对比 · ${activeDiffTarget.itemTitle}` : '模型结构重构对比'}
+        title={
+          activeDiffTarget
+            ? `${tr('模型结构重构沙盘对比', 'Sandbox Model Diff')} · ${activeDiffTarget.itemTitle}`
+            : tr('模型结构重构对比', 'Sandbox Model Diff')
+        }
         subtitle={
           activeDiffTarget
-            ? `来自探索回合「${activeDiffTarget.roundTitle}」`
+            ? tr(`来自探索回合「${activeDiffTarget.roundTitle}」`, `From exploration round "${activeDiffTarget.roundTitle}"`)
             : undefined
         }
         widthClass="max-w-4xl"
@@ -1669,23 +1890,29 @@ export function AssumptionLabSurface({
         <div className="max-h-[72vh] space-y-4 overflow-y-auto pe-1">
           {diffLoading ? (
             <div className="py-10 text-center text-body-2-regular text-text-tertiary">
-              正在同一份底表数据上对比重构前后的因果结构与核心产出…
+              {tr(
+                '正在同一份底表数据上对比重构前后的因果结构与核心产出…',
+                'Solving baseline and candidate structures on the same data snapshot…',
+              )}
             </div>
           ) : diffError ? (
             <div className="rounded-xl border border-rose-200 bg-rose-50/70 px-4 py-3 text-body-2-regular text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
-              沙盘对比失败：{diffError}
+              {tr('沙盘对比失败：', 'Sandbox diff failed: ')}
+              {diffError}
             </div>
           ) : diffResult ? (
-            <ModelDiffPanel
-              diff={diffResult}
-              changeSummary={activeDiffTarget?.changeSummary}
-              labelMap={termLabels}
-            />
+            <Suspense fallback={null}>
+              <ModelDiffPanel
+                diff={diffResult}
+                changeSummary={activeDiffTarget?.changeSummary}
+                labelMap={termLabels}
+              />
+            </Suspense>
           ) : null}
 
           <div className="flex justify-end gap-2 border-t border-separator-border/60 pt-3">
             <Button variant="ghost" onPress={() => setActiveDiffTarget(null)}>
-              关闭预览
+              {tr('关闭预览', 'Close')}
             </Button>
             {activeDiffTarget && onOpenThread && (
               <Button
@@ -1696,7 +1923,7 @@ export function AssumptionLabSurface({
                   onOpenThread(target.roundId, target.itemId);
                 }}
               >
-                前往探索回合接受或反驳
+                {tr('前往探索回合接受或反驳', 'Open Round to Adopt or Rebut')}
               </Button>
             )}
           </div>

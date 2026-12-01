@@ -4,9 +4,10 @@ import hashlib
 import json
 import os
 import re
+import threading
 import time
-from contextlib import contextmanager
-from datetime import UTC, datetime
+from contextlib import contextmanager, suppress
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 from uuid import uuid4
@@ -16,6 +17,8 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 DEFAULT_ROOT = "D:/Research_Cache"
+SAFE_KEY_RE = re.compile(r"[A-Za-z0-9_.-]{1,180}")
+_duckdb_local = threading.local()
 TIME_FIELDS = {
     "bars": "session_date",
     "actions": "ex_date",
@@ -60,9 +63,17 @@ def now() -> str:
 
 
 def safe_key(value: str) -> str:
-    if not re.fullmatch(r"[A-Za-z0-9_.-]{1,180}", value) or value in {".", ".."}:
+    if not SAFE_KEY_RE.fullmatch(value) or value in {".", ".."}:
         raise ValueError("invalid_storage_key")
     return value
+
+
+def _parquet_connection():
+    connection = getattr(_duckdb_local, "connection", None)
+    if connection is None:
+        connection = duckdb.connect(":memory:", config={"threads": 1})
+        _duckdb_local.connection = connection
+    return connection
 
 
 def _parquet_cell(value):
@@ -148,10 +159,11 @@ class Cache:
         paths = [str(self.market / shard["path"]) for shard in manifest.get("partitions", [])]
         if not paths:
             return []
-        with duckdb.connect(":memory:", config={"threads": 2}) as connection:
-            cursor = connection.execute("SELECT * FROM read_parquet(?, union_by_name=true)", [paths])
-            columns = [column[0] for column in cursor.description]
-            return [dict(zip(columns, row, strict=True)) for row in cursor.fetchall()]
+        cursor = _parquet_connection().execute(
+            "SELECT * FROM read_parquet(?, union_by_name=true)", [paths]
+        )
+        columns = [column[0] for column in cursor.description]
+        return [dict(zip(columns, row, strict=True)) for row in cursor.fetchall()]
 
     def update(
         self,
@@ -246,10 +258,8 @@ class Cache:
                 shard_dir = (self.market / partitions[0]["path"]).parent
                 for candidate in shard_dir.glob("*.parquet"):
                     if candidate.name not in keep_names:
-                        try:
+                        with suppress(OSError):
                             candidate.unlink(missing_ok=True)
-                        except OSError:
-                            pass
             return result
 
     def put_document(self, data: bytes, extension: str) -> dict:
@@ -261,8 +271,6 @@ class Cache:
 
 
 def merge_windows(windows):
-    from datetime import date, timedelta
-
     result = []
     for start, end in sorted(windows):
         if result and (date.fromisoformat(start) - date.fromisoformat(result[-1][1])) <= timedelta(days=1):

@@ -1,6 +1,6 @@
 # Research Studio 冻结技术架构与协议契约
 
-> 本文档融合了初始重构蓝图及 `gpt-6.2-astra (max)` 审阅中经校准采纳的核心工程改进，作为 Stage 1–3 前后端与 CLI 的唯一共同契约。
+> 本文档定义了 Research Studio 核心工程架构与数据协议，作为 Stage 1–3 前后端与 CLI 的唯一共同契约。
 
 ---
 
@@ -22,7 +22,7 @@
 
 ### 明确剔除的过度工程（严禁自行加戏）
 1. **不自建跨文件 WAL 重做事务引擎（`txn_pending` 状态机）**：单人本地文本仓直接靠项目旁路锁 + 原子替换 + Git 版本控制保证安全，不造数据库级崩溃重放器。
-2. **不保留旧版上千项后台订阅轮询状态机**：数据底座全面采用**按需拉取（`query` 读本地缓存，`fetch` 显式联网补齐）+ 轻量关注池批量同步（`sync`）**；为兼容 `D:\AI_Skills\financial-data-router`，保留其 CLI 调用方式与核心 `catalog / query / fetch / metric` 语义，淘汰常驻后台调度包袱。
+2. **不保留旧版上千项后台订阅轮询状态机**：数据底座全面采用**按需拉取（`query` 读本地缓存，`fetch` 显式联网补齐）+ 轻量关注池批量同步（`sync`）**，保留清晰的 CLI 调用方式与核心 `catalog / query / fetch / metric` 语义，淘汰常驻后台调度包袱。
 3. **个人自用保留 `Tiingo` 免费档接入**：`personal_free` 策略支持接入用户自备的 `TIINGO_API_KEY`（30 年美股日线与拆合股）与 `FINNHUB_API_KEY`，无 Key 时自动无缝降级到免 Key 源（`SEC EDGAR` + `Stooq / 东财美股 / yfinance`）；公开演示策略 `free_demo` 可隔离个人 Key 缓存。
 4. **JSON 数值保持标准数字类型**：API 输出数值使用标准 JSON `number`（配合列级 `unit / currency / scale` 元数据），内部关键金额加总使用高精度计算，不把所有数字序列化成字符串给前端制造解析负担。
 

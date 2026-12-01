@@ -1,9 +1,9 @@
 # Stage B Architecture Contract: Operating Mechanism Graph, Live Assumptions & Model Structural Evolution
 
-> **Status**: v1.1 Frozen Contract (Post `Codex Astra max` Review & Calibration)  
+> **Status**: v1.1 Frozen Contract  
 > **Branch**: `feat/stage4b-mechanism-models`  
 > **Prerequisite**: Stage A merged locally into `main` (`4be1cf1`)  
-> **Scope**: Backend modeling engine (`packages/studio-core`), Threads/Proposals (`propose_model_revision`), MCP/CLI/HTTP surfaces, OpenAPI spec, Skill guidance, and Stage B frontend (`apps/studio-web` · Antigravity).
+> **Scope**: Backend modeling engine (`packages/studio-core`), Threads/Proposals (`propose_model_revision`), MCP/CLI/HTTP surfaces, OpenAPI spec, Skill guidance, and Stage B frontend (`apps/studio-web`).
 
 ---
 
@@ -300,9 +300,9 @@ Added to `ProposalOp` in `contracts.py` and `_accept()` in `threads.py`:
 
 ---
 
-## 6. Stage B Frontend Scope (`apps/studio-web` · Antigravity Owned)
+## 6. Stage B Frontend Scope (`apps/studio-web`)
 
-Implemented by Antigravity after Stage B backend passes Code Review & full test suite:
+Key Stage B UI surfaces delivered on top of the validated backend contract:
 1. **「机制与模型」(`AssumptionLabSurface.tsx`)**:
    - Interactive **Causal Mechanism Graph** (auto-layered BoardUI SVG + cards, hiding `hidden: true` helper nodes by default, showing dashed qualitative edges and lagged indicators; clicking a node highlights upstream/downstream links, inspects its branch formulas / qualitative mechanism, and offers「加入焦点」/「质疑此机制」).
    - **Live Assumption Cards**: Surface `belief_alerts` (amber/rose clickable `rs://` links to contested/superseded beliefs), **「单因素区间影响」** (Tornado panel + Fragile High-Impact badge + one-click「核验此假设」), lightweight inline editor for assumption metadata (`rationale`, `falsifier`, `stance_kind`, `mechanism`, `belief_refs`, `range_hint`), and「+ 新增定性骨架节点」modal/drawer (saved via optimistic `ETag` `PUT`).

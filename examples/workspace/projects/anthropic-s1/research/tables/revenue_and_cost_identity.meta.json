@@ -1,0 +1,37 @@
+{
+  "table_id": "revenue_and_cost_identity",
+  "title": "Form 424B4 Revenue Streams, Note 8 Functional Expenses & Commitment Reconciliation",
+  "source_note": "Reconciles 9M 2026 ($33.242B revenue, $34.502B OpEx) and implied Q3 2026 functional slices from SEC Form 424B4 so product cross-cuts and natural vs. functional expenses are never double-counted.",
+  "source_refs": [
+    "sec_424b4_20261119#rev_disagg_and_rpo",
+    "sec_424b4_20261119#note8_functional_9m",
+    "sec_424b4_20261119#commitments_901b"
+  ],
+  "columns": [
+    {
+      "col_id": "slice_type",
+      "label": "Accounting Dimension",
+      "dtype": "str"
+    },
+    {
+      "col_id": "line_item",
+      "label": "Line Item",
+      "dtype": "str"
+    },
+    {
+      "col_id": "amount_9m_26_b",
+      "label": "9M 2026",
+      "dtype": "str"
+    },
+    {
+      "col_id": "implied_q3_26_b",
+      "label": "Q3 2026 / Schedule",
+      "dtype": "str"
+    },
+    {
+      "col_id": "economic_identity_and_caution",
+      "label": "Operating Mechanism & Modeling Guardrail",
+      "dtype": "str"
+    }
+  ]
+}

@@ -3,11 +3,21 @@
 import json
 import re
 from datetime import date, timedelta
+from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel, Field
 from pypinyin import lazy_pinyin
+
+_CN_PATTERNS = (
+    re.compile(r"(?:CN\.)?(SH|SZ|BJ)\.?(\d{6})"),
+    re.compile(r"(\d{6})\.(SH|SZ|BJ)"),
+)
+_CN_DIGITS_RE = re.compile(r"\d{6}")
+_HK_RE = re.compile(r"(?:HK\.?)?(\d{1,5})(?:\.HK)?")
+_US_RE = re.compile(r"[A-Z][A-Z0-9]{0,9}(?:[.-][A-Z0-9]{1,4})?")
+_DISK_INSTRUMENTS_CACHE: dict[Path, tuple[tuple[int, int], tuple["Instrument", ...]]] = {}
 
 
 class Alias(BaseModel):
@@ -58,64 +68,99 @@ def _instrument(market, exchange, code, **attrs):
     )
 
 
-def _builtins():
+@lru_cache(maxsize=1)
+def _builtins() -> tuple[Instrument, ...]:
     mapping = json.loads(Path(__file__).with_name("bse_codes.json").read_text(encoding="utf-8"))
     effective = date.fromisoformat(mapping["effective"])
-    yield from (
+    return (
+        *(
+            _instrument(
+                "CN",
+                "BJ",
+                row["new"],
+                name=row["name"],
+                vendor_aliases=[
+                    Alias(
+                        code=row["old"],
+                        valid_from=date.fromisoformat(row["listed"]),
+                        valid_to=effective - timedelta(days=1),
+                    ),
+                    Alias(code=row["new"], valid_from=effective),
+                ],
+            )
+            for row in mapping["codes"]
+        ),
+        _instrument("CN", "SH", "688008", name="澜起科技", names=["Montage Technology"]),
+        _instrument("CN", "SZ", "300442", name="润泽科技"),
+        _instrument("US", "NASDAQ", "NVDA", name="NVIDIA", names=["英伟达"], sec_cik="0001045810"),
+        _instrument("HK", "HKEX", "00700", name="腾讯控股", names=["Tencent", "騰訊控股"]),
         _instrument(
-            "CN",
-            "BJ",
-            row["new"],
-            name=row["name"],
-            vendor_aliases=[
-                Alias(
-                    code=row["old"],
-                    valid_from=date.fromisoformat(row["listed"]),
-                    valid_to=effective - timedelta(days=1),
-                ),
-                Alias(code=row["new"], valid_from=effective),
-            ],
-        )
-        for row in mapping["codes"]
+            "HK", "HKEX", "80700", issuer_id="HK.00700", name="腾讯控股人民币柜台", trading_currency="CNY"
+        ),
+        _instrument("HK", "HKEX", "00016", name="新鸿基地产", names=["Sun Hung Kai Properties"]),
+        _instrument("HK", "HKEX", "00823", name="领展房产基金", names=["Link REIT", "領展房產基金"]),
     )
-    yield _instrument("CN", "SH", "688008", name="澜起科技", names=["Montage Technology"])
-    yield _instrument("CN", "SZ", "300442", name="润泽科技")
-    yield _instrument("US", "NASDAQ", "NVDA", name="NVIDIA", names=["英伟达"], sec_cik="0001045810")
-    yield _instrument("HK", "HKEX", "00700", name="腾讯控股", names=["Tencent", "騰訊控股"])
-    yield _instrument(
-        "HK", "HKEX", "80700", issuer_id="HK.00700", name="腾讯控股人民币柜台", trading_currency="CNY"
-    )
-    yield _instrument("HK", "HKEX", "00016", name="新鸿基地产", names=["Sun Hung Kai Properties"])
-    yield _instrument("HK", "HKEX", "00823", name="领展房产基金", names=["Link REIT", "領展房產基金"])
 
 
 def _parse(value: str) -> Instrument:
     value = value.strip().upper().replace(":", ".")
-    for pattern in (r"(?:CN\.)?(SH|SZ|BJ)\.?(\d{6})", r"(\d{6})\.(SH|SZ|BJ)"):
-        match = re.fullmatch(pattern, value)
+    for pattern in _CN_PATTERNS:
+        match = pattern.fullmatch(value)
         if match:
             left, right = match.groups()
             exchange, code = (right, left) if left.isdigit() else (left, right)
             return _instrument("CN", exchange, code)
-    if re.fullmatch(r"\d{6}", value):
+    if _CN_DIGITS_RE.fullmatch(value):
         exchange = "BJ" if value.startswith(("4", "8", "920")) else "SH" if value[0] in "69" else "SZ"
         return _instrument("CN", exchange, value)
-    match = re.fullmatch(r"(?:HK\.?)?(\d{1,5})(?:\.HK)?", value)
+    match = _HK_RE.fullmatch(value)
     if match:
         return _instrument("HK", "HKEX", match[1].zfill(5))
     ticker = value.removeprefix("US.").removesuffix(".US")
-    if re.fullmatch(r"[A-Z][A-Z0-9]{0,9}(?:[.-][A-Z0-9]{1,4})?", ticker):
+    if _US_RE.fullmatch(ticker):
         return _instrument("US", "US", ticker.replace("-", "."))
     raise ValueError("invalid_instrument")
+
+
+def _load_disk_instruments(path: Path) -> tuple[Instrument, ...]:
+    try:
+        stat = path.stat()
+    except FileNotFoundError:
+        return ()
+    resolved = path.resolve()
+    stamp = (stat.st_mtime_ns, stat.st_size)
+    cached = _DISK_INSTRUMENTS_CACHE.get(resolved)
+    if cached is not None and cached[0] == stamp:
+        return cached[1]
+    loaded = tuple(Instrument.model_validate(item) for item in json.loads(path.read_text(encoding="utf-8")))
+    _DISK_INSTRUMENTS_CACHE[resolved] = (stamp, loaded)
+    return loaded
+
+
+@lru_cache(maxsize=2048)
+def _search_terms(
+    instrument_id: str,
+    code: str,
+    names: tuple[str, ...],
+    alias_codes: tuple[str, ...],
+) -> tuple[str, ...]:
+    transliterations = [lazy_pinyin(name) for name in names if name]
+    raw_terms = (
+        instrument_id,
+        code,
+        *names,
+        *alias_codes,
+        *("".join(parts) for parts in transliterations),
+        *("".join(part[0] for part in parts if part) for parts in transliterations),
+    )
+    return tuple(term.casefold() for term in raw_terms if term)
 
 
 class Instruments:
     def __init__(self, path: Path):
         self.items = {item.instrument_id: item for item in _builtins()}
-        if path.exists():
-            for item in json.loads(path.read_text(encoding="utf-8")):
-                instrument = Instrument.model_validate(item)
-                self.items[instrument.instrument_id] = instrument
+        for instrument in _load_disk_instruments(path):
+            self.items[instrument.instrument_id] = instrument
         self.aliases = {
             (instrument.market, instrument.exchange, alias.code): instrument
             for instrument in self.items.values()
@@ -137,17 +182,13 @@ class Instruments:
             return list(self.items.values())[:30]
         matches = []
         for item in self.items.values():
-            names = [item.name or "", *item.names]
-            transliterations = [lazy_pinyin(name) for name in names]
-            terms = [
+            terms = _search_terms(
                 item.instrument_id,
                 item.code,
-                *names,
-                *(alias.code for alias in item.vendor_aliases),
-                *("".join(parts) for parts in transliterations),
-                *("".join(part[0] for part in parts if part) for parts in transliterations),
-            ]
-            if any(query in term.casefold() for term in terms):
+                (item.name or "", *item.names),
+                tuple(alias.code for alias in item.vendor_aliases),
+            )
+            if any(query in candidate for candidate in terms):
                 matches.append(item)
         try:
             exact = self.resolve(term)

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
-import { X } from 'lucide-react';
+import { RiCloseLine } from '@remixicon/react';
+import { useI18n } from '../../lib/i18n';
 
 interface StudioDialogProps {
   open: boolean;
@@ -20,6 +21,7 @@ export function StudioDialog({
 }: StudioDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const { tr } = useI18n();
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -85,10 +87,10 @@ export function StudioDialog({
         <button
           type="button"
           onClick={() => dialogRef.current?.close()}
-          aria-label="关闭对话框"
+          aria-label={tr('关闭对话框', 'Close dialog')}
           className="rounded-[6px] p-1.5 text-[var(--ink-tertiary)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]"
         >
-          <X className="h-4 w-4" />
+          <RiCloseLine className="size-4" />
         </button>
       </div>
       <div className="p-5">{children}</div>

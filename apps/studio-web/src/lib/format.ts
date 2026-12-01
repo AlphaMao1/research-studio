@@ -1,13 +1,34 @@
-const numFmt2 = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2, minimumFractionDigits: 0 });
-const numFmt1 = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
-const intFmt = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 0 });
+import type { ProjectMeta } from '../api/types';
+import { getLocale, trLocale, type Locale } from './i18n';
+
+function createFormatters(locale: Locale) {
+  const tag = locale === 'en' ? 'en-US' : 'zh-CN';
+  return {
+    numFmt2: new Intl.NumberFormat(tag, { maximumFractionDigits: 2, minimumFractionDigits: 0 }),
+    numFmtFixed2: new Intl.NumberFormat(tag, { maximumFractionDigits: 2, minimumFractionDigits: 2 }),
+    numFmt1: new Intl.NumberFormat(tag, { maximumFractionDigits: 1, minimumFractionDigits: 1 }),
+    intFmt: new Intl.NumberFormat(tag, { maximumFractionDigits: 0 }),
+  };
+}
+
+const FORMATTERS: Record<Locale, ReturnType<typeof createFormatters>> = {
+  zh: createFormatters('zh'),
+  en: createFormatters('en'),
+};
+
+function getFormatters(locale: Locale) {
+  return FORMATTERS[locale];
+}
 
 export function formatValue(
   value: number | string | boolean | null | undefined,
-  opts?: { unit?: string | null; currency?: string | null; scale?: number; compact?: boolean; signed?: boolean },
+  opts?: { unit?: string | null; currency?: string | null; scale?: number; compact?: boolean; signed?: boolean; locale?: Locale },
 ): string {
+  const locale = opts?.locale ?? getLocale();
+  const { numFmt2, numFmtFixed2, numFmt1, intFmt } = getFormatters(locale);
+
   if (value === null || value === undefined || value === '') return '—';
-  if (typeof value === 'boolean') return value ? '是' : '否';
+  if (typeof value === 'boolean') return value ? trLocale('是', 'Yes', locale) : trLocale('否', 'No', locale);
   if (typeof value === 'string') {
     const parsed = Number(value);
     if (Number.isNaN(parsed)) return value;
@@ -16,90 +37,143 @@ export function formatValue(
   const unit = opts?.unit ?? null;
   const currency = opts?.currency ?? null;
   const scale = opts?.scale ?? 1;
-  const signPrefix = opts?.signed && value > 0 ? '+' : '';
+  const sign = value < 0 ? '-' : opts?.signed && value > 0 ? '+' : '';
+  const absVal = Math.abs(value);
 
   if (unit === '%' || unit === 'percent') {
-    return `${signPrefix}${numFmt1.format(value)}%`;
+    return `${sign}${numFmt1.format(absVal)}%`;
   }
   if (unit === 'ratio' || unit === 'fraction') {
-    return `${signPrefix}${numFmt1.format(value * 100)}%`;
+    return `${sign}${numFmt1.format(absVal * 100)}%`;
   }
   if (unit === 'bps') {
-    return `${signPrefix}${intFmt.format(value)} bps`;
+    return `${sign}${intFmt.format(absVal)} bps`;
   }
   if (unit === 'multiple' || unit === 'x') {
-    return `${signPrefix}${numFmt2.format(value)}x`;
+    return `${sign}${numFmt2.format(absVal)}x`;
   }
 
   const ccyPrefix =
-    currency === 'USD' ? '$' : currency === 'HKD' ? 'HK$' : currency === 'CNY' ? '¥' : '';
+    currency === 'USD' || unit?.startsWith('USD/')
+      ? '$'
+      : currency === 'HKD' || unit?.startsWith('HKD/')
+        ? 'HK$'
+        : currency === 'CNY' || unit?.startsWith('CNY/')
+          ? '¥'
+          : '';
 
-  // Values already scaled in model/table display units (e.g., scale=1e8 means value is already in 亿)
+  if (unit && /\/share$/i.test(unit)) {
+    return `${sign}${ccyPrefix}${numFmtFixed2.format(absVal)}`;
+  }
+
   if (scale === 1_000_000_000) {
-    return `${signPrefix}${ccyPrefix}${numFmt2.format(value)}B`;
+    return `${sign}${ccyPrefix}${numFmt2.format(absVal)}B`;
   }
   if (scale === 100_000_000) {
-    return `${signPrefix}${ccyPrefix}${numFmt2.format(value)}亿`;
+    return locale === 'en'
+      ? `${sign}${ccyPrefix}${numFmt2.format(absVal / 10)}B`
+      : `${sign}${ccyPrefix}${numFmt2.format(absVal)}亿`;
   }
   if (scale === 1_000_000) {
-    return `${signPrefix}${ccyPrefix}${numFmt2.format(value)}M`;
+    return `${sign}${ccyPrefix}${numFmt2.format(absVal)}M`;
   }
 
-  // Raw base currency values from Stage 1 cache
   if (opts?.compact && (currency || unit === 'CNY' || unit === 'USD' || unit === 'HKD' || unit === 'currency')) {
-    const abs = Math.abs(value);
-    if (currency === 'CNY' || currency === 'HKD' || unit === 'CNY' || unit === 'HKD') {
-      if (abs >= 1e8) return `${signPrefix}${ccyPrefix}${numFmt2.format(value / 1e8)}亿`;
-      if (abs >= 1e4) return `${signPrefix}${ccyPrefix}${numFmt1.format(value / 1e4)}万`;
-    } else if (abs >= 1e9) {
-      return `${signPrefix}${ccyPrefix}${numFmt2.format(value / 1e9)}B`;
-    } else if (abs >= 1e6) {
-      return `${signPrefix}${ccyPrefix}${numFmt2.format(value / 1e6)}M`;
+    if (locale === 'zh' && (currency === 'CNY' || currency === 'HKD' || unit === 'CNY' || unit === 'HKD')) {
+      if (absVal >= 1e8) return `${sign}${ccyPrefix}${numFmt2.format(absVal / 1e8)}亿`;
+      if (absVal >= 1e4) return `${sign}${ccyPrefix}${numFmt1.format(absVal / 1e4)}万`;
+    } else if (absVal >= 1e9) {
+      return `${sign}${ccyPrefix}${numFmt2.format(absVal / 1e9)}B`;
+    } else if (absVal >= 1e6) {
+      return `${sign}${ccyPrefix}${numFmt2.format(absVal / 1e6)}M`;
     }
   }
 
-  if (Math.abs(value) >= 1000 && Number.isInteger(value)) {
-    return `${signPrefix}${ccyPrefix}${intFmt.format(value)}`;
+  if (absVal >= 1000 && Number.isInteger(value)) {
+    return `${sign}${ccyPrefix}${intFmt.format(absVal)}`;
   }
-  return `${signPrefix}${ccyPrefix}${numFmt2.format(value)}`;
+  return `${sign}${ccyPrefix}${numFmt2.format(absVal)}`;
 }
 
-export function scaleSuffix(scale?: number, currency?: string | null, unit?: string | null): string {
+export function scaleSuffix(scale?: number, currency?: string | null, unit?: string | null, locale?: Locale): string {
+  const loc = locale ?? getLocale();
   if (unit === '%' || unit === 'percent') return '%';
   if (unit === 'multiple') return 'x';
   const ccy = currency || (unit && ['CNY', 'USD', 'HKD'].includes(unit) ? unit : '');
-  if (scale === 100_000_000) return `${ccy ? ccy + ' · ' : ''}亿`;
-  if (scale === 1_000_000) return `${ccy ? ccy + ' · ' : ''}百万`;
-  if (scale === 10_000) return `${ccy ? ccy + ' · ' : ''}万`;
+  if (scale === 1_000_000_000) return `${ccy ? ccy + ' · ' : ''}${loc === 'en' ? 'B' : '十亿'}`;
+  if (scale === 100_000_000) return `${ccy ? ccy + ' · ' : ''}${loc === 'en' ? '100M' : '亿'}`;
+  if (scale === 1_000_000) return `${ccy ? ccy + ' · ' : ''}${loc === 'en' ? 'M' : '百万'}`;
+  if (scale === 10_000) return `${ccy ? ccy + ' · ' : ''}${loc === 'en' ? '10K' : '万'}`;
   return [ccy, unit && unit !== ccy && unit !== 'currency' ? unit : ''].filter(Boolean).join(' · ');
 }
 
-export function stanceBadgeMeta(kind?: string): { label: string; dotColor: string } {
+export function stanceBadgeMeta(kind?: string, locale?: Locale): { label: string; dotColor: string } {
+  const loc = locale ?? getLocale();
   switch (kind) {
     case 'fact_bound':
-      return { label: '披露数据', dotColor: 'var(--positive)' };
+      return { label: trLocale('披露数据', 'Reported', loc), dotColor: 'var(--positive)' };
     case 'judgment':
-      return { label: '核心判断', dotColor: 'var(--accent)' };
+      return { label: trLocale('核心判断', 'Key Call', loc), dotColor: 'var(--accent)' };
     case 'working_assumption':
     default:
-      return { label: '基准假设', dotColor: 'var(--assumption)' };
+      return { label: trLocale('基准假设', 'Assumption', loc), dotColor: 'var(--assumption)' };
   }
 }
 
-export function measureBadgeLabel(kind?: string): string {
-  const map: Record<string, string> = {
-    Q_flow: '单季',
-    YTD_flow: '累计',
-    H1_flow: '半年度',
-    H2_flow: '下半年',
-    FY_flow: '全年',
-    TTM: 'TTM',
-    run_rate: '年化 ARR',
-    point_balance: '期末余额',
-    commitment: '合同承诺',
-    per_share: '每股',
-    ratio: '比率',
-    point_price: '收盘价',
+export function measureBadgeLabel(kind?: string, locale?: Locale): string {
+  const loc = locale ?? getLocale();
+  const map: Record<string, [string, string]> = {
+    Q_flow: ['单季', 'Quarterly'],
+    YTD_flow: ['累计', 'YTD'],
+    H1_flow: ['半年度', 'H1'],
+    H2_flow: ['下半年', 'H2'],
+    FY_flow: ['全年', 'Full Year'],
+    TTM: ['TTM', 'TTM'],
+    run_rate: ['年化 ARR', 'Run-Rate ARR'],
+    point_balance: ['期末余额', 'Period-End'],
+    commitment: ['合同承诺', 'Commitment'],
+    per_share: ['每股', 'Per Share'],
+    ratio: ['比率', 'Ratio'],
+    point_price: ['收盘价', 'Close'],
   };
-  return kind ? map[kind] || kind : '';
+  if (!kind) return '';
+  const hit = map[kind];
+  return hit ? trLocale(hit[0], hit[1], loc) : kind;
+}
+
+export const CITATION_SPLIT_RE = /(\[@source:[^\s#\]]+#[^\s\]]+\])/g;
+export const CITATION_MATCH_RE = /^\[@source:([^\s#\]]+)#([^\s\]]+)\]$/;
+
+export function escapeApproxTildes(md: string): string {
+  return md.replace(/~(?=[$¥€£+\-\d])/g, '\\~');
+}
+
+export function resolveProjectStance(
+  stance: ProjectMeta['stance'],
+  fallbackSummary?: string,
+): {
+  direction: string;
+  conviction: string;
+  thesis: string;
+  falsifier: string;
+  updatedAt: string;
+} {
+  const obj = typeof stance === 'object' && stance !== null ? stance : null;
+  const direction = String(
+    obj?.direction || (typeof obj?.status === 'string' ? obj.status : '') || '',
+  );
+  const thesis = String(
+    obj?.thesis ||
+      (typeof obj?.summary === 'string' ? obj.summary : '') ||
+      (typeof stance === 'string' ? stance : '') ||
+      fallbackSummary ||
+      '',
+  );
+  return {
+    direction,
+    conviction: String(obj?.conviction || ''),
+    thesis,
+    falsifier: String(obj?.falsifier || ''),
+    updatedAt: String(obj?.updated_at || ''),
+  };
 }
