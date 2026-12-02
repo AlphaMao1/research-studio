@@ -1,0 +1,42 @@
+{
+  "round_id": "r02_ipo_breakeven_elasticity_audit",
+  "summary": "Base $94.43/share vs $83.00 offer. Breakeven corridor is about 84.4% 2027E usage growth and about 16.4% annual price compression. Serving margin is not the binding driver.",
+  "base_etags": {
+    "ledger/beliefs/b_ipo_breakeven_corridor.json": null
+  },
+  "items": [
+    {
+      "item_id": "it_belief_ipo_breakeven_corridor",
+      "op": "propose_belief",
+      "title": "Propose IPO breakeven corridor belief",
+      "summary": "Propose a my_call belief on the usage-growth and price-compression corridor that keeps base intrinsic value above $83.",
+      "payload": {
+        "belief_id": "b_ipo_breakeven_corridor",
+        "title": "Base-case value clears $83 only with 2027E usage growth above ~84% and price cuts below ~16%",
+        "kind": "my_call",
+        "statement": "In operating_cash_valuation the base case gives $94.43/share, $11.43 above the $83.00 IPO price. The cushion rests on revenue durability, not on serving margin. Interpolated breakevens are 2027E usage growth of about 84.4% (base 92%) and annual API price compression of about 16.4% (base 14%). Below those levels, 2030E revenue falls under about $210B and core operating margin under about 40%, and value drops below $83.",
+        "reasoning": "Base elasticity ranks usage_growth_2027 (swing $125.16) and annual_price_cut (swing $106.32) first and second. Serving-cost drivers rank sixth and seventh (swings $25.60 and $10.73). Temporary overrides give $79.33 at usage_growth_2027=82 and $80.35 at annual_price_cut=17. Q3 customer-serving gross margin of 85.66% supports the serving-cost assumptions, so the $83 debate turns on demand and pricing. The commitment_overhang scenario gives $15.50 and the commitment floor is not yet binding in the model, so the base cushion may be overstated.",
+        "falsifier": "A dense one-at-a-time sweep or a joint sweep of usage_growth_2027 and annual_price_cut in operating_cash_valuation puts the $83.00 crossing outside 80-90% usage growth or 15-18% price compression. Alternatively, customer-serving COGS in Note 8 rises above 22% of revenue.",
+        "conviction": "medium",
+        "evidence_status": "partial",
+        "source_refs": [
+          "sec_424b4_20261119#note8_functional_9m",
+          "sec_424b4_20261119#quarterly_trajectory",
+          "sec_424b4_20261119#cash_bridge_and_pro_forma",
+          "sec_424b4_20261119#commitments_901b",
+          "post_ipo_market_20261125#week1_price_action"
+        ],
+        "linked_targets": [
+          "rs://anthropic-s1/model/operating_cash_valuation#node=implied_share_price",
+          "rs://anthropic-s1/model/operating_cash_valuation#assumption=usage_growth_2027",
+          "rs://anthropic-s1/model/operating_cash_valuation#assumption=annual_price_cut",
+          "rs://anthropic-s1/belief/b_broken_ipo_83_debate"
+        ]
+      },
+      "status": "pending",
+      "decision_at": null,
+      "rebuttal_annotation_id": null,
+      "applied_promote_id": null
+    }
+  ]
+}

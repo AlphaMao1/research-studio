@@ -1,0 +1,16 @@
+{
+  "round_id": "r02_ipo_breakeven_elasticity_audit",
+  "title": "Post-IPO $83 Watermark Audit: Serving Margin Resilience vs. Burst Compute Roll-Off",
+  "question": "Which operating assumptions in operating_cash_valuation drive the largest $/share sensitivity around the $83.00 IPO offer price vs. the $82.79 close, and what margin/growth corridor sustains intrinsic value above $83?",
+  "relation_kind": "supports",
+  "parent_uris": [
+    "rs://anthropic-s1/belief/b_note8_and_burst_v2",
+    "rs://anthropic-s1/model/operating_cash_valuation"
+  ],
+  "owner_agent": "kiro",
+  "status": "ready_for_review",
+  "promote_history": [],
+  "last_promote_id": null,
+  "created_at": "2026-12-02T10:49:18.089250+00:00",
+  "updated_at": "2026-12-02T10:49:48.140749+00:00"
+}
