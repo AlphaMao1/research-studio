@@ -671,3 +671,72 @@ export interface InstrumentInfo {
   name?: string | null;
   names?: string[];
 }
+
+export interface AcpAgentInfo {
+  id: string;
+  name: string;
+  available: boolean;
+  executable?: string | null;
+  recommended?: boolean;
+  description?: string;
+}
+
+export interface AcpMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  text: string;
+  thought?: string;
+  status?: 'streaming' | 'done' | 'error';
+  error?: string;
+  created_at?: number;
+}
+
+export interface AcpToolCall {
+  id: string;
+  title?: string;
+  kind?: string;
+  status?: string;
+  created_at?: number;
+  updated_at?: number;
+}
+
+export interface AcpPermissionOption {
+  option_id: string;
+  name: string;
+  kind: string;
+}
+
+export interface AcpPermissionRequest {
+  request_id: string;
+  title: string;
+  kind: string;
+  options: AcpPermissionOption[];
+  created_at?: number;
+}
+
+export interface AcpSessionSnapshot {
+  session_id: string;
+  remote_session_id: string | null;
+  pid: string;
+  agent_id: string;
+  agent_name: string;
+  mcp_url: string;
+  mcp_attached: boolean;
+  status: 'starting' | 'idle' | 'running' | 'closed' | 'error';
+  error: string | null;
+  context_usage_pct: number | null;
+  messages: AcpMessage[];
+  tool_calls: AcpToolCall[];
+  pending_permissions: AcpPermissionRequest[];
+  created_at: number;
+  updated_at: number;
+}
+
+export interface AcpStatusResult {
+  available: boolean;
+  reason: string | null;
+  mcp_url: string | null;
+  default_agent: string | null;
+  agents: AcpAgentInfo[];
+  sessions: AcpSessionSnapshot[];
+}

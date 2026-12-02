@@ -16,6 +16,7 @@ import { DirectionProvider } from '@/components/foundations/direction/direction'
 import { cx } from '@/utils/cx';
 import { studioApi } from './api/client';
 import type {
+  AcpStatusResult,
   AnnotationItem,
   BeliefItem,
   FocusState,
@@ -28,25 +29,36 @@ import type {
 import {
   Button,
   SegmentedControl,
-  StudioDialog,
   ThemeSwitch,
   ToastProvider,
   useStudioToast,
 } from './components/ui';
+import { CreateProjectDialog } from './components/shell/CreateProjectDialog';
 import {
   formatRsPillLabel,
   friendlyErrorMessage,
   normalizePinnedRef,
   parseRsUri,
 } from './lib/rsLinks';
-import { resolveProjectStance } from './lib/format';
 import { I18nProvider, LOCALE_STORAGE_KEY, useI18n } from './lib/i18n';
+import { useStudioPalette } from './lib/palette';
+import {
+  extractCompactStance,
+  formatEntityLabel,
+  readInitialUrlState,
+  type ProjectSurface,
+  type TopView,
+} from './lib/urlState';
 import { BeliefBoardSurface } from './views/BeliefBoardSurface';
 import { FocusBar } from './views/FocusBar';
 import type {
   AnnotationDraftTarget,
   ContextDrawerTab,
 } from './views/WorkspaceContextDrawer';
+
+const AcpAgentDrawer = lazy(() =>
+  import('./components/acp/AcpAgentDrawer').then((m) => ({ default: m.AcpAgentDrawer })),
+);
 
 const AssumptionLabSurface = lazy(() =>
   import('./views/AssumptionLabSurface').then((m) => ({ default: m.AssumptionLabSurface })),
@@ -78,65 +90,10 @@ function SurfaceLoadingFallback({ label }: { label: string }) {
   );
 }
 
-type TopView = 'project' | 'market-desk' | 'components';
-type ProjectSurface = 'beliefs' | 'threads' | 'research' | 'models' | 'base';
-
-function readInitialUrlState(): { view: TopView; slug: string; surface: ProjectSurface } {
-  const params = new URLSearchParams(window.location.search);
-  const viewParam = params.get('view');
-  const slug = params.get('project') || '';
-  const tab = params.get('surface');
-  const surface: ProjectSurface =
-    tab === 'beliefs' ||
-    tab === 'threads' ||
-    tab === 'research' ||
-    tab === 'models' ||
-    tab === 'base'
-      ? tab
-      : 'beliefs';
-  return {
-    view:
-      viewParam === 'market-desk'
-        ? 'market-desk'
-        : viewParam === 'components'
-          ? 'components'
-          : 'project',
-    slug,
-    surface,
-  };
-}
-
-function formatEntityLabel(entity: string | Record<string, unknown>): string {
-  if (typeof entity === 'string') {
-    return entity.replace(/^CN\.(SH|SZ|BJ)\./, '$1 ').replace(/^US\./, 'NASDAQ: ');
-  }
-  const rawTicker = entity.ticker || entity.instrument_id;
-  if (rawTicker) {
-    const t = String(rawTicker);
-    if (t.startsWith('US.')) return `NASDAQ: ${t.slice(3)}`;
-    if (/^CN\.(SH|SZ|BJ)\.\d+$/.test(t)) {
-      const [, exch, code] = t.split('.');
-      return `${code}.${exch}`;
-    }
-    if (t.startsWith('HK.')) return `${t.slice(3)}.HK`;
-    return t;
-  }
-  const label = entity.label || entity.name || entity.id;
-  return label ? String(label) : JSON.stringify(entity);
-}
-
-function extractCompactStance(stance: ProjectMeta['stance']): string | null {
-  const raw =
-    typeof stance === 'string'
-      ? stance
-      : resolveProjectStance(stance).direction;
-  if (!raw) return null;
-  return raw.split(/[·(（]/)[0]?.trim() || null;
-}
-
 function StudioShell() {
   const { notify } = useStudioToast();
   const { locale, setLocale, tr } = useI18n();
+  const [palette, setPalette] = useStudioPalette();
   const initial = useMemo(readInitialUrlState, []);
   const [activeView, setActiveView] = useState<TopView>(initial.view);
   const [projects, setProjects] = useState<ProjectMeta[]>([]);
@@ -179,14 +136,32 @@ function StudioShell() {
 
   // Create Project Dialog
   const [createOpen, setCreateOpen] = useState(false);
-  const [newSlug, setNewSlug] = useState('');
-  const [newTitle, setNewTitle] = useState('');
-  const [newEntities, setNewEntities] = useState('');
-  const [newDirection, setNewDirection] = useState(() => tr('持续跟踪', 'Active Tracking'));
-  const [newThesis, setNewThesis] = useState('');
-  const [newFalsifier, setNewFalsifier] = useState('');
-  const [createError, setCreateError] = useState('');
-  const [creating, setCreating] = useState(false);
+  const loadedAssetSigRef = useRef<string>('');
+
+  // Native ACP Agent Console
+  const [acpStatus, setAcpStatus] = useState<AcpStatusResult | null>(null);
+  const [acpOpen, setAcpOpen] = useState(false);
+  const [acpEverOpened, setAcpEverOpened] = useState(false);
+  const [acpDraftPrompt, setAcpDraftPrompt] = useState<string | undefined>(undefined);
+
+  useEffect(() => {
+    let active = true;
+    studioApi
+      .getAcpStatus(activeSlug || undefined)
+      .then((res) => {
+        if (active) setAcpStatus(res);
+      })
+      .catch(() => {
+        if (active) setAcpStatus(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [activeSlug]);
+
+  useEffect(() => {
+    if (acpOpen) setAcpEverOpened(true);
+  }, [acpOpen]);
 
   const refreshProjects = useCallback(async () => {
     try {
@@ -291,9 +266,14 @@ function StudioShell() {
     setThreads(threadsRes.threads);
     setFocus(focusRes);
 
-    // Preload human-readable source anchor labels & model assumption labels (eliminates raw IDs in UI pills)
-    const srcAids = detail.assets.base.filter((a) => a.kind === 'source').map((a) => a.aid);
-    const modelAids = detail.assets.models.filter((a) => a.kind === 'model').map((a) => a.aid);
+    // Preload human-readable source anchor labels & model assumption labels only when asset versions change
+    const srcItems = detail.assets.base.filter((a) => a.kind === 'source');
+    const modelItems = detail.assets.models.filter((a) => a.kind === 'model');
+    const assetSig = `${slug}|${srcItems.map((a) => `${a.aid}:${a.etag}`).join(',')}|${modelItems.map((a) => `${a.aid}:${a.etag}`).join(',')}`;
+    if (assetSig === loadedAssetSigRef.current) return;
+    loadedAssetSigRef.current = assetSig;
+    const srcAids = srcItems.map((a) => a.aid);
+    const modelAids = modelItems.map((a) => a.aid);
     Promise.all([
       Promise.all(
         srcAids.map((aid) => studioApi.getAsset<SourceContent>(slug, aid).then((r) => r.content).catch(() => null)),
@@ -369,14 +349,19 @@ function StudioShell() {
     if (drawerOpen) setDrawerEverOpened(true);
   }, [drawerOpen]);
 
-  // Silent real-time SSE file-watcher sync (skips initial open to avoid double-fetching on mount; refreshes on reconnects & disk changes)
+  // Silent real-time SSE file-watcher sync with 200ms trailing coalesce to avoid burst storms
   useEffect(() => {
     if (!activeSlug) return;
     const es = new EventSource(`/api/v1/projects/${encodeURIComponent(activeSlug)}/events`);
     let openedOnce = false;
+    let coalesceTimer: number | null = null;
     const triggerRefresh = () => {
-      setSyncTick((t) => t + 1);
-      refreshProjects().catch(() => {});
+      if (coalesceTimer !== null) window.clearTimeout(coalesceTimer);
+      coalesceTimer = window.setTimeout(() => {
+        coalesceTimer = null;
+        setSyncTick((t) => t + 1);
+        refreshProjects().catch(() => {});
+      }, 200);
     };
     const handleOpen = () => {
       if (!openedOnce) {
@@ -388,6 +373,7 @@ function StudioShell() {
     es.addEventListener('change', triggerRefresh);
     es.addEventListener('open', handleOpen);
     return () => {
+      if (coalesceTimer !== null) window.clearTimeout(coalesceTimer);
       es.removeEventListener('change', triggerRefresh);
       es.removeEventListener('open', handleOpen);
       es.close();
@@ -592,65 +578,15 @@ function StudioShell() {
     setDrawerOpen(true);
   }, [drawerOpen, inspectedSource, activeSlug, projectData]);
 
-  const handleCreateProject = async () => {
-    const cleanSlug = newSlug
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9_-]+/g, '-')
-      .replace(/^-+|-+$/g, '');
-    if (!cleanSlug || !newTitle.trim()) {
-      setCreateError(tr('请填写项目标题与英文目录名', 'Please provide both a project title and directory slug.'));
-      return;
-    }
-    setCreating(true);
-    setCreateError('');
-    try {
-      const entities = newEntities
-        .split(/[,，\s]+/)
-        .map((s) => s.trim())
-        .filter(Boolean);
-
-      await studioApi.initProject({
-        slug: cleanSlug,
-        title: newTitle.trim(),
-        primary_entities: entities,
-        stance: newThesis.trim()
-          ? {
-              direction: newDirection.trim() || tr('持续跟踪', 'Active Tracking'),
-              thesis: newThesis.trim(),
-              falsifier: newFalsifier.trim() || undefined,
-              updated_at: new Date().toISOString().slice(0, 10),
-            }
-          : undefined,
-      });
-
-      const starterMd =
-        locale === 'en'
-          ? `# ${newTitle.trim()}\n\n## Core Thesis\n\n${
-              newThesis.trim() || 'Document your research question, initial call, and evidence to verify.'
-            }\n\n## Key Debates & Signposts\n\n- **Primary debate**:\n- **Key signposts**:\n`
-          : `# ${newTitle.trim()}\n\n## 核心判断\n\n${
-              newThesis.trim() || '在此记录研究问题、初步判断与待验证证据。'
-            }\n\n## 关键分歧与跟踪指标\n\n- **主要分歧**：\n- **后续观察点**：\n`;
-      await studioApi.putAsset(cleanSlug, 'research/overview.md', starterMd);
-
-      setCreateOpen(false);
-      setNewSlug('');
-      setNewTitle('');
-      setNewEntities('');
-      setNewThesis('');
-      setNewFalsifier('');
-      notify(tr('项目已创建', 'Project created'));
+  const handleProjectCreated = useCallback(
+    async (cleanSlug: string) => {
       await refreshProjects();
       setActiveSlug(cleanSlug);
       setActiveSurface('beliefs');
       setActiveView('project');
-    } catch (err) {
-      setCreateError(err instanceof Error ? err.message : tr('创建项目失败', 'Failed to create project'));
-    } finally {
-      setCreating(false);
-    }
-  };
+    },
+    [refreshProjects],
+  );
 
   const currentProjectData =
     projectData && projectData.project.slug === activeSlug ? projectData : null;
@@ -838,6 +774,55 @@ function StudioShell() {
                 </button>
               </div>
             )}
+            <div className="mb-1.5 flex items-center justify-between gap-2 px-1">
+              <span className="text-[10.5px] font-medium text-text-tertiary">
+                {tr('视觉色板', 'Palette')}
+              </span>
+              <div
+                role="group"
+                aria-label={tr('配色主题切换', 'Color palette switch')}
+                className="inline-flex items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-0.5 shadow-2xs"
+              >
+                <button
+                  type="button"
+                  aria-pressed={palette === 'limestone'}
+                  onClick={() => setPalette('limestone')}
+                  className={cx(
+                    'inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 text-[10.5px] font-semibold leading-4 transition-colors',
+                    palette === 'limestone'
+                      ? 'bg-[var(--accent)] text-[var(--accent-contrast)]'
+                      : 'text-text-tertiary hover:bg-[var(--bg-hover)] hover:text-text-primary',
+                  )}
+                >
+                  <span
+                    className={cx(
+                      'size-2 rounded-full border bg-[#116676] dark:bg-[#2dd4bf]',
+                      palette === 'limestone' ? 'border-white/75 dark:border-black/40' : 'border-black/15 dark:border-white/20',
+                    )}
+                  />
+                  <span>{tr('石灰岩', 'Limestone')}</span>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={palette === 'graphite'}
+                  onClick={() => setPalette('graphite')}
+                  className={cx(
+                    'inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 text-[10.5px] font-semibold leading-4 transition-colors',
+                    palette === 'graphite'
+                      ? 'bg-[var(--accent)] text-[var(--accent-contrast)]'
+                      : 'text-text-tertiary hover:bg-[var(--bg-hover)] hover:text-text-primary',
+                  )}
+                >
+                  <span
+                    className={cx(
+                      'size-2 rounded-full border bg-[#1d4f91] dark:bg-[#6ea8fe]',
+                      palette === 'graphite' ? 'border-white/75 dark:border-black/40' : 'border-black/15 dark:border-white/20',
+                    )}
+                  />
+                  <span>{tr('瑞士石墨', 'Graphite')}</span>
+                </button>
+              </div>
+            </div>
             <div className="flex items-center justify-between gap-1">
               <button
                 type="button"
@@ -1167,6 +1152,12 @@ function StudioShell() {
                   projectSlug={activeSlug}
                   projectTitle={currentProjectData.project.title || activeSlug}
                   focus={focus}
+                  acpStatus={acpStatus}
+                  acpOpen={acpOpen}
+                  onOpenAcp={(draft) => {
+                    if (draft) setAcpDraftPrompt(draft);
+                    setAcpOpen(true);
+                  }}
                   onFocusUpdated={setFocus}
                   onNavigateRsUri={handleNavigateRsUri}
                   onOpenAnnotations={() => {
@@ -1194,6 +1185,29 @@ function StudioShell() {
                     onNavigateRsUri={handleNavigateRsUri}
                     onPinToFocus={handlePinToFocus}
                     onMutated={handleProjectMutated}
+                  />
+                </Suspense>
+              )}
+
+              {/* Native ACP Co-Researcher Console */}
+              {(acpEverOpened || acpOpen) && (
+                <Suspense fallback={null}>
+                  <AcpAgentDrawer
+                    open={acpOpen}
+                    projectSlug={activeSlug}
+                    projectTitle={currentProjectData.project.title || activeSlug}
+                    focus={focus}
+                    status={acpStatus}
+                    initialDraft={acpDraftPrompt}
+                    onConsumeInitialDraft={() => setAcpDraftPrompt(undefined)}
+                    onClose={() => setAcpOpen(false)}
+                    onTurnFinished={() => {
+                      handleProjectMutated();
+                    }}
+                    onOpenThreads={() => {
+                      setAcpOpen(false);
+                      setActiveSurface('threads');
+                    }}
                   />
                 </Suspense>
               )}
@@ -1228,118 +1242,11 @@ function StudioShell() {
         )}
       </main>
 
-      {/* New Project Modal */}
-      <StudioDialog
+      <CreateProjectDialog
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title={tr('新建研究项目', 'New Research Project')}
-        subtitle={tr(
-          '适用于个股深度研究、一级项目跟进或行业商业模式推演',
-          'For public equity deep dives, private deals, or industry mechanism modeling',
-        )}
-      >
-        <div className="space-y-4">
-          <div>
-            <label className="block text-caption-1-medium text-text-secondary">
-              {tr('项目标题', 'Project Title')}
-            </label>
-            <input
-              type="text"
-              value={newTitle}
-              onChange={(e) => setNewTitle(e.target.value)}
-              placeholder={tr(
-                '例如：澜起科技：DDR5 子代渗透与 AI 运力芯片放量',
-                'e.g., Anthropic: Frontier Compute Economics & Enterprise Margin Inflection',
-              )}
-              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="block text-caption-1-medium text-text-secondary">
-                {tr('目录标识（英文或拼音）', 'Directory Slug')}
-              </label>
-              <input
-                type="text"
-                value={newSlug}
-                onChange={(e) => setNewSlug(e.target.value)}
-                placeholder={tr('例如：sh688008-montage', 'e.g., anthropic-compute-economics')}
-                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 font-mono text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
-              />
-            </div>
-            <div>
-              <label className="block text-caption-1-medium text-text-secondary">
-                {tr('关联代码或公司（可选）', 'Tickers / Entities (Optional)')}
-              </label>
-              <input
-                type="text"
-                value={newEntities}
-                onChange={(e) => setNewEntities(e.target.value)}
-                placeholder={tr('例如：688008.SH', 'e.g., ANTHROPIC, AMZN, NVDA')}
-                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 font-mono text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div>
-              <label className="block text-caption-1-medium text-text-secondary">
-                {tr('当前方向', 'Current Stance')}
-              </label>
-              <input
-                type="text"
-                value={newDirection}
-                onChange={(e) => setNewDirection(e.target.value)}
-                placeholder={tr('偏多 / 观察 / 行业专题', 'Constructive / Watch / Thematic')}
-                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <label className="block text-caption-1-medium text-text-secondary">
-                {tr('关键跟踪指标（可选）', 'Key Falsifier / Signpost (Optional)')}
-              </label>
-              <input
-                type="text"
-                value={newFalsifier}
-                onChange={(e) => setNewFalsifier(e.target.value)}
-                placeholder={tr(
-                  '例如：PCIe Retimer 单季出货与互连毛利率变化',
-                  'e.g., Inference gross margin vs. quarterly training compute step-up',
-                )}
-                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-caption-1-medium text-text-secondary">
-              {tr('核心问题或初步观点（可选）', 'Core Question or Initial Thesis (Optional)')}
-            </label>
-            <textarea
-              rows={3}
-              value={newThesis}
-              onChange={(e) => setNewThesis(e.target.value)}
-              placeholder={tr(
-                '简要记录当前想弄清的业务问题或核心判断',
-                'Capture the central business question or initial investment call',
-              )}
-              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular leading-relaxed text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
-            />
-          </div>
-
-          {createError && <p className="text-caption-1-medium text-rose-500">{createError}</p>}
-
-          <div className="flex justify-end gap-2 pt-1">
-            <Button variant="ghost" onPress={() => setCreateOpen(false)}>
-              {tr('取消', 'Cancel')}
-            </Button>
-            <Button variant="primary" loading={creating} onPress={handleCreateProject}>
-              {tr('创建项目', 'Create Project')}
-            </Button>
-          </div>
-        </div>
-      </StudioDialog>
+        onCreated={handleProjectCreated}
+      />
     </div>
   );
 }

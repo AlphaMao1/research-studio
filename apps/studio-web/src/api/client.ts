@@ -1,4 +1,6 @@
 import type {
+  AcpSessionSnapshot,
+  AcpStatusResult,
   AnnotationIntent,
   AnnotationItem,
   AnnotationStatus,
@@ -443,6 +445,44 @@ export const studioApi = {
     request<{ release_id: string; library_sha256: string; library_path: string }>('/data/filings/cache', {
       method: 'POST',
       body: JSON.stringify({ instrument_id, release_id }),
+    }),
+
+  // Native ACP Agent Bridge (loopback-only)
+  getAcpStatus: (pid?: string) =>
+    request<AcpStatusResult>(`/acp/status${pid ? `?pid=${encodeURIComponent(pid)}` : ''}`),
+
+  createAcpSession: (payload: { pid: string; agent_id?: string | null; force_new?: boolean }) =>
+    request<AcpSessionSnapshot>('/acp/sessions', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  getAcpSession: (sessionId: string) =>
+    request<AcpSessionSnapshot>(`/acp/sessions/${encodeURIComponent(sessionId)}`),
+
+  sendAcpPrompt: (
+    sessionId: string,
+    payload: { prompt: string; include_focus?: boolean; locale?: 'zh' | 'en' },
+  ) =>
+    request<{ accepted: boolean; assistant_id: string }>(
+      `/acp/sessions/${encodeURIComponent(sessionId)}/prompt`,
+      { method: 'POST', body: JSON.stringify(payload) },
+    ),
+
+  cancelAcpSession: (sessionId: string) =>
+    request<{ cancelled: boolean }>(`/acp/sessions/${encodeURIComponent(sessionId)}/cancel`, {
+      method: 'POST',
+    }),
+
+  respondAcpPermission: (sessionId: string, requestId: string, optionId: string) =>
+    request<{ resolved: boolean }>(
+      `/acp/sessions/${encodeURIComponent(sessionId)}/permission`,
+      { method: 'POST', body: JSON.stringify({ request_id: requestId, option_id: optionId }) },
+    ),
+
+  closeAcpSession: (sessionId: string) =>
+    request<{ closed: boolean }>(`/acp/sessions/${encodeURIComponent(sessionId)}`, {
+      method: 'DELETE',
     }),
 };
 

@@ -6,10 +6,11 @@ import {
   RiDeleteBinLine,
   RiFileCopyLine,
   RiShareForwardLine,
+  RiTerminalBoxLine,
 } from '@remixicon/react';
 import { cx } from '@/utils/cx';
 import { studioApi } from '../api/client';
-import type { FocusState, PinnedRef } from '../api/types';
+import type { AcpStatusResult, FocusState, PinnedRef } from '../api/types';
 import { Button, useStudioToast } from '../components/ui';
 import { useI18n } from '../lib/i18n';
 import { friendlyErrorMessage, normalizePinnedRef } from '../lib/rsLinks';
@@ -18,6 +19,9 @@ interface FocusBarProps {
   projectSlug: string;
   projectTitle: string;
   focus: FocusState | null;
+  acpStatus?: AcpStatusResult | null;
+  acpOpen?: boolean;
+  onOpenAcp?: (draftPrompt?: string) => void;
   onFocusUpdated: (next: FocusState) => void;
   onNavigateRsUri: (uri: string) => void;
   onOpenAnnotations: () => void;
@@ -27,6 +31,9 @@ export function FocusBar({
   projectSlug,
   projectTitle,
   focus,
+  acpStatus,
+  acpOpen,
+  onOpenAcp,
   onFocusUpdated,
   onNavigateRsUri,
   onOpenAnnotations,
@@ -83,6 +90,10 @@ export function FocusBar({
     if (noteDraft.trim() !== (focus?.user_note ?? '').trim()) {
       await handleSaveNote();
     }
+    const mcpEndpoint =
+      typeof window !== 'undefined' && /^(127\.0\.0\.1|localhost)$/.test(window.location.hostname)
+        ? `${window.location.origin}/mcp`
+        : 'http://127.0.0.1:8765/mcp';
     const text =
       locale === 'en'
         ? (() => {
@@ -92,7 +103,7 @@ export function FocusBar({
                 : activeAnnCount > 0
                   ? ` (${activeAnnCount} active margin notes)`
                   : '';
-            return `Read my live focus for Research Studio project "${projectTitle}" (${projectSlug})${refSummary} via MCP (http://127.0.0.1:8765/mcp -> studio_get_focus) or CLI (studio focus get ${projectSlug}). Advance the investigation grounded in my beliefs and margin notes, and submit your findings as an isolated proposal round for my review.`;
+            return `Read my live focus for Research Studio project "${projectTitle}" (${projectSlug})${refSummary} via MCP (${mcpEndpoint} -> studio_get_focus) or CLI (studio focus get ${projectSlug}). Advance the investigation grounded in my beliefs and margin notes, and submit your findings as an isolated proposal round for my review.`;
           })()
         : (() => {
             const refSummary =
@@ -101,7 +112,7 @@ export function FocusBar({
                 : activeAnnCount > 0
                   ? `（含 ${activeAnnCount} 条活跃页边批注）`
                   : '';
-            return `请通过 Research Studio 读取项目「${projectTitle}」（${projectSlug}）的当前实时焦点${refSummary}（MCP: http://127.0.0.1:8765/mcp 调 studio_get_focus，或 CLI: studio focus get ${projectSlug}），基于我的当前判断与页边批注推进探索，并将结果作为提案提交到隔离回合待我审阅。`;
+            return `请通过 Research Studio 读取项目「${projectTitle}」（${projectSlug}）的当前实时焦点${refSummary}（MCP: ${mcpEndpoint} 调 studio_get_focus，或 CLI: studio focus get ${projectSlug}），基于我的当前判断与页边批注推进探索，并将结果作为提案提交到隔离回合待我审阅。`;
           })();
     try {
       await navigator.clipboard.writeText(text);
@@ -217,13 +228,33 @@ export function FocusBar({
               {tr('云端交接包', 'Handoff Pack')}
             </Button>
             <Button
-              variant="primary"
+              variant={acpStatus?.available ? 'secondary' : 'primary'}
               size="sm"
               icon={<RiFileCopyLine className="size-3.5" />}
               onPress={handleCopyLocalCue}
             >
               {tr('复制协同口令', 'Copy Agent Cue')}
             </Button>
+            {onOpenAcp && (
+              <Button
+                variant={acpStatus?.available ? 'primary' : acpOpen ? 'tertiary' : 'secondary'}
+                size="sm"
+                icon={<RiTerminalBoxLine className="size-3.5" />}
+                onPress={async () => {
+                  if (noteDraft.trim() !== (focus?.user_note ?? '').trim()) {
+                    await handleSaveNote();
+                  }
+                  onOpenAcp(noteDraft.trim() || undefined);
+                }}
+              >
+                {acpStatus?.available
+                  ? tr(
+                      acpStatus.default_agent === 'kiro' ? 'Kiro ACP 协同' : 'ACP 协同',
+                      acpStatus.default_agent === 'kiro' ? 'Kiro ACP' : 'Live ACP',
+                    )
+                  : tr('ACP (本地)', 'ACP (Local)')}
+              </Button>
+            )}
           </div>
         </div>
 

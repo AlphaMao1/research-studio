@@ -4,6 +4,7 @@ import os
 import shutil
 import tempfile
 import threading
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -14,7 +15,9 @@ from research_data.env import load_studio_env
 from research_data.metrics import MetricError
 from research_data.transport import SourceError
 
+from ..acp import AcpManager
 from ..workspace import Workspace, WorkspaceError
+from .acp import router as acp_router
 from .data import router as data_router
 from .mcp import LOCAL_ORIGIN, LocalMcpMiddleware
 from .mcp import router as mcp_router
@@ -85,15 +88,26 @@ def create_app(
         workspace_dir = sandbox_ws
         cache_dir = sandbox_cache
 
-    app = FastAPI(title="Research Studio", version="1.0.0")
+    acp_manager = AcpManager(REPO_ROOT)
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        try:
+            yield
+        finally:
+            acp_manager.close_all()
+
+    app = FastAPI(title="Research Studio", version="1.0.0", lifespan=lifespan)
     app.state.demo_mode = is_demo
     app.state.demo_template_workspace = template_workspace
     app.state.demo_sandbox_workspace = Path(workspace_dir) if is_demo and workspace_dir else None
     app.state.demo_reset_lock = threading.Lock()
     app.state.cache_dir = cache_dir
     app.state.workspace = Workspace(workspace_dir)
+    app.state.acp_manager = acp_manager
     app.include_router(data_router, prefix="/api/v1/data")
     app.include_router(project_router, prefix="/api/v1/projects")
+    app.include_router(acp_router, prefix="/api/v1/acp")
     app.include_router(mcp_router)
 
     @app.get("/api/v1/demo/status")
