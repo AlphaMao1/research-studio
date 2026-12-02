@@ -7,13 +7,12 @@ description: Verify the Research Studio data engine, project workspace and model
 
 ## Launch
 
-From the repository root, install the workspace using the interpreter and cache paths in AGENTS.md:
+From the repository root, install the workspace and run the disposable verification helpers:
 
 ~~~powershell
-uv sync --python D:\Project\.python-runtime\cpython-3.12.12-windows-x86_64-none\python.exe --cache-dir D:\Project\.uv-cache
-$env:UV_CACHE_DIR = 'D:\Project\.uv-cache'
-uv run python .cursor/skills/verify-research-studio/verify_studio.py --temp-parent D:\Project
-uv run python .cursor/skills/verify-research-studio/verify_data.py --temp-parent D:\Project
+uv sync
+uv run python .cursor/skills/verify-research-studio/verify_studio.py
+uv run python .cursor/skills/verify-research-studio/verify_data.py
 ~~~
 
 Each helper starts one Studio service on a free loopback port. The project helper uses a disposable workspace and a Stage 1 cache seeded with a representative annual financial fixture. It verifies a qualitative industry project and a company operating model via the real CLI and HTTP API. The data helper makes bounded provider requests in a separate cache with Tiingo and Finnhub keys removed. It uses the existing FTShare and BaoStock interpreters when available and requires EDGAR_IDENTITY for SEC paths.

@@ -2,9 +2,15 @@
 
 **零内置 AI 聊天窗的本地文件与 Git 原生基本面投研工作台。**
 
-[English](README.md) | **简体中文**
+[English](README.md) | **简体中文** · [**在线体验 Cloud Run 演示沙箱 →**](https://research-studio-856206696998.us-central1.run.app)
 
-面向个人基本面投研（美股 / A 股 / 港股 + 一二级行业博弈）的本地文件与 Git 原生研究工作台。采用类 HyperFrames Studio 的人机共用工作区范式：**零内置大模型 API / 聊天窗**，外部 Agent（Kiro / Claude Code / Codex 或任意 MCP 客户端）通过同一套无状态本地 MCP（`/mcp`）与 CLI 读写研究上下文并提交**沙箱提案**，人类研究者在本地 Web 工作台审阅一手证据、预览模型结构与数值 Diff、拨动确定性经营假设并完成独立研究定稿。
+面向个人基本面投研（美股 / A 股 / 港股 + 一二级行业博弈）的本地文件与 Git 原生研究工作台。采用人机共用工作区范式：**零内置大模型 API / 聊天窗**，支持通过**双向本地 ACP + MCP 协议**（默认自动对接本机 **`kiro-cli acp`** 并自动注入运行中的 `/mcp` 地址，同时兼容 Claude / Codex / OpenCode / Gemini CLI 及剪贴板交接包）协同推进研究并提交**隔离沙箱提案**，人类研究者在本地 Web 工作台审阅一手证据、预览模型结构与数值 Diff、拨动确定性经营假设并完成独立研究定稿（内置 **石灰岩 / 黑曜石** 与 **瑞士石墨** 两套浅色/深色机构主题）。
+
+![Research Studio — 认知账本与核心立场](docs/assets/beliefs-light.png)
+
+| 原生 Kiro ACP 实时协同面板（瑞士石墨深色） | 同底表沙盘模型 Diff 与原子审阅 |
+| :---: | :---: |
+| ![Models 实验台与 Kiro ACP](docs/assets/models-acp-graphite-dark.png) | ![Threads 沙盘 Diff](docs/assets/threads-sandbox-diff.png) |
 
 ## 一键启动免 Key 演示沙箱（60 秒体验）
 
@@ -37,8 +43,8 @@ uv run studio serve --demo --host 127.0.0.1 --port 8765
 ## 连接个人研究库启动
 
 ```powershell
-$env:RESEARCH_WORKSPACE_DIR = 'D:\Research_Workspace'
-$env:RESEARCH_CACHE_DIR = 'D:\Research_Cache'
+$env:RESEARCH_WORKSPACE_DIR = '/path/to/your-research-workspace'
+$env:RESEARCH_CACHE_DIR = '/path/to/your-research-cache'
 uv run studio serve --host 127.0.0.1 --port 8765
 ```
 

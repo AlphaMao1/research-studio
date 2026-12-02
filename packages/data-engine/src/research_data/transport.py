@@ -31,8 +31,8 @@ INTERVALS = {
     "hkexnews": 0.45,
 }
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"
-DEFAULT_RUNTIME = "D:/AI_Runtime/financial-data/.venv/Scripts/python.exe"
-DEFAULT_FTSHARE = "D:/AI_Runtime/financial-data/ftshare/ftshare_secure_mcp.py"
+DEFAULT_RUNTIME = ""
+DEFAULT_FTSHARE = ""
 _gate = threading.Lock()
 _next_request = defaultdict(float)
 
@@ -120,8 +120,9 @@ class Transport:
     def worker(self, provider, operation, args):
         if provider == "ftshare" and (self.profile == "free_demo" or operation not in FT_TOOLS.values()):
             raise SourceError("ftshare_not_available_for_profile")
-        runtime = Path(os.getenv("RESEARCH_PROVIDER_PYTHON") or DEFAULT_RUNTIME)
-        if not runtime.is_file():
+        runtime_raw = (os.getenv("RESEARCH_PROVIDER_PYTHON") or DEFAULT_RUNTIME).strip()
+        runtime = Path(runtime_raw) if runtime_raw else None
+        if runtime is None or not runtime.is_file():
             raise SourceError("provider_runtime_missing")
         pace(provider)
         request = {"provider": provider, "operation": operation, "args": args}
@@ -160,8 +161,10 @@ def unpack_ft(raw):
 
 
 def provider_status(profile):
-    runtime = Path(os.getenv("RESEARCH_PROVIDER_PYTHON") or DEFAULT_RUNTIME).is_file()
-    ft_module = Path(os.getenv("RESEARCH_FTSHARE_MODULE") or DEFAULT_FTSHARE).is_file()
+    runtime_raw = (os.getenv("RESEARCH_PROVIDER_PYTHON") or DEFAULT_RUNTIME).strip()
+    ft_raw = (os.getenv("RESEARCH_FTSHARE_MODULE") or DEFAULT_FTSHARE).strip()
+    runtime = bool(runtime_raw and Path(runtime_raw).is_file())
+    ft_module = bool(ft_raw and Path(ft_raw).is_file())
     status = {
         "ftshare": "disabled_by_profile"
         if profile == "free_demo"

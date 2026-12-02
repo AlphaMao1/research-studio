@@ -1,6 +1,6 @@
 # Research Studio — Repository Invariants & Agent Guide (AGENTS.md)
 
-This repository contains the source code for **Research Studio**, a local-first, Git-native fundamental investment research workbench with zero built-in LLM chatbox. Current architecture status is summarized in [handoff.current.md](handoff.current.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+This repository contains the source code for **Research Studio**, a local-first, Git-native fundamental investment research workbench with zero built-in LLM chatbox. Detailed architecture and API contracts are documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## 1. Three-Directory Physical Isolation
 - **Source Repository (this repo)**: Contains `packages/data-engine`, `packages/studio-core`, `apps/studio-web`, `tests/`, `docs/`, and self-contained demo fixtures under `examples/`. Never commit personal holdings, downloaded PDFs, `.duckdb`/`.sqlite` files, or live market caches into the root tree.

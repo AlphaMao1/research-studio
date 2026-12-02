@@ -19,6 +19,7 @@ apps/studio-web/.vite/
 .env
 .env.*
 !.env.example
+handoff.current.md
 
 # Runtime Data & Databases (NEVER commit market caches, DBs, or locks)
 *.sqlite

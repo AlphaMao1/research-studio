@@ -52,9 +52,9 @@
 
 ---
 
-## 三、多市场数据缓存结构（`D:\Research_Cache\`）
+## 三、多市场数据缓存结构（`<RESEARCH_CACHE_DIR>/`）
 
-1. **`D:\Research_Cache\market\`（Parquet 分片 + JSON 清单）**
+1. **`<RESEARCH_CACHE_DIR>/market/`（Parquet 分片 + JSON 清单）**
    - `instruments.json`：`issuer_id`、`instrument_id`、`market`（`CN/US/HK`）、`exchange`、`trading_currency`、`vendor_aliases[]`（含代码变更有效起止日 `valid_from/valid_to`）。
    - `filings/<issuer_id>.parquet`：`release_id`、公告号/`accession`、表单类型、`period_end`、`fiscal_year`、`fiscal_period`、`accepted_at`、`public_at`、原文 URL、本地 `library_sha256`（若已下载）。
    - `facts/<issuer_id>.parquet`：`issuer_id`、`metric_id`（标准主干字段或保留源字段）、`source_tag`、`period_start`、`period_end`、`fiscal_period`、`measure_kind`（`Q_flow` / `YTD_flow` / `H1_flow` / `FY_flow` / `point_balance`）、`currency`、`unit`、`value`、`release_id`、`provider`、`captured_at`。
@@ -62,7 +62,7 @@
    - `actions/<instrument_id>.parquet`：分红与拆合股事件及复权因子序列（`ex_date, split_numerator, split_denominator, cash_dividend, currency, provider_factor`）。
    - `series/<series_id>.parquet`：宏观与行业序列（`obs_date, value, unit, frequency, vintage_date, public_at, provider`）。
    - `manifests/<subject_key>.json`：当前生效分片文件名、SHA-256、覆盖起止期、已知缺口说明与最后检查时间（更新时先写新分片，再原子替换 manifest）。
-2. **`D:\Research_Cache\library\<sha256[:2]>\<sha256>.<ext>`**
+2. **`<RESEARCH_CACHE_DIR>/library/<sha256[:2]>/<sha256>.<ext>`**
    - 存放按需下载的年报/10-K/招股书 PDF、路演字幕及用户导入的本地资料，免于缓存清理。
 
 ---

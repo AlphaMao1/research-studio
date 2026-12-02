@@ -7,9 +7,19 @@
 [![React 19 + TypeScript](https://img.shields.io/badge/Frontend-React%2019%20%2B%20TS-61DAFB.svg)](apps/studio-web/package.json)
 [![Bilingual EN/ZH](https://img.shields.io/badge/UI-English%20%7C%20%E4%B8%AD%E6%96%87-10B981.svg)](#bilingual-workbench)
 
-**English** | [简体中文](README.zh-CN.md)
+**English** | [简体中文](README.zh-CN.md) · [**Live Cloud Run Demo Sandbox →**](https://research-studio-856206696998.us-central1.run.app)
 
-> **Why we deleted the built-in AI chatbox:** When an LLM lives inside your financial spreadsheet or memo editor, it silently overwrites your thesis, mixes run-rate ARR with quarterly GAAP revenue, and hallucinates arithmetic. **Research Studio** flips the architecture: human beliefs, immutable revision chains, primary source anchors, and deterministic `Decimal` operating models live as plain-text Git files on disk. External AI agents (**Kiro**, Claude Code, Codex, or any MCP client) connect over a stateless loopback **MCP server (`/mcp`)**, read your live Focus Bar context, and submit **sandboxed proposals** — never direct overwrites.
+> **Why we deleted the built-in AI chatbox:** When an LLM lives inside your financial spreadsheet or memo editor, it silently overwrites your thesis, mixes run-rate ARR with quarterly GAAP revenue, and hallucinates arithmetic. **Research Studio** flips the architecture: human beliefs, immutable revision chains, primary source anchors, and deterministic `Decimal` operating models live as plain-text Git files on disk. External AI harnesses (**Kiro CLI**, Claude Code, Codex, OpenCode, or any MCP/ACP client) connect via **bidirectional loopback ACP + MCP** — Studio dispatches live Focus context to `kiro-cli acp`, automatically injects its live `/mcp` server, and receives **sandboxed proposals** — never direct overwrites.
+
+![Research Studio — Post-IPO Anthropic Beliefs Ledger & Core Thesis](docs/assets/beliefs-light.png)
+
+---
+
+## Visual Tour: Dual Palettes, Native Kiro ACP & Sandbox Model Diff
+
+| Native Kiro ACP Co-Researcher (Swiss Archival Graphite Dark) | Same-Data Sandbox Model Diff & Atomic Review |
+| :---: | :---: |
+| ![Models Lab & Native Kiro ACP Console](docs/assets/models-acp-graphite-dark.png) | ![Threads Sandbox Model Diff](docs/assets/threads-sandbox-diff.png) |
 
 ---
 
@@ -19,18 +29,21 @@ Research Studio stitches five radically different disciplines into a single cohe
 
 ```mermaid
 flowchart LR
-    H["Human Analyst (Web UI · EN/ZH)"] <-->|"ETag Optimistic Locking + SSE"| API["FastAPI Core + Deterministic Decimal Engine"]
+    H["Human Analyst (Web UI · EN/ZH · Dual Palettes)"] <-->|"ETag Optimistic Locking + SSE"| API["FastAPI Core + Deterministic Decimal Engine"]
     API <-->|"Plain-Text Git Files (JSON / CSV / MD)"| WS["Research Workspace (Beliefs · Models · Memos · Threads)"]
     API <-->|"Offline Parquet + DuckDB"| DATA["Multi-Market Data Engine (US · CN A-Share · HK)"]
-    AGENT["External AI Agent (Kiro · Claude Code · Codex)"] <-->|"Stateless Loopback MCP (/mcp) + CLI"| API
+    API -->|"Loopback ACP (kiro-cli acp + auto /mcp injection)"| AGENT["External AI Harness (Kiro · Claude · Codex · OpenCode)"]
+    AGENT -->|"Stateless Loopback MCP (/mcp, 11 tools) + CLI"| API
     AGENT -.->|"Sandboxed Proposals Only (Never Direct Overwrite)"| WS
 ```
 
 1. **Git-Native Belief Ledger (`ledger/`)**: First-class human judgments (`my_call`, `hunch`, `open_question`) with explicit **falsifiers**, **immutable `supersedes` revision chains**, and **`rs://` margin annotations**. Contested beliefs automatically trigger live red/amber alert badges across linked model assumptions and causal graph nodes.
 2. **Deterministic Multi-Period Operating Engine (`models/`)**: Strict `Decimal` arithmetic (38-digit precision) with **unit & `measure_kind` enforcement** (`Q_flow` vs. `run_rate` vs. `ratio` can never be accidentally summed), `actuals`/`forecast` period dispatch, qualitative causal skeletons, **2D sensitivity heatmaps**, **waterfall bridges**, **1-factor elasticity tornado charts**, and immutable pinned snapshots.
-3. **Sandboxed Agent Protocol (`/mcp` + `threads/`)**: Loopback-only stateless MCP server (11 tools) + `studio` CLI. External agents inspect your pinned focus context (`studio_get_focus`), run deterministic sensitivity and diff sweeps (`studio_model_inspect`, `studio_model_diff`), and propose **structural model revisions** (`propose_model_revision`) or **red-team belief challenges** (`challenge_belief`). You inspect a full **Sandbox Model Diff** (structure delta + Decimal output deltas + affected scenarios) before clicking **Accept** — backed by **1-click Atomic Undo** with drift protection.
+3. **Bidirectional Loopback ACP + MCP Agent Loop (`/api/v1/acp` + `/mcp` + `threads/`)**:
+   - **Native ACP Bridge (`kiro-cli acp`)**: Dispatch live Focus context directly from the Focus Bar into your local Kiro CLI (or Claude / Codex / OpenCode / Gemini ACP harness) with real-time streaming, tool-call telemetry, interactive permission approval, and automatic loopback `/mcp` URL injection — **zero built-in LLM API keys and zero window switching**. Automatically disabled in hosted/Cloud Run mode (`STUDIO_DISABLE_ACP=1`).
+   - **Stateless Loopback MCP (11 tools) + CLI**: Agents call `studio_get_focus`, `studio_model_inspect`, `studio_model_diff`, and submit isolated proposals (`propose_model_revision`, `challenge_belief`, `add_source`). You inspect a full **Sandbox Model Diff** (structure delta + Decimal output deltas + affected scenarios) before clicking **Accept** — backed by **1-click Atomic Undo** with drift protection.
 4. **Offline-First Multi-Market Data Engine (`packages/data-engine`)**: Free-first market data pipeline across **US (SEC EDGAR XBRL, Tiingo, Finnhub, FRED)**, **China A-Shares (FTShare, BaoStock, CNINFO)**, and **Hong Kong (HKEXnews)** stored in partitioned Parquet + in-memory DuckDB. Explicit `fetch` vs. zero-network `query` separation.
-5. **Publication-Grade Visual Workbench (`apps/studio-web`)**: Built with React 19, TypeScript, Tailwind v4, SVG/d3-scale institutional charts, TradingView Lightweight Charts, interactive Causal Mechanism DAG, full **EN / 中文 live toggle**, and **3× HD PNG export**.
+5. **Publication-Grade Visual Workbench (`apps/studio-web`)**: Built with React 19, TypeScript, Tailwind v4, SVG/d3-scale institutional charts, TradingView Lightweight Charts, interactive Causal Mechanism DAG, **dual Light/Dark institutional palettes** (**Warm Limestone / Obsidian** & **Swiss Archival Graphite**), full **EN / 中文 live toggle**, and **3× HD PNG export**.
 
 ---
 
@@ -80,9 +93,9 @@ Register the local loopback MCP endpoint in **Kiro** (`.kiro/settings/mcp.json`)
 }
 ```
 
-### Example Human ↔ Agent Loop
-1. In the Web UI, pin a contested belief or model assumption to the **Focus Bar** and click **Copy Agent Cue**.
-2. Paste the cue into Kiro (or your agent of choice). The agent calls `studio_get_focus`, `studio_model_inspect`, and `studio_model_diff`, runs deterministic sweeps, and submits a structured exploration proposal (`studio_thread_open` → `studio_thread_save_notes` → `studio_thread_submit_proposal`) without touching your committed assets.
+### Example Human ↔ Agent Loop (ACP Direct or Clipboard Cue)
+1. **Direct Local ACP (Recommended)**: Pin a contested belief or model assumption to the **Focus Bar** and click **Kiro ACP**. Studio spawns `kiro-cli acp` locally, automatically attaches your running `/mcp` server and live Focus context, and streams tool calls (`studio_get_focus`, `studio_model_inspect`, `studio_thread_submit_proposal`) directly inside the drawer.
+2. **Clipboard / Cloud Handoff**: Click **Copy Agent Cue** (for any external terminal MCP agent) or **Handoff Pack** (for self-contained cloud research).
 3. Back in **Review Threads**, click **Preview Sandbox Diff** to compare structural & numerical deltas across scenarios, then **Accept**, **Rebut**, or **Atomic Undo**.
 
 ---
