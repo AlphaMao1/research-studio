@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { RiAlertLine, RiCrosshair2Line, RiRadarLine, RiShieldCheckLine } from '@remixicon/react';
 import { cx } from '@/utils/cx';
 import type {
@@ -49,7 +50,7 @@ const EVIDENCE_META: Record<
   },
 };
 
-export function ElasticityTornadoCard({
+export const ElasticityTornadoCard = memo(function ElasticityTornadoCard({
   elasticity,
   loading,
   outputs,
@@ -339,4 +340,4 @@ export function ElasticityTornadoCard({
       </div>
     </section>
   );
-}
+});

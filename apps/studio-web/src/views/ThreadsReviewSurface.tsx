@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import {
@@ -20,23 +20,25 @@ import { ApiConflictError, studioApi } from '../api/client';
 import type {
   BeliefItem,
   BeliefKind,
-  ModelDiffResult,
   ProposalItem,
-  ProposalOp,
-  ReviewDecisionInput,
   ThreadDetail,
-  ThreadRelationKind,
   ThreadStatus,
   ThreadSummary,
 } from '../api/types';
-import { Button, SegmentedControl, StudioDialog, useStudioToast } from '../components/ui';
+import { NewRoundDialog } from '../components/threads/NewRoundDialog';
+import { ProposalPayloadPreview } from '../components/threads/ProposalPayloadPreview';
+import { Button, SegmentedControl, useStudioToast } from '../components/ui';
 import { CITATION_MATCH_RE, CITATION_SPLIT_RE, escapeApproxTildes } from '../lib/format';
 import { useI18n } from '../lib/i18n';
+import { makePromoteId } from '../lib/ids';
+import {
+  buildReviewDecisions,
+  PROPOSAL_OP_LABELS as OP_LABELS,
+  RELATION_LABEL,
+  THREAD_STATUS_META as STATUS_META,
+  type DraftDecisionState,
+} from '../lib/reviewPayload';
 import { buildRsUri, friendlyErrorMessage } from '../lib/rsLinks';
-
-const ModelDiffPanel = lazy(() =>
-  import('../components/model/ModelDiffPanel').then((m) => ({ default: m.ModelDiffPanel })),
-);
 
 interface ThreadsReviewSurfaceProps {
   projectSlug: string;
@@ -53,66 +55,6 @@ interface ThreadsReviewSurfaceProps {
   onPinToFocus: (uri: string, label: string, quote?: string) => void;
   onAnnotateTarget: (uri: string, label: string, quote?: string) => void;
   onMutated: () => void;
-}
-
-const RELATION_LABEL: Record<ThreadRelationKind, [string, string]> = {
-  opens: ['新开维度', 'New Angle'],
-  supports: ['补充证据', 'Evidence Check'],
-  drills_into: ['深挖追问', 'Deep Dive'],
-  challenges: ['质疑证伪', 'Red-Team Challenge'],
-};
-
-const STATUS_META: Record<ThreadStatus, { labelZh: string; labelEn: string; dot: string; badge: string }> = {
-  ready_for_review: {
-    labelZh: '待审阅',
-    labelEn: 'Ready for Review',
-    dot: 'bg-accent-600 dark:bg-accent-400',
-    badge: 'bg-accent-100 text-accent-700 dark:bg-accent-950 dark:text-accent-300',
-  },
-  open: {
-    labelZh: '探索中',
-    labelEn: 'In Progress',
-    dot: 'bg-amber-500',
-    badge: 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300',
-  },
-  reviewed: {
-    labelZh: '已审毕',
-    labelEn: 'Reviewed',
-    dot: 'bg-emerald-500',
-    badge: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300',
-  },
-  archived: {
-    labelZh: '已归档',
-    labelEn: 'Archived',
-    dot: 'bg-neutral-400',
-    badge: 'bg-background-secondary-default text-text-tertiary',
-  },
-};
-
-const OP_LABELS: Record<ProposalOp, [string, string]> = {
-  add_source: ['补充一手来源', 'Add Primary Source'],
-  upsert_document: ['更新研究文稿', 'Update Research Memo'],
-  upsert_table: ['更新数据表', 'Update Data Table'],
-  upsert_chart: ['更新图表规格', 'Update Chart Spec'],
-  attach_evidence_to_belief: ['为判断补充证据', 'Attach Evidence to Belief'],
-  challenge_belief: ['对判断提出反证', 'Challenge Belief'],
-  propose_belief: ['建议新增认知条目', 'Propose New Belief'],
-  address_annotation: ['回应页边批注', 'Address Margin Note'],
-  propose_model_revision: ['重构模型结构', 'Refactor Operating Model'],
-};
-
-interface DraftDecisionState {
-  action: 'accept' | 'reject' | 'rebut';
-  rebuttalText: string;
-  overrideTitle: string;
-  overrideStatement: string;
-  overrideKind: BeliefKind;
-  overrideRevisionNote: string;
-  reviseOldBelief: boolean;
-}
-
-function makePromoteId(): string {
-  return `pm_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
 }
 
 export function ThreadsReviewSurface({
@@ -143,10 +85,6 @@ export function ThreadsReviewSurface({
 
   // New Thread Dialog
   const [newOpen, setNewOpen] = useState(false);
-  const [newTitle, setNewTitle] = useState('');
-  const [newQuestion, setNewQuestion] = useState('');
-  const [newRelation, setNewRelation] = useState<ThreadRelationKind>('opens');
-  const [creating, setCreating] = useState(false);
 
   const orderedThreads = useMemo(() => {
     const rank: Record<ThreadStatus, number> = {
@@ -252,58 +190,12 @@ export function ThreadsReviewSurface({
   const handleSubmitReview = async (force = false) => {
     if (!detail || !detail.proposal_etag || selectedEntries.length === 0) return;
 
-    const payloadDecisions: ReviewDecisionInput[] = [];
-    for (const [itemId, draft] of selectedEntries) {
-      const item = detail.proposal?.items.find((i) => i.item_id === itemId);
-      if (!item) continue;
-
-      if (draft.action === 'rebut') {
-        if (!draft.rebuttalText.trim()) {
-          notify(
-            tr(
-              `请为「${item.title || '待反驳建议'}」写一句你的反驳或追问`,
-              `Please enter a rebuttal or follow-up for "${item.title || 'proposal item'}"`,
-            ),
-            'error',
-          );
-          return;
-        }
-        payloadDecisions.push({
-          item_id: itemId,
-          action: 'rebut',
-          rebuttal_text: draft.rebuttalText.trim(),
-        });
-      } else if (draft.action === 'reject') {
-        payloadDecisions.push({ item_id: itemId, action: 'reject' });
-      } else {
-        const humanOverride: Record<string, unknown> = {};
-        if (item.op === 'propose_belief') {
-          if (draft.overrideTitle.trim()) humanOverride.title = draft.overrideTitle.trim();
-          if (draft.overrideStatement.trim()) humanOverride.statement = draft.overrideStatement.trim();
-          humanOverride.kind = draft.overrideKind;
-        } else if (item.op === 'challenge_belief' && draft.reviseOldBelief) {
-          if (!draft.overrideStatement.trim()) {
-            notify(
-              tr('勾选同时修正原判断时，请亲笔填写新的判断正文', 'Write the revised belief statement in your own words'),
-              'error',
-            );
-            return;
-          }
-          humanOverride.revise = true;
-          humanOverride.new_belief_id = `b_${Date.now().toString(36).slice(-4)}${Math.random().toString(36).slice(2, 6)}`;
-          humanOverride.statement = draft.overrideStatement.trim();
-          if (draft.overrideTitle.trim()) humanOverride.title = draft.overrideTitle.trim();
-          if (draft.overrideRevisionNote.trim()) {
-            humanOverride.revision_note = draft.overrideRevisionNote.trim();
-          }
-        }
-        payloadDecisions.push({
-          item_id: itemId,
-          action: 'accept',
-          ...(Object.keys(humanOverride).length > 0 ? { human_override: humanOverride } : {}),
-        });
-      }
+    const built = buildReviewDecisions(detail.proposal?.items ?? [], selectedEntries);
+    if (built.errorZh || built.errorEn) {
+      notify(tr(built.errorZh || '', built.errorEn || ''), 'error');
+      return;
     }
+    const payloadDecisions = built.decisions;
 
     setSubmittingReview(true);
     setDriftConflict(null);
@@ -355,31 +247,6 @@ export function ThreadsReviewSurface({
       onMutated();
     } catch (err) {
       notify(friendlyErrorMessage(err), 'error');
-    }
-  };
-
-  const handleCreateThread = async () => {
-    if (!newTitle.trim() && !newQuestion.trim()) {
-      notify(tr('请写下这轮探索想弄清的问题', 'Please describe the question for this exploration round'), 'error');
-      return;
-    }
-    setCreating(true);
-    try {
-      const created = await studioApi.openThread(projectSlug, {
-        title: newTitle.trim() || newQuestion.trim().slice(0, 32),
-        question: newQuestion.trim() || newTitle.trim(),
-        relation_kind: newRelation,
-      });
-      setNewOpen(false);
-      setNewTitle('');
-      setNewQuestion('');
-      onSelectRound(created.round_id);
-      notify(tr('已开启新的探索回合', 'Opened new exploration round'));
-      onMutated();
-    } catch (err) {
-      notify(friendlyErrorMessage(err), 'error');
-    } finally {
-      setCreating(false);
     }
   };
 
@@ -995,393 +862,15 @@ export function ThreadsReviewSurface({
         )}
       </div>
 
-      {/* New Exploration Round Modal */}
-      <StudioDialog
+      <NewRoundDialog
         open={newOpen}
+        projectSlug={projectSlug}
         onClose={() => setNewOpen(false)}
-        title={tr('开启新一轮探索', 'Open Exploration Round')}
-        subtitle={tr(
-          '所有中间草稿与候选结论均在隔离区推进，经你审阅后才升级入主线',
-          'Draft notes and proposals stay isolated until you selectively adopt them',
-        )}
-      >
-        <div className="space-y-3.5">
-          <div>
-            <label className="block text-caption-1-medium text-text-secondary">
-              {tr('与现有研究的关系', 'Relation to Existing Thesis')}
-            </label>
-            <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {(['opens', 'supports', 'drills_into', 'challenges'] as const).map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  aria-pressed={newRelation === r}
-                  onClick={() => setNewRelation(r)}
-                  className={cx(
-                    'cursor-pointer rounded-xl px-3 py-1.5 text-caption-1-medium',
-                    newRelation === r
-                      ? 'bg-accent-100 font-semibold text-accent-700 dark:bg-accent-950 dark:text-accent-300'
-                      : 'bg-background-secondary-default text-text-secondary',
-                  )}
-                >
-                  {tr(RELATION_LABEL[r][0], RELATION_LABEL[r][1])}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-caption-1-medium text-text-secondary">
-              {tr('本轮主题', 'Round Title')}
-            </label>
-            <input
-              type="text"
-              value={newTitle}
-              onChange={(e) => setNewTitle(e.target.value)}
-              placeholder={tr(
-                '例如：核查 AEC 铜缆对 PCIe Retimer 用量的替代边界',
-                'e.g., Stress-test AWS Trainium2 inference cost savings vs. GPU cluster lease',
-              )}
-              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
-            />
-          </div>
-
-          <div>
-            <label className="block text-caption-1-medium text-text-secondary">
-              {tr('具体要弄清的问题', 'Specific Research Question')}
-            </label>
-            <textarea
-              rows={3}
-              value={newQuestion}
-              onChange={(e) => setNewQuestion(e.target.value)}
-              placeholder={tr('写清想验证的事实、数据口径或分歧点', 'Specify the facts, definitions, or debate to investigate')}
-              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular leading-relaxed text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
-            />
-          </div>
-
-          <div className="flex justify-end gap-2 pt-1">
-            <Button variant="ghost" onPress={() => setNewOpen(false)}>
-              {tr('取消', 'Cancel')}
-            </Button>
-            <Button variant="primary" loading={creating} onPress={handleCreateThread}>
-              {tr('创建回合', 'Create Round')}
-            </Button>
-          </div>
-        </div>
-      </StudioDialog>
+        onCreated={(rid) => {
+          onSelectRound(rid);
+          onMutated();
+        }}
+      />
     </div>
   );
-}
-
-function ProposalPayloadPreview({
-  projectSlug,
-  roundId,
-  item,
-  beliefsById,
-  resolveSourceLabel,
-  onNavigateRsUri,
-  onOpenSourceRef,
-}: {
-  projectSlug: string;
-  roundId: string;
-  item: ProposalItem;
-  beliefsById: Map<string, BeliefItem>;
-  resolveSourceLabel: (rawRef: string) => string;
-  onNavigateRsUri: (uri: string) => void;
-  onOpenSourceRef: (ref: string) => void;
-}) {
-  const { tr } = useI18n();
-  const [diffOpen, setDiffOpen] = useState(false);
-  const [diffLoading, setDiffLoading] = useState(false);
-  const [diffScenario, setDiffScenario] = useState('base');
-  const [diffData, setDiffData] = useState<ModelDiffResult | null>(null);
-  const [diffError, setDiffError] = useState<string | null>(null);
-  const p = item.payload ?? {};
-
-  if (item.op === 'challenge_belief' || item.op === 'attach_evidence_to_belief') {
-    const bid = typeof p.belief_id === 'string' ? p.belief_id : '';
-    const target = bid ? beliefsById.get(bid) : undefined;
-    const refs = Array.isArray(p.source_refs) ? p.source_refs : [];
-    return (
-      <div className="mt-3 space-y-2 rounded-xl bg-background-secondary-default/65 p-3.5 text-caption-1-regular">
-        {bid && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-text-tertiary">{tr('目标判断：', 'Target Belief: ')}</span>
-            <button
-              type="button"
-              onClick={() => onNavigateRsUri(buildRsUri(projectSlug, 'belief', bid))}
-              className="inline-flex cursor-pointer items-center gap-1 font-semibold text-accent-700 hover:underline dark:text-accent-300"
-            >
-              <RiLinkM className="size-3" />
-              <span>{target?.title || bid}</span>
-            </button>
-          </div>
-        )}
-        {typeof p.counter_evidence === 'string' && p.counter_evidence && (
-          <p className="leading-relaxed text-rose-800 dark:text-rose-200">{p.counter_evidence}</p>
-        )}
-        {typeof p.suggested_statement === 'string' && p.suggested_statement && (
-          <div className="rounded-lg bg-background-inner-default px-3 py-2 text-text-secondary">
-            <span className="font-semibold text-text-primary">
-              {tr('参考替代措辞：', 'Suggested Alternative Wording: ')}
-            </span>
-            {p.suggested_statement}
-          </div>
-        )}
-        {refs.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 pt-0.5">
-            {refs.map((r, i) => {
-              const raw = typeof r === 'string' ? r.replace(/^@?source:/, '') : String(r);
-              const friendly = resolveSourceLabel(raw);
-              return (
-                <button
-                  key={i}
-                  type="button"
-                  title={friendly}
-                  onClick={() => onOpenSourceRef(raw)}
-                  className="inline-flex max-w-[260px] cursor-pointer items-center gap-1 rounded-md bg-background-inner-default px-2 py-0.5 text-caption-2-medium text-text-secondary hover:text-accent-600"
-                >
-                  <RiFileTextLine className="size-3 shrink-0" />
-                  <span className="truncate">{friendly}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  if (item.op === 'propose_belief') {
-    return (
-      <div className="mt-3 space-y-1.5 rounded-xl bg-background-secondary-default/65 p-3.5 text-caption-1-regular text-text-secondary">
-        {typeof p.statement === 'string' && p.statement && (
-          <p className="leading-relaxed text-text-primary">{p.statement}</p>
-        )}
-        {typeof p.reasoning === 'string' && p.reasoning && (
-          <p>
-            <strong className="text-text-primary">{tr('依据：', 'Reasoning: ')}</strong>
-            {p.reasoning}
-          </p>
-        )}
-        {typeof p.falsifier === 'string' && p.falsifier && (
-          <p>
-            <strong className="text-text-primary">{tr('证伪条件：', 'Falsifier: ')}</strong>
-            {p.falsifier}
-          </p>
-        )}
-      </div>
-    );
-  }
-
-  if (item.op === 'add_source') {
-    const anchors = Array.isArray(p.anchors) ? (p.anchors as Array<Record<string, unknown>>) : [];
-    return (
-      <div className="mt-3 space-y-1.5 rounded-xl bg-background-secondary-default/65 p-3.5 text-caption-1-regular text-text-secondary">
-        <div className="font-semibold text-text-primary">
-          {String(p.title || p.source_id || tr('新来源', 'New Source'))}
-        </div>
-        {anchors.slice(0, 3).map((anc, i) => (
-          <div key={i} className="border-s-2 border-accent-500/40 ps-2.5">
-            <span className="font-medium text-text-primary">
-              {String(anc.label || tr('摘录', 'Excerpt'))}:{' '}
-            </span>
-            <span>“{String(anc.quote || '')}”</span>
-          </div>
-        ))}
-      </div>
-    );
-  }
-
-  if (item.op === 'upsert_document') {
-    const md = typeof p.markdown === 'string' ? p.markdown : '';
-    const isLong = md.length > 260 || md.split('\n').length > 4;
-    return (
-      <div className="mt-3 rounded-xl bg-background-secondary-default/65 p-3.5 text-caption-1-regular text-text-secondary">
-        <div className="mb-1 text-[11px] font-semibold text-text-primary">
-          {p.mode === 'append' ? tr('追加文稿段落', 'Append Memo Section') : tr('更新研究文稿', 'Update Research Memo')}
-        </div>
-        {isLong ? (
-          <details className="studio-disclosure">
-            <summary className="text-caption-1-medium text-accent-700 hover:underline dark:text-accent-300">
-              <span>{tr(`展开查看完整提案正文（${md.length} 字）`, `Expand full proposal text (${md.length} chars)`)}</span>
-            </summary>
-            <div className="mt-2 max-h-[320px] overflow-y-auto whitespace-pre-wrap rounded-lg bg-background-inner-default p-3 leading-relaxed text-text-primary">
-              {md}
-            </div>
-          </details>
-        ) : (
-          <p className="whitespace-pre-wrap leading-relaxed text-text-primary">{md}</p>
-        )}
-      </div>
-    );
-  }
-
-  if (item.op === 'upsert_table' || item.op === 'upsert_chart') {
-    const title =
-      typeof p.metadata === 'object' && p.metadata && 'title' in p.metadata
-        ? String((p.metadata as Record<string, unknown>).title || '')
-        : typeof p.spec === 'object' && p.spec && 'title' in p.spec
-          ? String((p.spec as Record<string, unknown>).title || '')
-          : '';
-    const rawPreview =
-      item.op === 'upsert_table'
-        ? String(p.csv || '')
-        : JSON.stringify(p.spec ?? {}, null, 2);
-    return (
-      <div className="mt-3 rounded-xl bg-background-secondary-default/65 p-3.5 text-caption-1-regular text-text-secondary">
-        {title && <div className="mb-1 font-semibold text-text-primary">{title}</div>}
-        <details className="studio-disclosure">
-          <summary className="text-caption-1-medium text-accent-700 hover:underline dark:text-accent-300">
-            <span>
-              {item.op === 'upsert_table'
-                ? tr('展开查看完整表格数据', 'Expand full table CSV')
-                : tr('展开查看完整图表定义', 'Expand full chart spec')}
-            </span>
-          </summary>
-          <pre className="mt-2 max-h-[260px] overflow-auto rounded-lg bg-background-inner-default p-3 font-mono text-[11.5px] leading-relaxed text-text-primary">
-            {rawPreview}
-          </pre>
-        </details>
-      </div>
-    );
-  }
-
-  if (item.op === 'address_annotation') {
-    const annId = typeof p.annotation_id === 'string' ? p.annotation_id : '';
-    return (
-      <div className="mt-3 space-y-1.5 rounded-xl bg-background-secondary-default/65 p-3.5 text-caption-1-regular text-text-secondary">
-        {annId && (
-          <button
-            type="button"
-            onClick={() => onNavigateRsUri(buildRsUri(projectSlug, 'annotation', annId))}
-            className="inline-flex cursor-pointer items-center gap-1 font-semibold text-accent-700 hover:underline dark:text-accent-300"
-          >
-            <RiChatQuoteLine className="size-3.5" />
-            <span>{tr('定位到原批注', 'Jump to Margin Note')}</span>
-          </button>
-        )}
-        {typeof p.response_summary === 'string' && p.response_summary && (
-          <p className="leading-relaxed text-text-primary">{p.response_summary}</p>
-        )}
-      </div>
-    );
-  }
-
-  if (item.op === 'propose_model_revision') {
-    const mid = typeof p.model_id === 'string' ? p.model_id : '';
-    const changeSummary = typeof p.change_summary === 'string' ? p.change_summary : '';
-    const candidate =
-      typeof p.model === 'object' && p.model !== null ? (p.model as Record<string, unknown>) : null;
-    const candidateTitle =
-      candidate && typeof candidate.title === 'string' ? candidate.title : mid;
-    const assumptionCount = Array.isArray(candidate?.assumptions) ? candidate.assumptions.length : 0;
-    const nodeCount = Array.isArray(candidate?.nodes) ? candidate.nodes.length : 0;
-
-    const fetchScenarioDiff = async (sid: string) => {
-      if (!mid) return;
-      setDiffScenario(sid);
-      setDiffLoading(true);
-      setDiffError(null);
-      try {
-        const res = await studioApi.diffModel(
-          projectSlug,
-          mid,
-          item.status === 'pending'
-            ? { round_id: roundId, item_id: item.item_id, scenario_id: sid }
-            : { candidate: candidate ?? {}, scenario_id: sid },
-        );
-        setDiffData(res);
-      } catch (err) {
-        setDiffError(friendlyErrorMessage(err));
-      } finally {
-        setDiffLoading(false);
-      }
-    };
-
-    const handleToggleDiff = async () => {
-      if (diffOpen) {
-        setDiffOpen(false);
-        return;
-      }
-      setDiffOpen(true);
-      if (diffData || !mid) return;
-      await fetchScenarioDiff(diffScenario);
-    };
-
-    const scenarioOptions = diffData
-      ? [
-          { id: 'base', label: tr('基准情景', 'Base') },
-          ...diffData.affected_scenarios
-            .filter((s) => s.scenario_id !== 'base')
-            .map((s) => ({
-              id: s.scenario_id,
-              label: (s.title || s.scenario_id).split(/[：:]/)[0]?.trim() || s.scenario_id,
-            })),
-        ]
-      : undefined;
-
-    return (
-      <div className="mt-3 space-y-2.5 rounded-xl bg-background-secondary-default/65 p-3.5 text-caption-1-regular text-text-secondary">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            {mid && (
-              <button
-                type="button"
-                onClick={() => onNavigateRsUri(buildRsUri(projectSlug, 'model', mid))}
-                className="inline-flex cursor-pointer items-center gap-1 font-semibold text-accent-700 hover:underline dark:text-accent-300"
-              >
-                <RiGitBranchLine className="size-3.5" />
-                <span>
-                  {tr('目标模型：', 'Target Model: ')}
-                  {candidateTitle || mid}
-                </span>
-              </button>
-            )}
-            <span className="rounded-full bg-background-inner-default px-2 py-0.5 text-[11px] text-text-tertiary">
-              {tr(`${assumptionCount} 项假设 · ${nodeCount} 个节点`, `${assumptionCount} assumptions · ${nodeCount} nodes`)}
-            </span>
-          </div>
-
-          {mid && (
-            <Button variant="secondary" size="xs" onPress={handleToggleDiff}>
-              {diffOpen
-                ? tr('收起沙盘对比', 'Hide Sandbox Diff')
-                : tr('查看沙盘结构与结果对比', 'Preview Sandbox Diff')}
-            </Button>
-          )}
-        </div>
-
-        {changeSummary && <p className="leading-relaxed text-text-primary">{changeSummary}</p>}
-
-        {diffOpen && (
-          <div className="pt-1">
-            {diffLoading ? (
-              <div className="rounded-xl bg-background-inner-default py-6 text-center text-caption-1-regular text-text-tertiary">
-                {tr('正在同一份底表数据上测算结构与结果差异…', 'Computing same-data structural & output diff…')}
-              </div>
-            ) : diffError ? (
-              <div className="rounded-xl border border-rose-200 bg-rose-50/70 px-3 py-2 text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
-                {tr('无法生成沙盘预览：', 'Failed to compute sandbox diff: ')}
-                {diffError}
-              </div>
-            ) : diffData ? (
-              <Suspense fallback={null}>
-                <ModelDiffPanel
-                  diff={diffData}
-                  compact
-                  scenarioOptions={scenarioOptions}
-                  onSelectScenario={(sid) => {
-                    if (sid !== diffData.scenario_id) void fetchScenarioDiff(sid);
-                  }}
-                />
-              </Suspense>
-            ) : null}
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  return null;
 }

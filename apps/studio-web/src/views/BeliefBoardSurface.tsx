@@ -5,7 +5,6 @@ import {
   RiArrowDownSLine,
   RiArrowRightLine,
   RiChatQuoteLine,
-  RiCheckDoubleLine,
   RiCompass3Line,
   RiCrosshair2Line,
   RiDeleteBinLine,
@@ -22,14 +21,20 @@ import { studioApi } from '../api/client';
 import type {
   BeliefItem,
   BeliefKind,
-  ConvictionLevel,
-  EvidenceStatus,
   ProjectShow,
   SourceAnchor,
   SourceContent,
   ThreadSummary,
 } from '../api/types';
-import { Button, StudioDialog, useStudioToast } from '../components/ui';
+import { BeliefEditorDialog, StanceEditorDialog } from '../components/beliefs/BeliefDialogs';
+import { Button, useStudioToast } from '../components/ui';
+import {
+  BELIEF_EVIDENCE_META as EVIDENCE_META,
+  BELIEF_KIND_META as KIND_META,
+  CONVICTION_LABEL,
+  parseSourceRefLabel,
+  type BeliefFilterMode as FilterMode,
+} from '../lib/beliefMeta';
 import { resolveProjectStance } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 import { buildRsUri, friendlyErrorMessage } from '../lib/rsLinks';
@@ -49,74 +54,6 @@ interface BeliefBoardSurfaceProps {
   onOpenThread: (roundId: string) => void;
   onOpenCitation?: (source: SourceContent, anchor?: SourceAnchor | null) => void;
   onMutated: () => void;
-}
-
-type FilterMode = 'active' | 'my_call' | 'hunch' | 'open_question' | 'revised';
-
-const KIND_META: Record<BeliefKind, { labelZh: string; labelEn: string; badge: string; stripe: string }> = {
-  my_call: {
-    labelZh: '我的判断',
-    labelEn: 'My Call',
-    badge: 'bg-accent-100 text-accent-700 dark:bg-accent-950 dark:text-accent-300',
-    stripe: 'bg-accent-600 dark:bg-accent-400',
-  },
-  hunch: {
-    labelZh: '我的怀疑',
-    labelEn: 'Hunch',
-    badge: 'bg-violet-100 text-violet-700 dark:bg-violet-950/70 dark:text-violet-300',
-    stripe: 'bg-violet-500 dark:bg-violet-400',
-  },
-  open_question: {
-    labelZh: '待补空白',
-    labelEn: 'Open Question',
-    badge: 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300',
-    stripe: 'bg-amber-500 dark:bg-amber-400',
-  },
-};
-
-const EVIDENCE_META: Record<EvidenceStatus, { labelZh: string; labelEn: string; badge: string }> = {
-  verified: {
-    labelZh: '一手证实',
-    labelEn: 'Verified',
-    badge: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300',
-  },
-  partial: {
-    labelZh: '部分支撑',
-    labelEn: 'Partial',
-    badge: 'bg-[var(--accent-soft)] text-accent-700 dark:text-accent-300',
-  },
-  contested: {
-    labelZh: '出现反证',
-    labelEn: 'Contested',
-    badge: 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300',
-  },
-  unverified: {
-    labelZh: '尚无一手证据',
-    labelEn: 'Unverified',
-    badge: 'bg-[var(--bg-well)] text-text-tertiary',
-  },
-};
-
-const CONVICTION_LABEL: Record<ConvictionLevel, [string, string]> = {
-  high: ['高确信', 'High Conviction'],
-  medium: ['中确信', 'Medium Conviction'],
-  low: ['低确信', 'Low Conviction'],
-};
-
-function parseSourceRefLabel(ref: string | Record<string, unknown>): { raw: string; display: string } {
-  if (typeof ref === 'string') {
-    const clean = ref.replace(/^@?source:/, '');
-    const [sid, anc] = clean.split('#');
-    return { raw: clean, display: anc ? `${sid} · ${anc}` : sid };
-  }
-  const sid = String(ref.source_id || '');
-  const anc = ref.anchor_id ? String(ref.anchor_id) : '';
-  return { raw: anc ? `${sid}#${anc}` : sid, display: anc ? `${sid} · ${anc}` : sid };
-}
-
-function makeShortId(prefix: string): string {
-  const rand = Math.random().toString(36).slice(2, 7);
-  return `${prefix}_${Date.now().toString(36).slice(-4)}${rand}`;
 }
 
 export function BeliefBoardSurface({
@@ -140,24 +77,11 @@ export function BeliefBoardSurface({
 
   // Create / Edit Belief Modal
   const [editorMode, setEditorMode] = useState<'create' | 'edit' | 'revise' | null>(null);
+  const [defaultCreateKind, setDefaultCreateKind] = useState<BeliefKind>('my_call');
   const [editingBelief, setEditingBelief] = useState<BeliefItem | null>(null);
-  const [formTitle, setFormTitle] = useState('');
-  const [formKind, setFormKind] = useState<BeliefKind>('my_call');
-  const [formStatement, setFormStatement] = useState('');
-  const [formReasoning, setFormReasoning] = useState('');
-  const [formFalsifier, setFormFalsifier] = useState('');
-  const [formConviction, setFormConviction] = useState<ConvictionLevel | ''>('medium');
-  const [formEvidenceStatus, setFormEvidenceStatus] = useState<EvidenceStatus>('unverified');
-  const [formRevisionNote, setFormRevisionNote] = useState('');
-  const [savingBelief, setSavingBelief] = useState(false);
 
   // Edit Project Stance Modal
   const [stanceOpen, setStanceOpen] = useState(false);
-  const [stanceDirection, setStanceDirection] = useState('');
-  const [stanceConviction, setStanceConviction] = useState('');
-  const [stanceThesis, setStanceThesis] = useState('');
-  const [stanceFalsifier, setStanceFalsifier] = useState('');
-  const [savingStance, setSavingStance] = useState(false);
 
   const byId = useMemo(() => new Map(beliefs.map((b) => [b.belief_id, b])), [beliefs]);
 
@@ -225,140 +149,22 @@ export function BeliefBoardSurface({
   const resolvedStanceDir = parsedStance.direction;
   const resolvedStanceThesis = parsedStance.thesis;
 
-  const openStanceEditor = () => {
-    setStanceDirection(String(resolvedStanceDir || tr('持续跟踪', 'Active Tracking')));
-    setStanceConviction(String(stanceObj?.conviction || ''));
-    setStanceThesis(String(resolvedStanceThesis || ''));
-    setStanceFalsifier(String(stanceObj?.falsifier || ''));
-    setStanceOpen(true);
-  };
-
-  const handleSaveStance = async () => {
-    setSavingStance(true);
-    try {
-      const latest = await studioApi.getAsset<Record<string, unknown>>(projectSlug, 'project.json');
-      const nextProject = {
-        ...latest.content,
-        updated_at: new Date().toISOString(),
-        stance: {
-          direction: stanceDirection.trim() || tr('持续跟踪', 'Active Tracking'),
-          conviction: stanceConviction.trim() || undefined,
-          thesis: stanceThesis.trim(),
-          falsifier: stanceFalsifier.trim() || undefined,
-          updated_at: new Date().toISOString().slice(0, 10),
-        },
-      };
-      await studioApi.putAsset(projectSlug, 'project.json', nextProject, latest.etag);
-      setStanceOpen(false);
-      notify(tr('已更新核心立场', 'Core stance updated'));
-      onMutated();
-    } catch (err) {
-      notify(friendlyErrorMessage(err), 'error');
-    } finally {
-      setSavingStance(false);
-    }
-  };
+  const openStanceEditor = () => setStanceOpen(true);
 
   const openCreateModal = (defaultKind: BeliefKind = 'my_call') => {
-    setEditorMode('create');
+    setDefaultCreateKind(defaultKind);
     setEditingBelief(null);
-    setFormTitle('');
-    setFormKind(defaultKind);
-    setFormStatement('');
-    setFormReasoning('');
-    setFormFalsifier('');
-    setFormConviction(defaultKind === 'my_call' ? 'medium' : '');
-    setFormEvidenceStatus('unverified');
-    setFormRevisionNote('');
+    setEditorMode('create');
   };
 
   const openEditModal = (belief: BeliefItem) => {
-    setEditorMode('edit');
     setEditingBelief(belief);
-    setFormTitle(belief.title);
-    setFormKind(belief.kind);
-    setFormStatement(belief.statement);
-    setFormReasoning(belief.reasoning);
-    setFormFalsifier(belief.falsifier);
-    setFormConviction(belief.conviction ?? '');
-    setFormEvidenceStatus(belief.evidence_status);
-    setFormRevisionNote(belief.revision_note ?? '');
+    setEditorMode('edit');
   };
 
   const openReviseModal = (belief: BeliefItem) => {
-    setEditorMode('revise');
     setEditingBelief(belief);
-    setFormTitle(belief.title);
-    setFormKind(belief.kind);
-    setFormStatement(belief.statement);
-    setFormReasoning(belief.reasoning);
-    setFormFalsifier(belief.falsifier);
-    setFormConviction(belief.conviction ?? '');
-    setFormEvidenceStatus(belief.evidence_status);
-    setFormRevisionNote('');
-  };
-
-  const handleSaveBelief = async () => {
-    if (!formTitle.trim() && !formStatement.trim()) {
-      notify(tr('请至少写下标题或判断正文', 'Please enter a title or belief statement'), 'error');
-      return;
-    }
-    setSavingBelief(true);
-    try {
-      if (editorMode === 'create') {
-        await studioApi.createBelief(projectSlug, {
-          title: formTitle.trim() || formStatement.trim().slice(0, 36),
-          kind: formKind,
-          statement: formStatement.trim() || formTitle.trim(),
-          reasoning: formReasoning.trim(),
-          falsifier: formFalsifier.trim(),
-          conviction: formConviction || null,
-          evidence_status: formEvidenceStatus,
-        });
-        notify(tr('已记入认知地图', 'Added to belief ledger'));
-      } else if (editorMode === 'edit' && editingBelief) {
-        await studioApi.updateBelief(
-          projectSlug,
-          editingBelief.belief_id,
-          {
-            title: formTitle.trim(),
-            kind: formKind,
-            statement: formStatement.trim(),
-            reasoning: formReasoning.trim(),
-            falsifier: formFalsifier.trim(),
-            conviction: formConviction || null,
-            evidence_status: formEvidenceStatus,
-          },
-          editingBelief.etag,
-        );
-        notify(tr('已更新条目', 'Belief updated'));
-      } else if (editorMode === 'revise' && editingBelief) {
-        await studioApi.reviseBelief(
-          projectSlug,
-          editingBelief.belief_id,
-          {
-            new_belief_id: makeShortId('b'),
-            title: formTitle.trim(),
-            kind: formKind,
-            statement: formStatement.trim(),
-            reasoning: formReasoning.trim(),
-            falsifier: formFalsifier.trim(),
-            conviction: formConviction || null,
-            evidence_status: formEvidenceStatus,
-            revision_note: formRevisionNote.trim() || tr('依据新研究推进更新看法', 'Updated view based on new evidence'),
-          },
-          editingBelief.etag,
-        );
-        notify(tr('已修正想法，旧判断保留在演变轨迹中', 'Belief revised; prior version preserved in history chain'));
-      }
-      setEditorMode(null);
-      setEditingBelief(null);
-      onMutated();
-    } catch (err) {
-      notify(friendlyErrorMessage(err), 'error');
-    } finally {
-      setSavingBelief(false);
-    }
+    setEditorMode('revise');
   };
 
   const handleDeleteBelief = async (belief: BeliefItem) => {
@@ -840,251 +646,28 @@ export function BeliefBoardSurface({
         )}
       </div>
 
-      {/* Create / Edit / Revise Belief Dialog */}
-      <StudioDialog
-        open={editorMode !== null}
-        onClose={() => setEditorMode(null)}
-        title={
-          editorMode === 'create'
-            ? tr('记下你的想法', 'Log a Belief or Hunch')
-            : editorMode === 'revise'
-              ? tr('修正判断（保留演变记录）', 'Revise Belief (Preserves History)')
-              : tr('编辑认知条目', 'Edit Belief')
-        }
-        subtitle={
-          editorMode === 'revise'
-            ? tr(
-                '旧判断会完整保留在历史轨迹里，不会丢失你曾经的思考路径',
-                'The previous version stays immutable in the supersedes chain for post-mortems',
-              )
-            : tr(
-                '这是你的判断账本，外部助手只能读取和提出建议，不会擅自覆写',
-                'Your belief ledger. External agents can read and propose, never overwrite',
-              )
-        }
-      >
-        <div className="space-y-3.5">
-          <div>
-            <label className="block text-caption-1-medium text-text-secondary">
-              {tr('条目类型', 'Belief Kind')}
-            </label>
-            <div className="mt-1.5 flex flex-wrap gap-2">
-              {(['my_call', 'hunch', 'open_question'] as const).map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  aria-pressed={formKind === k}
-                  onClick={() => setFormKind(k)}
-                  className={cx(
-                    'cursor-pointer rounded-xl px-3 py-1.5 text-caption-1-semibold transition-all',
-                    formKind === k
-                      ? KIND_META[k].badge
-                      : 'bg-background-secondary-default text-text-secondary hover:text-text-primary',
-                  )}
-                >
-                  {tr(KIND_META[k].labelZh, KIND_META[k].labelEn)}
-                </button>
-              ))}
-            </div>
-          </div>
+      <BeliefEditorDialog
+        mode={editorMode}
+        defaultKind={defaultCreateKind}
+        belief={editingBelief}
+        projectSlug={projectSlug}
+        onClose={() => {
+          setEditorMode(null);
+          setEditingBelief(null);
+        }}
+        onSaved={onMutated}
+      />
 
-          <div>
-            <label className="block text-caption-1-medium text-text-secondary">
-              {tr('一句话断言 / 问题标题', 'Headline Claim / Question')}
-            </label>
-            <input
-              type="text"
-              value={formTitle}
-              onChange={(e) => setFormTitle(e.target.value)}
-              placeholder={tr(
-                '例如：Q4 收入波动主要是海外签收跨季，而非云厂砍单',
-                'e.g., Enterprise API margins expand as Trainium2/3 inference share crosses 40%',
-              )}
-              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
-            />
-          </div>
-
-          <div>
-            <label className="block text-caption-1-medium text-text-secondary">
-              {tr('我的完整想法', 'Full Statement')}
-            </label>
-            <textarea
-              rows={3}
-              value={formStatement}
-              onChange={(e) => setFormStatement(e.target.value)}
-              placeholder={tr(
-                '写下你此刻的判断、直觉怀疑或待查核心问题',
-                'Articulate your current call, hunch, or open research question',
-              )}
-              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular leading-relaxed text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
-            />
-          </div>
-
-          {editorMode === 'revise' && (
-            <div>
-              <label className="block text-caption-1-medium text-text-secondary">
-                {tr('为什么改了主意（修正说明）', 'Why Did My View Change? (Revision Note)')}
-              </label>
-              <input
-                type="text"
-                value={formRevisionNote}
-                onChange={(e) => setFormRevisionNote(e.target.value)}
-                placeholder={tr(
-                  '例如：北美云厂新方案拆分后，AEC 铜缆替代率高于原预期',
-                  'e.g., New Bedrock pricing disclosures show steeper token discounting than modeled',
-                )}
-                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
-              />
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="block text-caption-1-medium text-text-secondary">
-                {tr('客观证据支撑', 'Objective Evidence Status')}
-              </label>
-              <select
-                value={formEvidenceStatus}
-                onChange={(e) => setFormEvidenceStatus(e.target.value as EvidenceStatus)}
-                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
-              >
-                <option value="unverified">{tr('尚无一手证据', 'Unverified')}</option>
-                <option value="partial">{tr('部分支撑', 'Partial Support')}</option>
-                <option value="verified">{tr('一手证实', 'Verified by Primary Source')}</option>
-                <option value="contested">{tr('出现反证', 'Contested')}</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-caption-1-medium text-text-secondary">
-                {tr('确信程度（可选）', 'Conviction Level (Optional)')}
-              </label>
-              <select
-                value={formConviction}
-                onChange={(e) => setFormConviction(e.target.value as ConvictionLevel | '')}
-                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
-              >
-                <option value="">{tr('暂不标注', 'Unspecified')}</option>
-                <option value="high">{tr('高确信', 'High Conviction')}</option>
-                <option value="medium">{tr('中确信', 'Medium Conviction')}</option>
-                <option value="low">{tr('低确信', 'Low Conviction')}</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-caption-1-medium text-text-secondary">
-              {tr('判断依据（可选）', 'Reasoning (Optional)')}
-            </label>
-            <textarea
-              rows={2}
-              value={formReasoning}
-              onChange={(e) => setFormReasoning(e.target.value)}
-              placeholder={tr('支撑这个想法的产业机制或财务线索', 'Industry mechanisms or financial clues behind this view')}
-              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
-            />
-          </div>
-
-          <div>
-            <label className="block text-caption-1-medium text-text-secondary">
-              {tr('什么情况会让我认错（可选）', 'Falsifier — What Would Prove Me Wrong? (Optional)')}
-            </label>
-            <input
-              type="text"
-              value={formFalsifier}
-              onChange={(e) => setFormFalsifier(e.target.value)}
-              placeholder={tr(
-                '例如：连续两季合同负债与毛利率同步下滑',
-                'e.g., Inference gross margin stalls below 55% for two consecutive quarters',
-              )}
-              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
-            />
-          </div>
-
-          <div className="flex justify-end gap-2 pt-1">
-            <Button variant="ghost" onPress={() => setEditorMode(null)}>
-              {tr('取消', 'Cancel')}
-            </Button>
-            <Button
-              variant="primary"
-              loading={savingBelief}
-              icon={<RiCheckDoubleLine className="size-4" />}
-              onPress={handleSaveBelief}
-            >
-              {editorMode === 'revise' ? tr('确认修正并入账', 'Commit Revision') : tr('保存', 'Save')}
-            </Button>
-          </div>
-        </div>
-      </StudioDialog>
-
-      {/* Edit Project Core Stance Dialog */}
-      <StudioDialog
+      <StanceEditorDialog
         open={stanceOpen}
+        projectSlug={projectSlug}
+        initialDirection={String(resolvedStanceDir || tr('持续跟踪', 'Active Tracking'))}
+        initialConviction={String(stanceObj?.conviction || '')}
+        initialThesis={String(resolvedStanceThesis || '')}
+        initialFalsifier={String(stanceObj?.falsifier || '')}
         onClose={() => setStanceOpen(false)}
-        title={tr('更新项目核心立场', 'Update Core Research Stance')}
-        subtitle={tr('随时记录你对这个标的或专题的最新总判断', 'Maintain your top-level call and falsifier for this project')}
-      >
-        <div className="space-y-3.5">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="block text-caption-1-medium text-text-secondary">
-                {tr('方向倾向', 'Stance Direction')}
-              </label>
-              <input
-                type="text"
-                value={stanceDirection}
-                onChange={(e) => setStanceDirection(e.target.value)}
-                placeholder={tr('偏多 / 谨慎 / 持续跟踪', 'Constructive / Cautious / Active Watch')}
-                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
-              />
-            </div>
-            <div>
-              <label className="block text-caption-1-medium text-text-secondary">
-                {tr('确信与跟踪重点', 'Conviction & Focus')}
-              </label>
-              <input
-                type="text"
-                value={stanceConviction}
-                onChange={(e) => setStanceConviction(e.target.value)}
-                placeholder={tr('例如：中高（跟踪 Retimer 出货）', 'e.g., Medium-High (Tracking Enterprise API Margin)')}
-                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-caption-1-medium text-text-secondary">
-              {tr('核心观点', 'Core Thesis')}
-            </label>
-            <textarea
-              rows={3}
-              value={stanceThesis}
-              onChange={(e) => setStanceThesis(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular leading-relaxed text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
-            />
-          </div>
-
-          <div>
-            <label className="block text-caption-1-medium text-text-secondary">
-              {tr('关键证伪条件', 'Key Falsifier')}
-            </label>
-            <textarea
-              rows={2}
-              value={stanceFalsifier}
-              onChange={(e) => setStanceFalsifier(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular leading-relaxed text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
-            />
-          </div>
-
-          <div className="flex justify-end gap-2 pt-1">
-            <Button variant="ghost" onPress={() => setStanceOpen(false)}>
-              {tr('取消', 'Cancel')}
-            </Button>
-            <Button variant="primary" loading={savingStance} onPress={handleSaveStance}>
-              {tr('保存立场', 'Save Stance')}
-            </Button>
-          </div>
-        </div>
-      </StudioDialog>
+        onSaved={onMutated}
+      />
     </div>
   );
 }

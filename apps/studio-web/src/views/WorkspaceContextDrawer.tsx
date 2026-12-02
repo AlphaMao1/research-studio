@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   RiAddLine,
@@ -109,9 +109,13 @@ export function WorkspaceContextDrawer({
 }: WorkspaceContextDrawerProps) {
   const { tr } = useI18n();
 
-  // Escape closes the drawer while it floats over the stage (below the 2xl docked layout).
+  // Escape closes the drawer while it floats over the stage (below the 2xl docked layout),
+  // and restores focus to the trigger that opened it.
+  const prevFocusRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     if (!open) return;
+    prevFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return;
       if (window.matchMedia('(min-width: 96rem)').matches) return;
@@ -121,7 +125,12 @@ export function WorkspaceContextDrawer({
       onClose();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      if (!window.matchMedia('(min-width: 96rem)').matches) {
+        prevFocusRef.current?.focus();
+      }
+    };
   }, [open, onClose]);
 
   return (
