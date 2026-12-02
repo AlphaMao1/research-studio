@@ -1,45 +1,49 @@
 # Research Studio
 
-**Interactive causal valuation models wired directly to your investment thesis, primary filings, and AI agents.**
+**An AI-assisted fundamental research workbench built around one rule: let AI do the heavy lifting, while you stay in full control of the thesis and operating model.**
 
 [**Try the Live Demo →**](https://research-studio-856206696998.us-central1.run.app) *(No signup · Preloaded with post-IPO Anthropic `NASDAQ: ANT`)* · **English** | [简体中文](README.zh-CN.md)
 
-![Research Studio — Interactive Valuation Model, Causal Mechanism Graph, Waterfall Bridge & 2D Sensitivity](docs/assets/hero-model-lab.gif)
+![Research Studio — Human-in-Control Fundamental Research Loop](docs/assets/hero-overview.png)
 
 ---
 
-## What Makes Research Studio Different
+## The Core Idea
 
-Most AI finance tools give you a 2,000-word chat report that mixes up numbers, forgets why you disagreed last quarter, and leaves you rebuilding everything in Excel. **Research Studio** puts the **living operating model and your own reasoning** at the center:
+Most open-source financial AI projects focus on technical indicators, price signals, or quantitative backtesting. **Research Studio** is built from a **fundamental, primary-market investor's perspective**.
 
-### 1. Live Causal Valuation Models — Wired Straight to Your Thesis & Filings
-Drag any operating driver and watch **per-share intrinsic value**, the **Causal Mechanism Graph**, **elasticity rankings**, **profit waterfall bridges**, and **2D sensitivity heatmaps** update live.
-- **Qualitative risks live inside the same graph**: map unquantified competitive constraints or commitment walls as dashed causal nodes before you even write formulas for them.
-- **Automatic premise alerts**: every driver binds back to your thesis and verbatim filing quotes — the moment new evidence contradicts a belief, the affected assumption lights up in your model.
+In fundamental investing, a 5-year model is not about chasing false precision to the third decimal place. What matters is **projecting your business judgment onto the company's long-term operating drivers** — and knowing immediately how a change in the business affects the long-term outcome.
 
-### 2. Review AI Model Changes Like a Code Diff — Before Anything Changes
-![Same-Data Sandbox Model Diff — Base -1.5% vs Bear -33.2%](docs/assets/sandbox-model-diff.gif)
+### 1. Keep Research and Operating Assumptions Permanently in Sync
+In real research, two tracks constantly drift apart: reading filings and refining your thesis on one side, and maintaining operating assumptions in a model on the other.
+- Write down your calls, hunches, open questions, and explicit **falsifiers** (*"what would prove me wrong"*), anchored directly to verbatim SEC / earnings quotes.
+- Bind those beliefs to the operating drivers in your model — and even sketch unquantified qualitative risks directly inside the **Causal Mechanism Graph** before you have formulas for them.
+- When new evidence contradicts a premise or you revise a belief (`v1 → v2`), the affected assumptions in your valuation model flag automatically.
 
-When you ask an AI agent to stress-test a risk or refactor a formula, it never overwrites your committed model or notes. It submits an isolated proposal round where you can inspect:
-- **Exact formula & structural diffs** (added assumptions, modified edges, rewritten expressions);
-- **Same-data valuation impact across scenarios** — e.g., binding Anthropic's `$451.6B` pre-2031 compute commitment floor barely moves Base Case (`-1.5%`), while cutting Bear Case intrinsic value by **`-33.2%` (`$15.50 → $10.35/sh`)**;
-- **Selective adoption + 1-click Undo**: accept, rebut, or reject item by item, and roll back any batch cleanly.
+### 2. Delegate the Heavy Lifting to AI — Without Losing Control or Comprehension
+The real risk of letting AI drive an investment research project is **loss of control**: an agent produces sprawling numbers and prose, and you no longer understand where the assumptions came from, how the business was decomposed, or whether you can actually bet capital on it.
 
-### 3. A Living Record of What You Believed — And Why You Changed Your Mind
-| Beliefs Ledger & Revision History (Limestone Light) | Models Lab + Live Agent Console (Graphite Dark) |
+![Inspect AI Model Diffs Across Scenarios Before Adopting](docs/assets/sandbox-model-diff.gif)
+
+Research Studio enforces a clear management boundary:
+- **AI handles the heavy lifting**: gathering filings, checking data, decomposing business drivers, running stress tests, and proposing structural model updates.
+- **You keep comprehension and final authority**: every AI proposal lands in an isolated review round showing the **exact formula diff**, **causal chain**, and **same-data valuation impact across Base, Bear, and Bull cases** (for example, binding Anthropic's `$451.6B` pre-2031 compute commitment floor moves Base Case by `-1.5%`, while cutting Bear Case by **`-33.2%`**, `$15.50 → $10.35/sh`). Adopt item by item, write a rebuttal, or roll back cleanly in one click.
+
+### 3. Compound Your Judgment Over Quarters, Not Ticks
+Fundamental research does not require staring at price screens all day — it needs a clean place to accumulate evolving views over time, monitor what threatens core assumptions, and keep every file under your own ownership.
+- **Global multi-market coverage**: free-first US (SEC EDGAR, Tiingo, Finnhub, FRED), China A-Share, and Hong Kong data cached locally in Parquet/DuckDB.
+- **Built for daily reading & publishing**: full **English / 中文** live toggle, **Warm Limestone** & **Swiss Archival Graphite** Light/Dark palettes, 3× HD chart PNG export, and 100% plain-text Git files on disk.
+
+| Beliefs Ledger & Revision History (Limestone Light) | Models Lab & Live Agent Console (Graphite Dark) |
 | :---: | :---: |
 | ![Beliefs Ledger & Primary Source Evidence](docs/assets/beliefs-light.png) | ![Models Lab & Agent Console in Graphite Dark](docs/assets/models-acp-graphite-dark.png) |
 
-- **Immutable belief chains (`v1 → v2`)**: record calls, hunches, open questions, and explicit falsifiers (*"what would prove me wrong"*), anchored to exact excerpts from SEC filings or earnings calls.
-- **Real global coverage out of the box**: free-first market data across **US** (SEC EDGAR, Tiingo, Finnhub, FRED), **China A-Shares**, and **Hong Kong**, stored offline in Parquet/DuckDB.
-- **Built for daily reading and publishing**: full **English / 中文** live toggle, **Warm Limestone** & **Swiss Archival Graphite** Light/Dark palettes, 3× HD chart PNG export, and 100% plain-text Git files you own on disk.
-
 ---
 
-## Run Locally in 60 Seconds (Zero API Keys Required)
+## Try Locally in 60 Seconds (Zero API Keys Required)
 
-The repository bundles a self-contained **Demo Sandbox** featuring:
-- **`anthropic-s1` (`NASDAQ: ANT`)**: Post-IPO valuation case study reconciling Anthropic's Form 424B4 (`$33.24B` 9M revenue, `85.7%` Note 8 customer-serving gross margin, `$5.0B` Q3 burst compute, `$232.35B` pro forma cash, and `$900.9B` infrastructure commitments) against its `$83.00` IPO watermark — complete with belief revision chains, live scenarios (`$15.50` Bear / `$94.43` Base / `$161.32` Bull), and ready-to-review Sandbox Model Diffs.
+The repository bundles a self-contained **Demo Sandbox** with two real workspaces:
+- **`anthropic-s1` (`NASDAQ: ANT`)**: Post-IPO coverage reconciling Anthropic's Form 424B4 (`$33.24B` 9M revenue, `85.7%` Note 8 customer-serving gross margin, `$5.0B` Q3 burst compute, `$232.35B` pro forma cash, and `$900.9B` infrastructure commitments) against its `$83.00` IPO watermark — with belief chains, live scenarios (`$15.50` Bear / `$94.43` Base / `$161.32` Bull), and ready-to-review Sandbox Model Diffs.
 - **`sh688008-montage` (`688008.SH`)**: China A-share Montage Technology DDR5 & PCIe Retimer operating model.
 
 ```bash
@@ -54,97 +58,91 @@ pnpm --dir apps/studio-web run build
 uv run studio serve --demo --host 127.0.0.1 --port 8765
 ```
 
-Open **`http://127.0.0.1:8765/`** in your browser. Drag drivers, preview Sandbox Model Diffs, switch palettes/languages, and click **Reset** in the sidebar footer anytime to restore the pristine sandbox.
+Open **`http://127.0.0.1:8765/`** in your browser. Click **Reset** in the sidebar footer anytime to restore the pristine sandbox.
 
 ---
 
-## Under the Hood: Architecture & AI Agent Integration
+## For AI Agents & Developers
 
-> **Why no built-in LLM API or chatbox?** Financial arithmetic, unit consistency, and your thesis history should be deterministic and auditable — while research reasoning belongs to whichever best-in-class coding/research harness you already run (**Kiro**, Claude Code, Codex, OpenCode, or cloud Deep Research).
+This section documents the exact protocols, invariants, and interfaces for coding/research agents (**Kiro**, Claude Code, Codex, OpenCode, Gemini CLI) and developers extending Research Studio.
+
+### Agent Protocol Quick Reference
+
+| Surface | Endpoint / Entrypoint | Purpose & Boundary |
+| --- | --- | --- |
+| **Loopback MCP** | `http://127.0.0.1:8765/mcp` | Stateless MCP server (11 tools). Loopback `Host`/`Origin` enforced. Agents read Focus/assets/models and submit isolated proposals; never overwrite committed ledger/models directly. |
+| **Loopback ACP Bridge** | `/api/v1/acp/*` (`kiro-cli acp` / custom ACP) | Spawns a local ACP harness from the Focus Bar, automatically injects the live `/mcp` URL into `session/new.mcpServers`, and streams tool calls & permission prompts. Disabled automatically in hosted mode (`STUDIO_DISABLE_ACP=1`). |
+| **Workspace CLI** | `uv run studio <group> <cmd>` | Headless access to `data`, `project`, `focus`, `model`, `thread`, and `handoff` commands over the exact same Python service layer. |
+| **Cloud Handoff** | `GET /api/v1/projects/{pid}/handoff-pack` | Exports a self-contained Markdown bundle for web-based Deep Research tools without local disk access. |
+
+**11 MCP Tools**:
+`studio_status` · `studio_list_projects` · `studio_get_focus` · `studio_get_project` · `studio_read_asset` · `studio_thread_open` · `studio_thread_save_notes` · `studio_thread_submit_proposal` · `studio_thread_status` · `studio_model_inspect` · `studio_model_diff`
+
+**Standard Agent Workflow**:
+1. Call `studio_get_focus(pid)` to read the analyst's pinned `rs://` refs, active margin notes, and directive.
+2. Call `studio_read_asset(pid, aid)` and `studio_model_inspect(pid, model_id, ...)` to inspect filings, beliefs, and temporary scenario overrides.
+3. Open an isolated exploration round (`studio_thread_open`), save draft analysis (`studio_thread_save_notes`), and submit structured proposals (`studio_thread_submit_proposal` — supports `propose_model_revision`, `challenge_belief`, `attach_evidence_to_belief`, `propose_belief`, `add_source`, `upsert_document`, `upsert_table`, `upsert_chart`, `address_annotation`).
+
+**Register MCP in Kiro (`.kiro/settings/mcp.json`) or any MCP host**:
+```json
+{
+  "mcpServers": {
+    "research-studio": {
+      "url": "http://127.0.0.1:8765/mcp",
+      "disabled": false
+    }
+  }
+}
+```
+
+### Architecture & Guarantees
 
 ```mermaid
 flowchart LR
-    H["Human Analyst (Web UI · EN/ZH · Dual Palettes)"] <-->|"ETag Optimistic Locking + SSE"| API["FastAPI Core + 38-Digit Decimal Engine"]
-    API <-->|"Plain-Text Git Files (JSON / CSV / MD)"| WS["Research Workspace (Beliefs · Models · Memos · Threads)"]
-    API <-->|"Offline Parquet + DuckDB"| DATA["Multi-Market Data Engine (US · CN A-Share · HK)"]
-    API -->|"Loopback ACP (kiro-cli acp + auto /mcp injection)"| AGENT["External AI Harness (Kiro · Claude · Codex · OpenCode)"]
-    AGENT -->|"Stateless Loopback MCP (/mcp, 11 tools) + CLI"| API
-    AGENT -.->|"Sandboxed Proposals Only (Never Direct Overwrite)"| WS
+    H["Human Analyst (Web UI · EN/ZH · Dual Palettes)"] <-->|"SHA-256 ETag + SSE"| API["FastAPI Core + 38-Digit Decimal Compiler"]
+    API <-->|"Plain-Text Git Workspace"| WS["base/ · ledger/ · models/ · research/ · threads/"]
+    API <-->|"Offline Parquet + DuckDB"| DATA["Multi-Market Data Engine (US · CN · HK)"]
+    API -->|"Loopback ACP (auto /mcp injection)"| AGENT["External AI Harness (Kiro · Claude · Codex · OpenCode)"]
+    AGENT -->|"Loopback MCP (11 tools) + CLI"| API
+    AGENT -.->|"Isolated Proposals Only (threads/)"| WS
 ```
 
-### Connecting Your AI Agents (Local ACP, MCP, or Cloud Handoff)
+- **38-digit `Decimal` financial compiler**: Enforces unit, currency, scale, and `measure_kind` isolation (`Q_flow`, `YTD_flow`, `run_rate`, `point_balance`, `commitment`, `USD/share`) so incomparable figures cannot be silently summed.
+- **Draft-save vs. evaluation separation**: Saving early hunches or incomplete models never blocks; formula and citation diagnostics report cleanly on run.
+- **Three-directory physical isolation**: Source repo (this repo), plain-text Git workspace (`RESEARCH_WORKSPACE_DIR`), and non-Git offline cache (`RESEARCH_CACHE_DIR`).
+- **Optimistic locking & atomic undo**: SHA-256 `If-Match` ETags on writes, `403` guards blocking generic writes to `ledger/*` and `threads/*`, and 1-click atomic undo with drift verification.
 
-Start Research Studio against your own Git research workspace:
-
-```bash
-export RESEARCH_WORKSPACE_DIR=/path/to/your-research-workspace
-export RESEARCH_CACHE_DIR=/path/to/your-research-cache
-uv run studio serve --host 127.0.0.1 --port 8765
-```
-
-Three ways to collaborate with external agents from the bottom **Focus Bar**:
-1. **Direct Local ACP (`kiro-cli acp` / Claude / Codex / OpenCode / Gemini)**: Pin any belief, margin note, or assumption to Focus and open the **ACP Console**. Studio spawns your local harness over loopback ACP, automatically injects its live `http://127.0.0.1:<port>/mcp` endpoint and Focus context, and streams tool calls & reasoning directly inside the drawer.
-2. **Standard Loopback MCP (`.kiro/settings/mcp.json` or any MCP client)**:
-   ```json
-   {
-     "mcpServers": {
-       "research-studio": {
-         "url": "http://127.0.0.1:8765/mcp",
-         "disabled": false
-       }
-     }
-   }
-   ```
-   Exposes 11 stateless loopback-only tools (`studio_get_focus`, `studio_read_asset`, `studio_model_inspect`, `studio_model_diff`, `studio_thread_open`, `studio_thread_save_notes`, `studio_thread_submit_proposal`, etc.).
-3. **Zero-Setup Cloud Handoff**: Click **Handoff Pack** to export a self-contained Markdown bundle for web-based Deep Research tools.
-
-### Key Engineering Guarantees
-- **38-digit `Decimal` financial compiler**: Enforces unit, currency, scale, and `measure_kind` isolation (`Q_flow`, `YTD_flow`, `run_rate`, `point_balance`, `commitment`, `USD/share`) so run-rate ARR can never be summed with quarterly GAAP revenue.
-- **Draft-save vs. evaluation separation**: Saving early hunches or incomplete models never blocks; formula and citation diagnostics surface cleanly at run time.
-- **Optimistic locking & security boundaries**: SHA-256 ETag checks on writes, 1-click atomic undo with drift detection, loopback-only `/mcp` and `/api/v1/acp`, and automatic hosted-demo guards (`STUDIO_DEMO_MODE=1`, `STUDIO_DISABLE_ACP=1`, `403` on outbound fetches).
-
----
-
-## Deploying to Google Cloud Run
-
-A zero-secret multi-stage [`Dockerfile`](Dockerfile) is included (live demo: https://research-studio-856206696998.us-central1.run.app):
-
-```bash
-gcloud run deploy research-studio \
-  --source . \
-  --region us-central1 \
-  --allow-unauthenticated \
-  --memory 1Gi \
-  --max-instances 3 \
-  --set-env-vars STUDIO_DEMO_MODE=1
-```
-
-See [docs/DEPLOY_CLOUD_RUN.md](docs/DEPLOY_CLOUD_RUN.md) for zero-CLI Google Cloud Console setup.
-
----
-
-## Repository Layout & CLI
+### Repository Layout & CLI
 
 | Path | Description |
 | --- | --- |
-| `packages/studio-core` | Plain-text Git workspace protocol, 38-digit `Decimal` formula/graph/diff/elasticity engine, FastAPI + SSE + loopback MCP & ACP bridges, `studio` CLI |
-| `packages/data-engine` | Free-first US/CN/HK market & filings connectors, XBRL normalization, partitioned Parquet + DuckDB offline cache |
-| `apps/studio-web` | Bilingual EN/ZH React 19 + TypeScript workbench, SVG/d3 financial charts, Causal DAG, Sandbox Diff UI, Limestone & Graphite palettes |
+| `packages/studio-core` | Workspace protocol, `Decimal` formula/graph/diff/elasticity engine, FastAPI + SSE + MCP/ACP bridges, `studio` CLI |
+| `packages/data-engine` | Free-first US/CN/HK connectors, XBRL normalization, partitioned Parquet + DuckDB cache |
+| `apps/studio-web` | Bilingual EN/ZH React 19 + TypeScript workbench, SVG/d3 financial charts, Causal DAG, Sandbox Diff UI |
 | `examples/` | Bundled `anthropic-s1` & `sh688008-montage` workspaces plus offline multi-market cache |
-| `.kiro/` | Project steering rules, validation hooks, MCP sovereignty contract spec, and loopback MCP config |
-| `tests/` | 130 pytest cases covering formulas, unit safety, belief revision chains, atomic review/undo, MCP contracts, ACP bridge, and demo sandbox |
+| `.kiro/` | Kiro steering rules, validation hooks, MCP sovereignty contract spec, and loopback MCP config |
+| `tests/` | 130 pytest tests covering formulas, unit safety, belief chains, atomic undo, MCP contracts, ACP bridge, and demo sandbox |
 
 ```bash
-# Validate formulas, unit dimensions, and filing citations
+# Run against your own Git research workspace
+export RESEARCH_WORKSPACE_DIR=/path/to/your-research-workspace
+export RESEARCH_CACHE_DIR=/path/to/your-research-cache
+uv run studio serve --host 127.0.0.1 --port 8765
+
+# Validate formulas, unit dimensions, and citations
 uv run studio --workspace-dir examples/workspace project check anthropic-s1
 
 # Run model with 1-factor elasticity ranking & waterfall bridge
 uv run studio --workspace-dir examples/workspace model run anthropic-s1 operating_cash_valuation --elasticity
 
-# Preview Sandbox Model Diff for a pending proposal
+# Compute same-data Sandbox Model Diff for a pending proposal
 uv run studio --workspace-dir examples/workspace model diff anthropic-s1 operating_cash_valuation --round r01_commitment_wall_stress_test --item it_model_commitment_floor --scenario commitment_overhang
 ```
 
-## License
+### Deploying to Google Cloud Run
 
-Released under the [MIT License](LICENSE).
+A zero-secret multi-stage [`Dockerfile`](Dockerfile) is included (live demo: https://research-studio-856206696998.us-central1.run.app). See [docs/DEPLOY_CLOUD_RUN.md](docs/DEPLOY_CLOUD_RUN.md) for CLI and Cloud Console instructions.
+
+---
+
+Part of [investment-ai-lab](https://github.com/AlphaMao1/investment-ai-lab) · More projects at [github.com/AlphaMao1](https://github.com/AlphaMao1) · Released under the [MIT License](LICENSE).
