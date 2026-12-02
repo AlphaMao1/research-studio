@@ -88,7 +88,7 @@ export function StudioDialog({
           type="button"
           onClick={() => dialogRef.current?.close()}
           aria-label={tr('关闭对话框', 'Close dialog')}
-          className="rounded-[6px] p-1.5 text-[var(--ink-tertiary)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]"
+          className="cursor-pointer rounded-[6px] p-1.5 text-[var(--ink-tertiary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]"
         >
           <RiCloseLine className="size-4" />
         </button>

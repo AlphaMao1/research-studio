@@ -83,7 +83,7 @@ const EVIDENCE_META: Record<EvidenceStatus, { labelZh: string; labelEn: string; 
   partial: {
     labelZh: '部分支撑',
     labelEn: 'Partial',
-    badge: 'bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300',
+    badge: 'bg-[var(--accent-soft)] text-accent-700 dark:text-accent-300',
   },
   contested: {
     labelZh: '出现反证',
@@ -93,7 +93,7 @@ const EVIDENCE_META: Record<EvidenceStatus, { labelZh: string; labelEn: string; 
   unverified: {
     labelZh: '尚无一手证据',
     labelEn: 'Unverified',
-    badge: 'bg-background-secondary-default text-text-tertiary',
+    badge: 'bg-[var(--bg-well)] text-text-tertiary',
   },
 };
 
@@ -405,7 +405,7 @@ export function BeliefBoardSurface({
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold tracking-widest uppercase text-accent-700 dark:text-accent-300">
                 <RiCompass3Line className="size-4" />
-                <span>{tr('核心投资立场', 'SOVEREIGN RESEARCH STANCE')}</span>
+                <span>{tr('核心投资立场', 'Core Thesis')}</span>
               </span>
               {resolvedStanceDir && (
                 <span className="rounded-md border border-accent-300/70 bg-accent-100/85 px-2.5 py-0.5 text-caption-2-semibold text-accent-900 dark:border-accent-800/70 dark:bg-accent-950 dark:text-accent-200">
@@ -424,17 +424,17 @@ export function BeliefBoardSurface({
               <div className="hidden items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)]/80 px-2.5 py-1 font-mono text-[10.5px] text-text-secondary md:inline-flex">
                 <span className="inline-flex items-center gap-1">
                   <span className="size-1.5 rounded-full bg-accent-600 dark:bg-accent-400" />
-                  {counts.my_call} {tr('判断', 'Calls')}
+                  {counts.my_call} {tr('判断', counts.my_call === 1 ? 'Call' : 'Calls')}
                 </span>
                 <span className="text-text-tertiary">·</span>
                 <span className="inline-flex items-center gap-1">
                   <span className="size-1.5 rounded-full bg-violet-500" />
-                  {counts.hunch} {tr('怀疑', 'Hunches')}
+                  {counts.hunch} {tr('怀疑', counts.hunch === 1 ? 'Hunch' : 'Hunches')}
                 </span>
                 <span className="text-text-tertiary">·</span>
                 <span className="inline-flex items-center gap-1">
                   <span className="size-1.5 rounded-full bg-amber-500" />
-                  {counts.open_question} {tr('空白', 'Gaps')}
+                  {counts.open_question} {tr('空白', counts.open_question === 1 ? 'Gap' : 'Gaps')}
                 </span>
               </div>
 
@@ -485,6 +485,7 @@ export function BeliefBoardSurface({
               <button
                 key={id}
                 type="button"
+                aria-pressed={filter === id}
                 onClick={() => setFilter(id)}
                 className={cx(
                   'inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-caption-1-medium transition-all',
@@ -533,7 +534,7 @@ export function BeliefBoardSurface({
             <h2 className="mt-3 text-body-semibold text-text-primary">
               {filter === 'revised'
                 ? tr('暂无已修正的历史判断', 'No superseded beliefs yet')
-                : tr('先把你此刻的真实想法落在这里', 'Anchor your sovereign beliefs here first')}
+                : tr('先把你此刻的真实想法落在这里', 'Record what you believe right now, first')}
             </h2>
             <p className="mx-auto mt-1.5 max-w-[440px] text-caption-1-regular leading-relaxed text-text-secondary">
               {filter === 'revised'
@@ -723,7 +724,7 @@ export function BeliefBoardSurface({
                               type="button"
                               title={friendly}
                               onClick={() => onNavigateRsUri(uri)}
-                              className="inline-flex max-w-[340px] cursor-pointer items-center gap-1 rounded-lg border border-accent-200/70 bg-accent-50/75 px-2.5 py-1 text-caption-2-medium text-accent-700 transition-colors hover:bg-accent-100 dark:border-accent-800/60 dark:bg-accent-950/60 dark:text-accent-300"
+                              className="inline-flex max-w-[340px] cursor-pointer items-center gap-1 rounded-lg border border-accent-200/70 bg-accent-50/75 px-2.5 py-1 text-caption-2-medium text-accent-700 transition-colors hover:bg-accent-100 dark:hover:bg-accent-900/60 dark:border-accent-800/60 dark:bg-accent-950/60 dark:text-accent-300"
                             >
                               <RiLinkM className="size-3 shrink-0" />
                               <span className="truncate">{friendly}</span>
@@ -857,8 +858,8 @@ export function BeliefBoardSurface({
                 'The previous version stays immutable in the supersedes chain for post-mortems',
               )
             : tr(
-                '这是你的主权思考账本，外部助手仅读取与提出参考，不会擅自覆写',
-                'Your sovereign cognitive ledger — external agents read and propose, never overwrite',
+                '这是你的判断账本，外部助手只能读取和提出建议，不会擅自覆写',
+                'Your belief ledger. External agents can read and propose, never overwrite',
               )
         }
       >
@@ -872,6 +873,7 @@ export function BeliefBoardSurface({
                 <button
                   key={k}
                   type="button"
+                  aria-pressed={formKind === k}
                   onClick={() => setFormKind(k)}
                   className={cx(
                     'cursor-pointer rounded-xl px-3 py-1.5 text-caption-1-semibold transition-all',
@@ -898,7 +900,7 @@ export function BeliefBoardSurface({
                 '例如：Q4 收入波动主要是海外签收跨季，而非云厂砍单',
                 'e.g., Enterprise API margins expand as Trainium2/3 inference share crosses 40%',
               )}
-              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
             />
           </div>
 
@@ -914,7 +916,7 @@ export function BeliefBoardSurface({
                 '写下你此刻的判断、直觉怀疑或待查核心问题',
                 'Articulate your current call, hunch, or open research question',
               )}
-              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular leading-relaxed text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular leading-relaxed text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
             />
           </div>
 
@@ -931,7 +933,7 @@ export function BeliefBoardSurface({
                   '例如：北美云厂新方案拆分后，AEC 铜缆替代率高于原预期',
                   'e.g., New Bedrock pricing disclosures show steeper token discounting than modeled',
                 )}
-                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
               />
             </div>
           )}
@@ -944,7 +946,7 @@ export function BeliefBoardSurface({
               <select
                 value={formEvidenceStatus}
                 onChange={(e) => setFormEvidenceStatus(e.target.value as EvidenceStatus)}
-                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
               >
                 <option value="unverified">{tr('尚无一手证据', 'Unverified')}</option>
                 <option value="partial">{tr('部分支撑', 'Partial Support')}</option>
@@ -959,7 +961,7 @@ export function BeliefBoardSurface({
               <select
                 value={formConviction}
                 onChange={(e) => setFormConviction(e.target.value as ConvictionLevel | '')}
-                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
               >
                 <option value="">{tr('暂不标注', 'Unspecified')}</option>
                 <option value="high">{tr('高确信', 'High Conviction')}</option>
@@ -978,7 +980,7 @@ export function BeliefBoardSurface({
               value={formReasoning}
               onChange={(e) => setFormReasoning(e.target.value)}
               placeholder={tr('支撑这个想法的产业机制或财务线索', 'Industry mechanisms or financial clues behind this view')}
-              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
             />
           </div>
 
@@ -994,7 +996,7 @@ export function BeliefBoardSurface({
                 '例如：连续两季合同负债与毛利率同步下滑',
                 'e.g., Inference gross margin stalls below 55% for two consecutive quarters',
               )}
-              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
             />
           </div>
 
@@ -1032,7 +1034,7 @@ export function BeliefBoardSurface({
                 value={stanceDirection}
                 onChange={(e) => setStanceDirection(e.target.value)}
                 placeholder={tr('偏多 / 谨慎 / 持续跟踪', 'Constructive / Cautious / Active Watch')}
-                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
               />
             </div>
             <div>
@@ -1044,7 +1046,7 @@ export function BeliefBoardSurface({
                 value={stanceConviction}
                 onChange={(e) => setStanceConviction(e.target.value)}
                 placeholder={tr('例如：中高（跟踪 Retimer 出货）', 'e.g., Medium-High (Tracking Enterprise API Margin)')}
-                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
               />
             </div>
           </div>
@@ -1057,7 +1059,7 @@ export function BeliefBoardSurface({
               rows={3}
               value={stanceThesis}
               onChange={(e) => setStanceThesis(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular leading-relaxed text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular leading-relaxed text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
             />
           </div>
 
@@ -1069,7 +1071,7 @@ export function BeliefBoardSurface({
               rows={2}
               value={stanceFalsifier}
               onChange={(e) => setStanceFalsifier(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular leading-relaxed text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular leading-relaxed text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
             />
           </div>
 

@@ -54,10 +54,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   : RiCheckboxCircleFill;
             const iconColor =
               item.tone === 'error'
-                ? 'text-rose-500'
+                ? 'text-rose-600 dark:text-rose-400'
                 : item.tone === 'info'
-                  ? 'text-blue-500'
-                  : 'text-emerald-500';
+                  ? 'text-[var(--accent)]'
+                  : 'text-emerald-700 dark:text-emerald-400';
 
             return (
               <motion.div
@@ -66,7 +66,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
                 exit={{ opacity: 0, y: 6, scale: 0.97 }}
                 transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                className="pointer-events-auto inline-flex items-center gap-2 rounded-xl border border-border-button-default bg-background-primary-default px-3.5 py-2 text-body-2-medium text-text-primary shadow-lg"
+                className="pointer-events-auto inline-flex items-center gap-2 rounded-xl border border-[var(--border-card)] bg-[var(--bg-surface)] px-3.5 py-2 text-body-2-medium text-text-primary shadow-lg"
               >
                 <Icon className={`size-4 shrink-0 ${iconColor}`} />
                 <span>{item.message}</span>

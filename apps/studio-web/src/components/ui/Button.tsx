@@ -58,7 +58,7 @@ export function Button({
         disabled={isDisabled || disabled || loading}
         onClick={onPress ?? onClick}
         className={cx(
-          'inline-flex cursor-pointer items-center gap-1 text-body-2-medium text-accent-600 underline-offset-4 hover:underline disabled:opacity-45',
+          'inline-flex cursor-pointer items-center gap-1 rounded-sm text-body-2-medium text-[var(--accent)] underline-offset-4 transition-colors hover:text-[var(--accent-hover)] hover:underline disabled:cursor-not-allowed disabled:opacity-45',
           className,
         )}
       >

@@ -108,6 +108,22 @@ export function WorkspaceContextDrawer({
   onMutated,
 }: WorkspaceContextDrawerProps) {
   const { tr } = useI18n();
+
+  // Escape closes the drawer while it floats over the stage (below the 2xl docked layout).
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (window.matchMedia('(min-width: 96rem)').matches) return;
+      if (document.querySelector('dialog[open]')) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
   return (
     <AnimatePresence>
       {open && (
@@ -145,7 +161,7 @@ export function WorkspaceContextDrawer({
                 type="button"
                 onClick={onClose}
                 aria-label={tr('关闭侧栏', 'Close drawer')}
-                className="cursor-pointer rounded-xl p-1.5 text-foreground-icon-secondary transition-colors hover:bg-background-inner-default hover:text-foreground-icon-primary"
+                className="cursor-pointer rounded-xl p-1.5 text-foreground-icon-secondary transition-colors hover:bg-[var(--bg-hover)] hover:text-foreground-icon-primary"
               >
                 <RiCloseLine className="size-4" />
               </button>
@@ -274,7 +290,11 @@ function AnnotationsPane({
     <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden px-0.5">
       {/* Filter + Add Bar */}
       <div className="flex items-center justify-between gap-2 px-1">
-        <div className="flex items-center gap-1">
+        <div
+          role="group"
+          aria-label={tr('批注筛选', 'Filter notes')}
+          className="flex items-center gap-0.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-well)] p-0.5"
+        >
           {(
             [
               ['open', tr('待消化', 'Open')],
@@ -285,11 +305,12 @@ function AnnotationsPane({
             <button
               key={id}
               type="button"
+              aria-pressed={filter === id}
               onClick={() => setFilter(id)}
               className={cx(
-                'cursor-pointer rounded-lg px-2 py-1 text-caption-2-medium transition-colors',
+                'cursor-pointer rounded-md px-2.5 py-0.5 text-caption-2-medium transition-colors',
                 filter === id
-                  ? 'bg-background-inner-default font-semibold text-text-primary shadow-card'
+                  ? 'bg-[var(--bg-surface)] font-semibold text-text-primary shadow-2xs'
                   : 'text-text-secondary hover:text-text-primary',
               )}
             >
@@ -299,8 +320,9 @@ function AnnotationsPane({
         </div>
         <button
           type="button"
+          aria-expanded={composerOpen}
           onClick={() => setComposerOpen((v) => !v)}
-          className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-background-inner-default px-2.5 py-1 text-caption-2-semibold text-accent-600 shadow-card transition-colors hover:bg-accent-50 dark:text-accent-400"
+          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[var(--border-card)] bg-[var(--bg-surface)] px-2.5 py-1 text-caption-2-semibold text-accent-700 shadow-2xs transition-colors hover:bg-[var(--accent-soft)] dark:text-accent-300"
         >
           <RiAddLine className="size-3.5" />
           <span>{tr('写批注', 'New Note')}</span>
@@ -309,9 +331,9 @@ function AnnotationsPane({
 
       {/* Inline Composer */}
       {composerOpen && (
-        <div className="rounded-2xl bg-background-inner-default p-3.5 shadow-card ring-1 ring-accent-500/25">
+        <div className="rounded-2xl border border-[color-mix(in_oklab,var(--accent)_28%,var(--border-card))] bg-[var(--bg-well)] p-3.5">
           {draftTarget && (
-            <div className="mb-2 flex items-center justify-between gap-2 rounded-lg bg-background-secondary-default px-2.5 py-1.5 text-caption-2-medium text-text-secondary">
+            <div className="mb-2 flex items-center justify-between gap-2 rounded-lg bg-[var(--bg-surface)] px-2.5 py-1.5 text-caption-2-medium text-text-secondary">
               <span className="inline-flex min-w-0 items-center gap-1 truncate">
                 <RiLinkM className="size-3 shrink-0 text-accent-600 dark:text-accent-400" />
                 <span className="truncate">
@@ -335,12 +357,13 @@ function AnnotationsPane({
               <button
                 key={k}
                 type="button"
+                aria-pressed={intent === k}
                 onClick={() => setIntent(k)}
                 className={cx(
                   'cursor-pointer rounded-full px-2.5 py-0.5 text-caption-2-semibold transition-all',
                   intent === k
                     ? INTENT_META[k].tone
-                    : 'bg-background-secondary-default/70 text-text-tertiary hover:text-text-primary',
+                    : 'bg-[var(--bg-surface)] text-text-tertiary ring-1 ring-[var(--border-hairline)] hover:text-text-primary',
                 )}
               >
                 {tr(INTENT_META[k].labelZh, INTENT_META[k].labelEn)}
@@ -356,7 +379,7 @@ function AnnotationsPane({
               '记下你的直觉、反驳或想让外部助手深挖的具体问题…',
               'Capture a hunch, challenge, or specific question for your external agent…',
             )}
-            className="w-full resize-none rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular leading-relaxed text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+            className="w-full resize-none rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular leading-relaxed text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
           />
 
           <div className="mt-2 flex items-center justify-end gap-1.5">
@@ -380,7 +403,7 @@ function AnnotationsPane({
       {/* Annotations Feed */}
       <div className="flex-1 space-y-2.5 overflow-y-auto px-0.5 pb-1">
         {filtered.length === 0 ? (
-          <div className="rounded-2xl bg-background-inner-default/70 p-5 text-center text-caption-1-regular leading-relaxed text-text-tertiary">
+          <div className="rounded-2xl border border-dashed border-[var(--border-card)] bg-[var(--bg-well)] p-5 text-center text-caption-1-regular leading-relaxed text-text-tertiary">
             {filter === 'open'
               ? tr(
                   '暂无待消化的页边批注。看判断、文稿或模型时，随时随手留一句你的想法。',
@@ -397,7 +420,7 @@ function AnnotationsPane({
               <article
                 key={ann.annotation_id}
                 className={cx(
-                  'rounded-2xl bg-background-inner-default p-3.5 shadow-card transition-all',
+                  'rounded-2xl border border-[var(--border-card)] bg-[var(--bg-surface)] p-3.5 shadow-2xs transition-shadow',
                   isHighlighted && 'ring-2 ring-accent-500/50',
                   ann.status === 'resolved' && 'opacity-70',
                 )}
@@ -420,7 +443,7 @@ function AnnotationsPane({
                   <button
                     type="button"
                     onClick={() => onNavigateRsUri(ann.target_uri)}
-                    className="mt-2 inline-flex max-w-full cursor-pointer items-center gap-1 rounded-lg bg-background-secondary-default px-2 py-0.5 text-caption-2-medium text-accent-700 transition-colors hover:bg-accent-100/70 dark:text-accent-300"
+                    className="mt-2 inline-flex max-w-full cursor-pointer items-center gap-1 rounded-lg bg-background-secondary-default px-2 py-0.5 text-caption-2-medium text-accent-700 transition-colors hover:bg-[var(--accent-soft)] dark:text-accent-300"
                   >
                     <RiLinkM className="size-3 shrink-0" />
                     <span className="truncate">
@@ -571,7 +594,7 @@ function SourcePane({
 
       <div className="flex-1 space-y-3 overflow-y-auto pb-1">
         {activeAnchor && (
-          <div className="rounded-2xl bg-background-inner-default p-4 shadow-card ring-1 ring-accent-500/30">
+          <div className="rounded-2xl border border-[color-mix(in_oklab,var(--accent)_32%,var(--border-card))] bg-[var(--accent-soft)] p-4">
             <div className="flex items-center justify-between gap-2 text-caption-1-semibold text-accent-600 dark:text-accent-400">
               <span className="inline-flex items-center gap-1.5">
                 <RiDoubleQuotesL className="size-3.5" />
@@ -591,7 +614,7 @@ function SourcePane({
         )}
 
         {fileUrl && (
-          <div className="rounded-2xl bg-background-inner-default p-3 shadow-card">
+          <div className="rounded-2xl border border-[var(--border-card)] bg-[var(--bg-surface)] p-3 shadow-2xs">
             <div className="mb-2 flex items-center justify-between px-1 text-caption-1-medium text-text-secondary">
               <span>{tr('PDF 预览', 'PDF Preview')}</span>
               <a
@@ -626,7 +649,7 @@ function SourcePane({
                 <div
                   key={anc.anchor_id}
                   className={cx(
-                    'rounded-2xl bg-background-inner-default p-3.5 text-body-2-regular shadow-card transition-all',
+                    'rounded-2xl border border-[var(--border-card)] bg-[var(--bg-surface)] p-3.5 text-body-2-regular shadow-2xs transition-shadow',
                     isSelected && 'ring-1 ring-accent-500/40',
                   )}
                 >

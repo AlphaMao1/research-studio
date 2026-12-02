@@ -24,6 +24,17 @@ interface MarketPriceCanvasProps {
 
 type RangeKey = '3M' | '6M' | '1Y' | 'ALL';
 
+const CANVAS_FONT_FAMILY =
+  "'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', sans-serif";
+
+function hexToRgba(color: string, alpha: number): string {
+  const hex = color.replace('#', '');
+  if (!/^[0-9a-f]{3}([0-9a-f]{3})?$/i.test(hex)) return color;
+  const full = hex.length === 3 ? [...hex].map((c) => c + c).join('') : hex;
+  const n = Number.parseInt(full, 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
+
 export function MarketPriceCanvas({ bars, currency = 'CNY', height = 264 }: MarketPriceCanvasProps) {
   const { locale, tr } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -60,25 +71,20 @@ export function MarketPriceCanvas({ bars, currency = 'CNY', height = 264 }: Mark
     const el = containerRef.current;
     if (!el) return;
 
+    // Read the live design tokens so the canvas follows Oxford Petrol (light) / Luminous Teal (dark).
     const readThemeColors = () => {
       const isDark = document.documentElement.classList.contains('dark');
-      return isDark
-        ? {
-            text: '#a1a1aa',
-            grid: 'rgba(255, 255, 255, 0.06)',
-            border: 'rgba(255, 255, 255, 0.10)',
-            line: '#3b82f6',
-            top: 'rgba(59, 130, 246, 0.24)',
-            bottom: 'rgba(59, 130, 246, 0.0)',
-          }
-        : {
-            text: '#71717a',
-            grid: 'rgba(15, 23, 42, 0.055)',
-            border: 'rgba(15, 23, 42, 0.09)',
-            line: '#2563eb',
-            top: 'rgba(37, 99, 235, 0.18)',
-            bottom: 'rgba(37, 99, 235, 0.0)',
-          };
+      const css = getComputedStyle(document.documentElement);
+      const token = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
+      const line = token('--accent', isDark ? '#2dd4bf' : '#116676');
+      return {
+        text: token('--ink-tertiary', isDark ? '#7d8594' : '#686d76'),
+        grid: isDark ? 'rgba(255, 255, 255, 0.065)' : 'rgba(20, 20, 18, 0.06)',
+        border: isDark ? 'rgba(255, 255, 255, 0.095)' : 'rgba(20, 20, 18, 0.095)',
+        line,
+        top: hexToRgba(line, isDark ? 0.22 : 0.16),
+        bottom: hexToRgba(line, 0),
+      };
     };
 
     const colors = readThemeColors();
@@ -91,7 +97,7 @@ export function MarketPriceCanvas({ bars, currency = 'CNY', height = 264 }: Mark
       layout: {
         background: { type: ColorType.Solid, color: 'transparent' },
         textColor: colors.text,
-        fontFamily: "Inter, 'PingFang SC', sans-serif",
+        fontFamily: CANVAS_FONT_FAMILY,
         fontSize: 11,
         attributionLogo: false,
       },
@@ -224,7 +230,7 @@ export function MarketPriceCanvas({ bars, currency = 'CNY', height = 264 }: Mark
         <div
           role="group"
           aria-label={tr('行情时间跨度', 'Price timeframe')}
-          className="inline-flex items-center gap-0.5 rounded-xl bg-background-secondary-default p-1"
+          className="inline-flex items-center gap-0.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-well)] p-0.5"
         >
           {(['3M', '6M', '1Y', 'ALL'] as const).map((r) => {
             const active = range === r;
@@ -232,11 +238,12 @@ export function MarketPriceCanvas({ bars, currency = 'CNY', height = 264 }: Mark
               <button
                 key={r}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setRange(r)}
                 className={cx(
-                  'cursor-pointer rounded-lg px-2.5 py-1 text-caption-1-medium transition-all duration-150',
+                  'cursor-pointer rounded-lg px-2.5 py-1 text-caption-1-medium transition-colors duration-150',
                   active
-                    ? 'bg-background-inner-default text-text-primary shadow-card'
+                    ? 'bg-[var(--bg-surface)] text-text-primary shadow-2xs'
                     : 'text-text-secondary hover:text-text-primary',
                 )}
               >

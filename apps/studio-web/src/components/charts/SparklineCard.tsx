@@ -111,7 +111,7 @@ export function SparklineCard({
   return (
     <section
       className={cx(
-        'flex h-full min-w-0 flex-col justify-between p-4',
+        '@container flex h-full min-w-0 flex-col justify-between p-4',
         hero ? 'studio-card-hero' : 'studio-card',
       )}
     >
@@ -135,18 +135,21 @@ export function SparklineCard({
         </div>
 
         {/* Row 2: Numeral + right-aligned sparkline */}
-        <div className="mt-2.5 flex items-end justify-between gap-2.5">
+        <div className="mt-2.5 flex flex-wrap items-end justify-between gap-x-2.5 gap-y-1.5">
           <p
+            title={valueText}
             className={cx(
-              'min-w-0 truncate whitespace-nowrap font-mono text-text-primary tabular-nums tracking-tight',
-              hero ? 'text-[2.05rem] leading-9 font-semibold' : 'text-[1.375rem] leading-7 font-semibold',
+              'whitespace-nowrap font-mono font-semibold text-text-primary tabular-nums tracking-tight',
+              hero
+                ? 'text-[clamp(1.5rem,11cqi,2.05rem)] leading-[1.12]'
+                : 'text-[clamp(1.125rem,8cqi,1.375rem)] leading-[1.2]',
             )}
           >
             {valueText}
           </p>
 
           {paths && (
-            <svg width={w} height={h} className="mb-0.5 shrink-0 overflow-visible" aria-hidden>
+            <svg width={w} height={h} className="ms-auto mb-0.5 shrink-0 overflow-visible" aria-hidden>
               <defs>
                 <linearGradient id={`${gradId}-fill`} x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor={strokeColor} stopOpacity={0.24} />

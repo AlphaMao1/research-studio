@@ -3,7 +3,14 @@ import { arc as d3Arc, pie as d3Pie, type PieArcDatum } from 'd3-shape';
 import { formatValue } from '../../lib/format';
 import { useI18n } from '../../lib/i18n';
 
-const SLICE_COLORS = ['#2563eb', '#10b981', '#8b5cf6', '#06b6d4', '#f59e0b'];
+// Institutional chart palette tokens (theme-aware: Oxford Petrol / Luminous Teal lead).
+const SLICE_COLORS = [
+  'var(--chart-series-1)',
+  'var(--chart-series-2)',
+  'var(--chart-series-3)',
+  'var(--chart-series-4)',
+  'var(--ink-muted)',
+];
 
 export interface DonutDatum {
   [key: string]: string | number | null | undefined;

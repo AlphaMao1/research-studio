@@ -48,7 +48,7 @@ export function ChartCard({
       const isDark = document.documentElement.classList.contains('dark');
       const dataUrl = await toPng(cardRef.current, {
         pixelRatio: 3,
-        backgroundColor: isDark ? '#121212' : '#ffffff',
+        backgroundColor: getComputedStyle(cardRef.current).getPropertyValue('--bg-surface').trim() || (isDark ? '#11161f' : '#fffefc'),
         filter: (node) => !(node instanceof HTMLElement && node.dataset.exportIgnore === 'true'),
       });
       const link = document.createElement('a');
@@ -83,7 +83,7 @@ export function ChartCard({
             )}
             {badge && (
               <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-accent-100 px-2.5 py-0.5 text-caption-2-semibold text-accent-700 dark:bg-accent-950 dark:text-accent-300">
-                <span className="size-1.5 rounded-full bg-accent-500" />
+                <span className="size-1.5 rounded-full bg-[var(--accent)]" />
                 {badge.label}
               </span>
             )}
@@ -100,11 +100,11 @@ export function ChartCard({
           {hasForecastSplit && (
             <div className="hidden items-center gap-2.5 whitespace-nowrap rounded-full border border-[var(--border-hairline)] bg-[var(--bg-well)] px-2.5 py-1 text-caption-2-medium text-text-secondary sm:inline-flex">
               <span className="inline-flex items-center gap-1">
-                <span className="inline-block size-2 rounded-[2px] bg-blue-500" />
+                <span className="inline-block size-2 rounded-[2px] bg-[var(--chart-series-1)]" />
                 {tr('实际', 'Actual')}
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="inline-block size-2 rounded-[2px] border-t-2 border-blue-500 bg-blue-500/20" />
+                <span className="inline-block size-2 rounded-[2px] border-t-2 border-[var(--assumption)] bg-[var(--assumption-soft)]" />
                 {tr('预测', 'Forecast')}
               </span>
             </div>
@@ -117,7 +117,7 @@ export function ChartCard({
             onPress={handleExport}
             icon={
               exported ? (
-                <RiCheckLine className="size-3.5 text-emerald-500" />
+                <RiCheckLine className="size-3.5 text-emerald-700 dark:text-emerald-400" />
               ) : (
                 <RiDownload2Line className="size-3.5" />
               )

@@ -17,7 +17,7 @@
 
 :root {
   --font-inter: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', sans-serif;
-  --font-editorial: 'Newsreader Variable', 'Newsreader', Georgia, 'Songti SC', 'Source Han Serif SC', 'STSong', serif;
+  --font-editorial: 'Newsreader Variable', 'Newsreader', Georgia, 'Songti SC', 'Source Han Serif SC', 'Noto Serif SC', 'STSong', 'Microsoft YaHei UI', serif;
   --font-mono-source: 'JetBrains Mono Variable', 'JetBrains Mono', 'Cascadia Mono', ui-monospace, SFMono-Regular, monospace;
 
   --in-oklab: ;
@@ -88,6 +88,21 @@
   --chart-series-4: #4f46e5;
   --chart-grid: rgb(20 20 18 / 0.06);
   --chart-track-bg: #efece5;
+
+  /* BoardUI semantic text & surface tokens re-anchored to the Limestone ink ramp
+     (secondary #464b53 ≈ 8.9:1, tertiary #686d76 ≈ 5.3:1 on #fffefc). */
+  --color-text-primary: var(--ink-primary);
+  --color-text-secondary: var(--ink-secondary);
+  --color-text-tertiary: var(--ink-tertiary);
+  --color-text-placeholder: var(--ink-muted);
+  --color-background-primary-default: var(--bg-surface);
+  --color-background-inner-default: var(--bg-surface);
+  --color-background-primary-hover: var(--bg-hover);
+  --color-border-focus-ring: var(--accent);
+  --color-separator-border: var(--border-card);
+  --color-separator-border-strong: var(--border-strong);
+  --color-segmented-control-background: var(--bg-well);
+  --color-segmented-control-selected-background: var(--bg-surface);
 }
 
 @supports (background: linear-gradient(in oklab, white, black)) {
@@ -98,8 +113,53 @@
 }
 
 .dark {
-  --color-text-secondary: #a1a7b3;
-  --color-text-tertiary: #7d8594;
+  /* Luminous Teal interactive ramp: no petrol-vs-teal clash on Obsidian */
+  --color-accent-50: #f0fdfa;
+  --color-accent-100: #ccfbf1;
+  --color-accent-200: #99f6e4;
+  --color-accent-300: #5eead4;
+  --color-accent-400: #2dd4bf;
+  --color-accent-500: #14b8a6;
+  --color-accent-600: #0d9488;
+  --color-accent-700: #0f766e;
+  --color-accent-800: #115e59;
+  --color-accent-900: #134e4a;
+  --color-accent-950: #042f2e;
+  --color-border-focus-ring: #2dd4bf;
+
+  --gradient-button-primary-default: linear-gradient(180deg, #2dd4bf 0%, #14b8a6 100%);
+  --gradient-button-primary-hover: linear-gradient(180deg, #5eead4 0%, #2dd4bf 100%);
+  --gradient-button-primary-active: linear-gradient(180deg, #14b8a6 0%, #0d9488 100%);
+  --color-button-ghost-background: rgb(45 212 191 / 0.12);
+  --color-button-ghost-hover: rgb(45 212 191 / 0.2);
+  --color-button-ghost-active: rgb(45 212 191 / 0.28);
+  --color-button-ghost-foreground: #5eead4;
+
+  --color-text-primary: var(--ink-primary);
+  --color-text-secondary: var(--ink-secondary);
+  --color-text-tertiary: var(--ink-tertiary);
+  --color-text-placeholder: var(--ink-muted);
+
+  /* Obsidian surfaces replace BoardUI neutral #262626 / #171717 patches */
+  --color-background-full: var(--bg-stage);
+  --color-background-primary-default: var(--bg-surface);
+  --color-background-inner-default: var(--bg-well);
+  --color-background-primary-hover: var(--bg-hover);
+  --color-background-primary-active: var(--bg-subtle);
+  --color-background-primary-disabled: var(--bg-well);
+  --color-background-secondary-default: var(--bg-well);
+  --color-background-secondary-hover: var(--bg-hover);
+  --color-background-tertiary-default: var(--bg-subtle);
+  --color-background-tertiary-hover: var(--bg-hover);
+  --color-segmented-control-background: var(--bg-well);
+  --color-segmented-control-selected-background: var(--bg-hover);
+  --color-theme-toggle-sidebar-background: var(--bg-well);
+  --color-theme-toggle-sidebar-selected-background: var(--bg-hover);
+  --color-border-button-default: rgb(255 255 255 / 0.12);
+  --color-border-button-hover: rgb(255 255 255 / 0.2);
+  --color-border-button-active: rgb(255 255 255 / 0.26);
+  --color-separator-border: var(--border-card);
+  --color-separator-border-strong: var(--border-strong);
 
   --bg-app-frame: #06080b;
   --bg-stage: #0b0e14;
@@ -166,6 +226,52 @@ code,
 pre,
 .font-mono {
   font-feature-settings: "zero" 0, "liga" 0;
+}
+
+/* Consistent keyboard focus ring. Lives in the base layer so components that
+   draw their own focus-visible ring utilities keep a single indicator. */
+@layer base {
+  /* Ring offsets sit on the active card surface instead of a hard white halo */
+  *,
+  ::before,
+  ::after {
+    --tw-ring-offset-color: var(--bg-surface);
+  }
+
+  :where(a[href], button, summary, [role="button"], [role="tab"], [role="radio"], [role="switch"],
+    [role="option"], [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid var(--color-border-focus-ring);
+    outline-offset: 2px;
+  }
+
+  :where(input:not([type="range"]), textarea, select):focus-visible {
+    outline: 2px solid color-mix(in oklab, var(--color-border-focus-ring) 55%, transparent);
+    outline-offset: 1px;
+  }
+}
+
+/* Primary buttons on Luminous Teal take deep teal ink (≈ 8.7:1) instead of white */
+.dark .bg-button-primary:not(:disabled):not([aria-disabled="true"]) {
+  color: var(--accent-contrast);
+}
+
+/* CJK typography: no Latin tracking, strict line breaking, no keep-all overflow */
+:lang(zh) {
+  word-break: normal;
+  line-break: strict;
+}
+
+:lang(zh) :is(h1, h2, h3, h4) {
+  word-break: normal;
+}
+
+:lang(zh) :is(.font-editorial, .studio-masthead-title, .studio-prose h1, .studio-prose h2) {
+  letter-spacing: 0;
+}
+
+:lang(zh) :is(.tracking-widest, .tracking-wider, .tracking-wide) {
+  letter-spacing: 0.02em;
+  text-transform: none;
 }
 
 .font-editorial {

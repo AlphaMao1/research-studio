@@ -91,7 +91,7 @@ export function NumberInputField({
   const atMax = max !== undefined && value >= max;
 
   return (
-    <div className="inline-flex h-7 shrink-0 items-center overflow-hidden rounded-lg border border-border-button-default bg-background-primary-default shadow-2xs transition-colors focus-within:border-accent-500">
+    <div className="inline-flex h-7 shrink-0 items-center overflow-hidden rounded-lg border border-border-button-default bg-background-primary-default shadow-2xs transition-[border-color,box-shadow] focus-within:border-accent-500 focus-within:ring-2 focus-within:ring-border-focus-ring/20">
       <button
         type="button"
         aria-label={tr(`减小 ${ariaLabel}`, `Decrease ${ariaLabel}`)}

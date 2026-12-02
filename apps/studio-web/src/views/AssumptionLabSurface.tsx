@@ -1202,7 +1202,7 @@ export function AssumptionLabSurface({
                           <span className="truncate">{badge.label}</span>
                           {unitHint && <span className="shrink-0">· {unitHint}</span>}
                           {isFragile && (
-                            <span className="shrink-0 rounded-full bg-red-50 px-1.5 py-0.5 text-[10px] font-medium leading-none text-red-700 ring-1 ring-red-200/80 dark:bg-red-950/70 dark:text-red-200 dark:ring-red-800/70">
+                            <span className="shrink-0 rounded-full bg-rose-50 px-1.5 py-0.5 text-[10px] font-medium leading-none text-rose-700 ring-1 ring-rose-200/80 dark:bg-rose-950/70 dark:text-rose-200 dark:ring-rose-800/70">
                               {tr('优先核验', 'Verify First')}
                             </span>
                           )}
@@ -1327,7 +1327,7 @@ export function AssumptionLabSurface({
                   </div>
 
                   {hasNote && noteExpanded && (
-                    <div className="mt-2.5 space-y-1.5 rounded-xl bg-background-secondary-default/75 px-3 py-2 text-caption-1-regular leading-relaxed text-text-secondary">
+                    <div className="mt-2.5 space-y-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-well)] px-3 py-2 text-caption-1-regular leading-relaxed text-text-secondary">
                       {spec.rationale && <p>{spec.rationale}</p>}
                       {spec.mechanism && (
                         <p className="text-caption-2-regular">
@@ -1339,7 +1339,7 @@ export function AssumptionLabSurface({
                       )}
                       {spec.falsifier && (
                         <p className="text-caption-2-regular text-text-tertiary">
-                          <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                          <span className="font-semibold text-amber-800 dark:text-amber-300">
                             {tr('风险与证伪：', 'Falsifier: ')}
                           </span>
                           {spec.falsifier}
@@ -1389,7 +1389,7 @@ export function AssumptionLabSurface({
               </div>
 
               {qualitativeNodes.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-border-card-default px-3.5 py-3 text-caption-2-regular leading-relaxed text-text-tertiary">
+                <div className="rounded-2xl border border-dashed border-[var(--border-card)] px-3.5 py-3 text-caption-2-regular leading-relaxed text-text-tertiary">
                   {tr(
                     '尚未添加定性骨架。研究早期可先放入尚未量化的竞争约束或行业变量，不影响数值推演。',
                     'No qualitative nodes yet. Map unquantified competitive constraints or structural risks without blocking numeric solve.',
@@ -1400,9 +1400,19 @@ export function AssumptionLabSurface({
                   {qualitativeNodes.map((qNode) => (
                     <div
                       key={qNode.id}
+                      role="button"
+                      tabIndex={0}
+                      aria-pressed={selectedGraphNodeId === qNode.id}
                       onClick={() => setSelectedGraphNodeId(qNode.id)}
+                      onKeyDown={(e) => {
+                        if (e.target !== e.currentTarget) return;
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setSelectedGraphNodeId(qNode.id);
+                        }
+                      }}
                       className={cx(
-                        'cursor-pointer rounded-2xl border border-dashed border-violet-300/80 bg-background-inner-default p-3 transition-all hover:border-violet-400 dark:border-violet-800/70',
+                        'cursor-pointer rounded-2xl border border-dashed border-violet-300/80 bg-[var(--bg-surface)] p-3 transition-colors hover:border-violet-400 dark:border-violet-800/70',
                         selectedGraphNodeId === qNode.id && 'ring-2 ring-violet-500/70',
                       )}
                     >
@@ -1854,7 +1864,7 @@ export function AssumptionLabSurface({
               type="text"
               value={snapshotId}
               onChange={(e) => setSnapshotId(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 font-mono text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 font-mono text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
             />
           </div>
           {snapshotId && (

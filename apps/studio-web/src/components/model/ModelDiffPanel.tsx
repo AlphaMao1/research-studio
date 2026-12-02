@@ -8,7 +8,7 @@ import {
   RiInformationLine,
 } from '@remixicon/react';
 import { cx } from '@/utils/cx';
-import type { ModelDiffResult, ModelSectionDiff } from '../../api/types';
+import type { ModelDiffResult, ModelSectionDiff, OutputDeltaEntry } from '../../api/types';
 import { formatValue } from '../../lib/format';
 import { trLocale, useI18n, type Locale } from '../../lib/i18n';
 
@@ -79,7 +79,7 @@ const DELTA_STATUS_LABEL: Record<string, { labelZh: string; labelEn: string; ton
   added: { labelZh: '新增指标', labelEn: 'Added', tone: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300' },
   removed: { labelZh: '已移除', labelEn: 'Removed', tone: 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300' },
   changed: { labelZh: '结果变动', labelEn: 'Changed', tone: 'bg-accent-100 text-accent-700 dark:bg-accent-950/70 dark:text-accent-300' },
-  unchanged: { labelZh: '结果一致', labelEn: 'Unchanged', tone: 'bg-background-secondary-default text-text-tertiary' },
+  unchanged: { labelZh: '结果一致', labelEn: 'Unchanged', tone: 'bg-[var(--bg-well)] text-text-tertiary' },
   unit_changed: { labelZh: '量纲变化', labelEn: 'Unit Changed', tone: 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300' },
   kind_changed: { labelZh: '形态变更', labelEn: 'Kind Changed', tone: 'bg-violet-100 text-violet-700 dark:bg-violet-950/70 dark:text-violet-300' },
 };
@@ -136,6 +136,67 @@ function sectionHasChanges(section: ModelSectionDiff): boolean {
   );
 }
 
+type DeltaUnitInfo = Pick<OutputDeltaEntry, 'unit' | 'currency' | 'scale'>;
+
+function isPercentUnit(unit: string | null | undefined): boolean {
+  return unit === '%' || unit === 'percent' || unit === 'ratio' || unit === 'fraction';
+}
+
+/**
+ * Neutral-ink delta text. Percentage and ratio outputs are expressed in
+ * percentage points (pp) so a change in a margin never reads as "+2.0% (+5.1%)".
+ */
+function formatDelta(
+  delta: number,
+  deltaPct: number | null | undefined,
+  info: DeltaUnitInfo,
+  locale: Locale,
+): string {
+  if (isPercentUnit(info.unit)) {
+    const pp = info.unit === 'ratio' || info.unit === 'fraction' ? delta * 100 : delta;
+    const sign = pp > 0 ? '+' : pp < 0 ? '-' : '';
+    const abs = new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'zh-CN', {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    }).format(Math.abs(pp));
+    return `${sign}${abs}pp`;
+  }
+  const abs = formatValue(delta, {
+    unit: info.unit,
+    currency: info.currency,
+    scale: info.scale,
+    compact: info.scale === 1,
+    signed: true,
+    locale,
+  });
+  if (deltaPct === null || deltaPct === undefined) return abs;
+  return `${abs} (${deltaPct >= 0 ? '+' : ''}${(deltaPct * 100).toFixed(1)}%)`;
+}
+
+function DeltaLine({
+  delta,
+  deltaPct,
+  info,
+  locale,
+  className,
+}: {
+  delta: number;
+  deltaPct: number | null | undefined;
+  info: DeltaUnitInfo;
+  locale: Locale;
+  className?: string;
+}) {
+  const glyph = delta > 0 ? '▲' : delta < 0 ? '▼' : '·';
+  return (
+    <span className={cx('tabular-nums inline-flex items-baseline gap-1 text-text-secondary', className)}>
+      <span aria-hidden="true" className="text-[8.5px] text-text-tertiary">
+        {glyph}
+      </span>
+      <span>{formatDelta(delta, deltaPct, info, locale)}</span>
+    </span>
+  );
+}
+
 export function ModelDiffPanel({
   diff,
   changeSummary,
@@ -169,6 +230,37 @@ export function ModelDiffPanel({
   // Show up to latest 4 periods in compact mode, or all periods in full modal
   const displayPeriods = compact && periodColumns.length > 4 ? periodColumns.slice(-4) : periodColumns;
 
+  // Scalar outputs (e.g. implied share price) get their own full-width summary rows
+  // instead of hiding under the last period column of a series table.
+  const isScalarEntry = (out: OutputDeltaEntry) =>
+    !out.periods && (out.after_kind === 'scalar' || out.before_kind === 'scalar');
+  const tableEntries =
+    displayPeriods.length > 0 ? outputEntries.filter(([, out]) => !isScalarEntry(out)) : outputEntries;
+  const scalarEntries = displayPeriods.length > 0 ? outputEntries.filter(([, out]) => isScalarEntry(out)) : [];
+
+  const labelOf = (id: string) => mergedLabels[id] || id;
+  const scenarioLabel =
+    scenarioOptions?.find((opt) => opt.id === diff.scenario_id)?.label ??
+    (diff.scenario_id === 'base' ? tr('基准情景', 'Base') : labelOf(diff.scenario_id));
+
+  const statusMeta = (status: string) =>
+    DELTA_STATUS_LABEL[status]
+      ? {
+          label: tr(DELTA_STATUS_LABEL[status].labelZh, DELTA_STATUS_LABEL[status].labelEn),
+          tone: DELTA_STATUS_LABEL[status].tone,
+        }
+      : { label: status, tone: 'bg-[var(--bg-well)] text-text-secondary' };
+
+  const fmtFor =
+    (out: OutputDeltaEntry) =>
+    (val: number | null | undefined) =>
+      formatValue(val ?? null, {
+        unit: out.unit,
+        currency: out.currency,
+        scale: out.scale,
+        compact: out.scale === 1,
+      });
+
   const scenarioWarnings = diff.affected_scenarios.filter(
     (s) =>
       s.removed_assumptions.length > 0 ||
@@ -191,7 +283,7 @@ export function ModelDiffPanel({
   return (
     <div className="space-y-3.5">
       {/* Scope & Summary Notice */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-background-secondary-default/80 px-3 py-2 text-caption-1-regular text-text-secondary">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-well)] px-3 py-2 text-caption-1-regular text-text-secondary">
         <div className="flex flex-wrap items-center gap-2">
           <RiGitBranchLine className="size-3.5 text-accent-600 dark:text-accent-400" />
           <span>
@@ -204,19 +296,24 @@ export function ModelDiffPanel({
           </span>
         </div>
         {scenarioOptions && scenarioOptions.length > 1 && onSelectScenario ? (
-          <div className="flex flex-wrap items-center gap-1 rounded-lg bg-background-inner-default p-0.5 shadow-2xs">
+          <div
+            role="group"
+            aria-label={tr('对比情景', 'Comparison scenario')}
+            className="flex flex-wrap items-center gap-0.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-0.5"
+          >
             {scenarioOptions.map((opt) => {
               const active = diff.scenario_id === opt.id;
               return (
                 <button
                   key={opt.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => onSelectScenario(opt.id)}
                   className={cx(
-                    'cursor-pointer rounded-md px-2 py-0.5 text-[10.5px] font-semibold transition-colors',
+                    'cursor-pointer rounded-md px-2.5 py-0.5 text-[11px] font-semibold transition-colors',
                     active
-                      ? 'bg-accent-600 text-white'
-                      : 'text-text-secondary hover:text-text-primary',
+                      ? 'bg-[var(--accent)] text-[var(--accent-contrast)]'
+                      : 'text-text-secondary hover:bg-[var(--bg-hover)] hover:text-text-primary',
                   )}
                 >
                   {opt.label}
@@ -225,9 +322,9 @@ export function ModelDiffPanel({
             })}
           </div>
         ) : (
-          <span className="rounded-full bg-background-inner-default px-2 py-0.5 text-[10.5px] font-medium text-text-tertiary">
-            {tr('基准情景：', 'Scenario: ')}
-            {diff.scenario_id === 'base' ? tr('基准情景', 'Base') : diff.scenario_id}
+          <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[11px] font-medium text-text-secondary">
+            {tr('情景：', 'Scenario: ')}
+            {scenarioLabel}
           </span>
         )}
       </div>
@@ -240,7 +337,7 @@ export function ModelDiffPanel({
 
       {diff.related_table_items.length > 0 && (
         <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-caption-1-regular text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/35 dark:text-amber-200">
-          <RiInformationLine className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+          <RiInformationLine className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-400" />
           <div>
             {tr(
               `本探索回合还包含 ${diff.related_table_items.length} 项待审数据表更新（${diff.related_table_items.map((t) => t.title || t.table_id).join('、')}）。当前预览仅反映模型结构变更在既有底表上的同数据差异，尚未叠加上述表变更。`,
@@ -269,7 +366,7 @@ export function ModelDiffPanel({
             return (
               <div
                 key={key}
-                className="rounded-xl border border-border-card-default/80 bg-background-primary-default p-3"
+                className="rounded-xl border border-[var(--border-card)] bg-[var(--bg-surface)] p-3"
               >
                 <div className="mb-1.5 flex items-center justify-between">
                   <span className="text-caption-1-semibold text-text-primary">
@@ -277,7 +374,7 @@ export function ModelDiffPanel({
                   </span>
                   <div className="flex items-center gap-2 text-[11px]">
                     {sec.added.length > 0 && (
-                      <span className="text-emerald-600 dark:text-emerald-400">
+                      <span className="text-emerald-700 dark:text-emerald-400">
                         +{sec.added.length} {tr('新增', 'added')}
                       </span>
                     )}
@@ -300,7 +397,7 @@ export function ModelDiffPanel({
                       key={`add-${entry.id}`}
                       className="flex items-start gap-1.5 rounded-lg bg-emerald-50/70 px-2.5 py-1.5 dark:bg-emerald-950/30"
                     >
-                      <RiAddCircleLine className="mt-0.5 size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                      <RiAddCircleLine className="mt-0.5 size-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" />
                       <div className="min-w-0 flex-1">
                         <span className="font-medium text-text-primary">{entry.label}</span>
                         {entry.kind === 'qualitative' && (
@@ -332,7 +429,7 @@ export function ModelDiffPanel({
                   {sec.modified.map((entry) => (
                     <div
                       key={`mod-${entry.id}`}
-                      className="rounded-lg bg-background-secondary-default/60 px-2.5 py-1.5"
+                      className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-well)] px-2.5 py-1.5"
                     >
                       <div className="flex items-center gap-1.5">
                         <RiEditCircleLine className="size-3.5 shrink-0 text-accent-600 dark:text-accent-400" />
@@ -376,165 +473,172 @@ export function ModelDiffPanel({
           <h4 id={tableCaptionId} className="text-caption-1-semibold text-text-primary">
             {tr('同数据核心输出对比', 'Same-Data Output Comparison')}
           </h4>
-          <div
-            tabIndex={0}
-            role="region"
-            aria-labelledby={tableCaptionId}
-            className="studio-table-region rounded-xl border border-border-card-default/80 bg-background-primary-default p-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:outline-none"
-          >
-            <table className="studio-table">
-              <thead>
-                <tr>
-                  <th className="sticky left-0 z-10 bg-background-primary-default">
-                    {tr('指标', 'Metric')}
-                  </th>
-                  <th>{tr('状态', 'Status')}</th>
-                  {displayPeriods.length > 0 ? (
-                    displayPeriods.map((p) => (
-                      <th key={p} data-numeric="true">
-                        {p} {tr('（变动）', '(Δ)')}
-                      </th>
-                    ))
-                  ) : (
-                    <>
-                      <th data-numeric="true">{tr('变更前', 'Before')}</th>
-                      <th data-numeric="true">{tr('变更后', 'After')}</th>
-                      <th data-numeric="true">{tr('差额', 'Delta')}</th>
-                    </>
-                  )}
-                </tr>
-              </thead>
-              <tbody>
-                {outputEntries.map(([oid, out]) => {
-                  const st = DELTA_STATUS_LABEL[out.status]
-                    ? {
-                        label: tr(DELTA_STATUS_LABEL[out.status].labelZh, DELTA_STATUS_LABEL[out.status].labelEn),
-                        tone: DELTA_STATUS_LABEL[out.status].tone,
-                      }
-                    : {
-                        label: out.status,
-                        tone: 'bg-background-secondary-default text-text-secondary',
-                      };
-                  const fmt = (val: number | null | undefined, signed = false) =>
-                    formatValue(val ?? null, {
-                      unit: out.unit,
-                      currency: out.currency,
-                      scale: out.scale,
-                      compact: out.scale === 1,
-                      signed,
-                    });
 
-                  return (
-                    <tr key={oid}>
-                      <th scope="row" className="sticky left-0 bg-background-primary-default">
-                        <span className="font-medium text-text-primary">{out.label}</span>
-                      </th>
-                      <td className="whitespace-nowrap">
-                        <span
-                          className={cx(
-                            'inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium',
-                            st.tone,
-                          )}
-                        >
-                          {st.label}
+          {scalarEntries.length > 0 && (
+            <ul
+              aria-label={tr('估值与单值产出', 'Valuation & single-value outputs')}
+              className="grid gap-1.5"
+            >
+              {scalarEntries.map(([oid, out]) => {
+                const st = statusMeta(out.status);
+                const fmt = fmtFor(out);
+                const changed =
+                  out.before !== null && out.before !== undefined && out.delta !== null && out.delta !== undefined && out.delta !== 0;
+                return (
+                  <li
+                    key={oid}
+                    className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl border border-[var(--border-card)] bg-[var(--bg-surface)] px-3.5 py-2.5"
+                  >
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="truncate text-body-2-semibold text-text-primary" title={out.label}>
+                        {out.label}
+                      </span>
+                      <span className={cx('inline-flex shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium', st.tone)}>
+                        {st.label}
+                      </span>
+                    </div>
+                    <div className="tabular-nums flex flex-wrap items-baseline justify-end gap-x-2 gap-y-0.5 text-right">
+                      {changed && (
+                        <span className="text-caption-1-regular text-text-tertiary">
+                          {fmt(out.before)}
+                          <span aria-hidden="true" className="px-1">
+                            →
+                          </span>
+                          <span className="sr-only-status">{tr('变为', 'to')}</span>
                         </span>
-                      </td>
-                      {displayPeriods.length > 0 ? (
-                        displayPeriods.map((p) => {
-                          const cell = out.periods?.[p];
-                          if (!cell) {
-                            if (out.after_kind === 'scalar' || out.before_kind === 'scalar') {
+                      )}
+                      <span className="text-body-semibold text-text-primary">
+                        {out.after_kind === 'qualitative' ? tr('定性骨架', 'Qualitative') : fmt(out.after)}
+                      </span>
+                      {out.delta !== null && out.delta !== undefined && (
+                        <DeltaLine
+                          delta={out.delta}
+                          deltaPct={out.delta_pct}
+                          info={out}
+                          locale={locale}
+                          className="text-caption-1-medium"
+                        />
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          {tableEntries.length > 0 && (
+            <div
+              tabIndex={0}
+              role="region"
+              aria-labelledby={tableCaptionId}
+              className="studio-table-region"
+            >
+              <table className="studio-table">
+                <thead>
+                  <tr>
+                    <th className="sticky left-0 z-10 bg-[var(--bg-well)]">{tr('指标', 'Metric')}</th>
+                    <th>{tr('状态', 'Status')}</th>
+                    {displayPeriods.length > 0 ? (
+                      displayPeriods.map((p) => (
+                        <th key={p} data-numeric="true">
+                          {p}
+                        </th>
+                      ))
+                    ) : (
+                      <>
+                        <th data-numeric="true">{tr('变更前', 'Before')}</th>
+                        <th data-numeric="true">{tr('变更后', 'After')}</th>
+                        <th data-numeric="true">{tr('变动', 'Change')}</th>
+                      </>
+                    )}
+                  </tr>
+                </thead>
+                <tbody>
+                  {tableEntries.map(([oid, out]) => {
+                    const st = statusMeta(out.status);
+                    const fmt = fmtFor(out);
+
+                    return (
+                      <tr key={oid}>
+                        <th scope="row">
+                          <span className="font-medium text-text-primary">{out.label}</span>
+                        </th>
+                        <td className="whitespace-nowrap">
+                          <span
+                            className={cx(
+                              'inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium',
+                              st.tone,
+                            )}
+                          >
+                            {st.label}
+                          </span>
+                        </td>
+                        {displayPeriods.length > 0 ? (
+                          displayPeriods.map((p) => {
+                            const cell = out.periods?.[p];
+                            if (!cell) {
                               return (
                                 <td key={p} data-numeric="true" className="text-text-tertiary">
-                                  {p === displayPeriods[displayPeriods.length - 1] ? (
-                                    <div>
-                                      <div className="font-medium text-text-primary">{fmt(out.after)}</div>
-                                      {out.delta !== null && out.delta !== undefined && (
-                                        <div
-                                          className={cx(
-                                            'text-[10.5px]',
-                                            out.delta > 0
-                                              ? 'text-emerald-600 dark:text-emerald-400'
-                                              : out.delta < 0
-                                                ? 'text-rose-600 dark:text-rose-400'
-                                                : 'text-text-tertiary',
-                                          )}
-                                        >
-                                          {fmt(out.delta, true)}
-                                          {out.delta_pct !== null && out.delta_pct !== undefined
-                                            ? ` (${out.delta_pct >= 0 ? '+' : ''}${(out.delta_pct * 100).toFixed(1)}%)`
-                                            : ''}
-                                        </div>
-                                      )}
-                                    </div>
-                                  ) : (
-                                    '—'
-                                  )}
+                                  {out.after_kind === 'qualitative' ? tr('定性骨架', 'Qualitative') : '—'}
                                 </td>
                               );
                             }
+                            const cellChanged =
+                              cell.before !== null &&
+                              cell.before !== undefined &&
+                              cell.delta !== null &&
+                              cell.delta !== undefined &&
+                              cell.delta !== 0;
                             return (
-                              <td key={p} data-numeric="true" className="text-text-tertiary">
-                                {out.after_kind === 'qualitative' ? tr('定性骨架', 'Qualitative') : '—'}
+                              <td key={p} data-numeric="true" className="align-top">
+                                {cellChanged && (
+                                  <div className="text-[10.5px] leading-tight text-text-tertiary">
+                                    {fmt(cell.before)}
+                                    <span aria-hidden="true"> →</span>
+                                    <span className="sr-only-status">{tr('变为', 'to')}</span>
+                                  </div>
+                                )}
+                                <div className="font-medium text-text-primary">{fmt(cell.after)}</div>
+                                {cell.delta !== null && cell.delta !== undefined ? (
+                                  <DeltaLine
+                                    delta={cell.delta}
+                                    deltaPct={cell.delta_pct}
+                                    info={out}
+                                    locale={locale}
+                                    className="text-[10.5px]"
+                                  />
+                                ) : cell.before !== null && cell.after === null ? (
+                                  <div className="text-[10.5px] text-rose-600 dark:text-rose-400">
+                                    {tr('移除', 'Removed')}
+                                  </div>
+                                ) : null}
                               </td>
                             );
-                          }
-                          return (
-                            <td key={p} data-numeric="true">
-                              <div className="font-medium text-text-primary">{fmt(cell.after)}</div>
-                              {cell.delta !== null && cell.delta !== undefined ? (
-                                <div
-                                  className={cx(
-                                    'text-[10.5px]',
-                                    cell.delta > 0
-                                      ? 'text-emerald-600 dark:text-emerald-400'
-                                      : cell.delta < 0
-                                        ? 'text-rose-600 dark:text-rose-400'
-                                        : 'text-text-tertiary',
-                                  )}
-                                >
-                                  {fmt(cell.delta, true)}
-                                  {cell.delta_pct !== null && cell.delta_pct !== undefined
-                                    ? ` (${cell.delta_pct >= 0 ? '+' : ''}${(cell.delta_pct * 100).toFixed(1)}%)`
-                                    : ''}
-                                </div>
-                              ) : cell.before !== null && cell.after === null ? (
-                                <div className="text-[10.5px] text-rose-500">
-                                  {tr('移除', 'Removed')}
-                                </div>
-                              ) : null}
+                          })
+                        ) : (
+                          <>
+                            <td data-numeric="true" className="text-text-secondary">
+                              {fmt(out.before)}
                             </td>
-                          );
-                        })
-                      ) : (
-                        <>
-                          <td data-numeric="true" className="text-text-secondary">
-                            {fmt(out.before)}
-                          </td>
-                          <td data-numeric="true" className="font-medium text-text-primary">
-                            {out.after_kind === 'qualitative' ? tr('定性骨架', 'Qualitative') : fmt(out.after)}
-                          </td>
-                          <td
-                            data-numeric="true"
-                            className={cx(
-                              'font-medium',
-                              (out.delta ?? 0) > 0
-                                ? 'text-emerald-600 dark:text-emerald-400'
-                                : (out.delta ?? 0) < 0
-                                  ? 'text-rose-600 dark:text-rose-400'
-                                  : 'text-text-tertiary',
-                            )}
-                          >
-                            {out.delta !== null && out.delta !== undefined ? fmt(out.delta, true) : '—'}
-                          </td>
-                        </>
-                      )}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                            <td data-numeric="true" className="font-medium text-text-primary">
+                              {out.after_kind === 'qualitative' ? tr('定性骨架', 'Qualitative') : fmt(out.after)}
+                            </td>
+                            <td data-numeric="true" className="font-medium">
+                              {out.delta !== null && out.delta !== undefined ? (
+                                <DeltaLine delta={out.delta} deltaPct={out.delta_pct} info={out} locale={locale} />
+                              ) : (
+                                <span className="text-text-tertiary">—</span>
+                              )}
+                            </td>
+                          </>
+                        )}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
@@ -542,27 +646,27 @@ export function ModelDiffPanel({
       {scenarioWarnings.length > 0 && (
         <div className="rounded-xl border border-amber-200/80 bg-amber-50/60 p-3 text-caption-1-regular text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/35 dark:text-amber-200">
           <div className="mb-1 flex items-center gap-1.5 font-semibold">
-            <RiAlertLine className="size-4 text-amber-600 dark:text-amber-400" />
+            <RiAlertLine className="size-4 text-amber-700 dark:text-amber-400" />
             <span>{tr('对已有情景的影响提示', 'Affected Scenarios')}</span>
           </div>
           <ul className="space-y-1 ps-5 list-disc text-[11.5px]">
             {scenarioWarnings.map((s) => (
               <li key={s.scenario_id}>
-                <strong className="font-semibold">{s.title || s.scenario_id}</strong>:{' '}
+                <strong className="font-semibold">{s.title || labelOf(s.scenario_id)}</strong>:{' '}
                 {s.removed_assumptions.length > 0 &&
                   tr(
-                    `将移除假设覆盖 ${s.removed_assumptions.join('、')}；`,
-                    `removes overrides ${s.removed_assumptions.join(', ')}; `,
+                    `将移除假设覆盖 ${s.removed_assumptions.map(labelOf).join('、')}；`,
+                    `removes overrides ${s.removed_assumptions.map(labelOf).join(', ')}; `,
                   )}
                 {s.changed_unit_or_scale_assumptions.length > 0 &&
                   tr(
-                    `单位或量级发生变动 ${s.changed_unit_or_scale_assumptions.map((c) => c.id).join('、')}；`,
-                    `unit/scale changed ${s.changed_unit_or_scale_assumptions.map((c) => c.id).join(', ')}; `,
+                    `单位或量级发生变动 ${s.changed_unit_or_scale_assumptions.map((c) => labelOf(c.id)).join('、')}；`,
+                    `unit/scale changed ${s.changed_unit_or_scale_assumptions.map((c) => labelOf(c.id)).join(', ')}; `,
                   )}
                 {s.already_dangling_assumptions.length > 0 &&
                   tr(
-                    `原已失效假设 ${s.already_dangling_assumptions.join('、')}；`,
-                    `pre-existing dangling ${s.already_dangling_assumptions.join(', ')}; `,
+                    `原已失效假设 ${s.already_dangling_assumptions.map(labelOf).join('、')}；`,
+                    `pre-existing dangling ${s.already_dangling_assumptions.map(labelOf).join(', ')}; `,
                   )}
                 {s.error && tr('情景读取异常', 'Scenario load error')}
               </li>
@@ -582,7 +686,7 @@ export function ModelDiffPanel({
               const pair = DIAG_CODE_LABELS[d.code];
               return (
                 <li key={idx}>
-                  {d.node_id ? tr(`节点「${d.node_id}」`, `Node "${d.node_id}" `) : ''}
+                  {d.node_id ? tr(`节点「${labelOf(d.node_id)}」`, `Node "${labelOf(d.node_id)}" `) : ''}
                   {d.period_id ? `(${d.period_id}) ` : ''}
                   {pair ? tr(pair[0], pair[1]) : tr('结构存在待完善项', 'Structural issue detected')}
                   {d.detail ? `: ${String(d.detail)}` : ''}

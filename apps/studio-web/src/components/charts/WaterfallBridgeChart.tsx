@@ -28,6 +28,57 @@ interface BridgeBarItem {
   kind: 'anchor' | 'positive' | 'negative';
 }
 
+const AXIS_FONT_PX = 11;
+const CJK_RE = /[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/;
+const TOKEN_RE = /[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]|[^\s\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]+|\s+/g;
+
+function approxWidth(text: string): number {
+  let w = 0;
+  for (const ch of text) w += CJK_RE.test(ch) ? AXIS_FONT_PX : AXIS_FONT_PX * 0.57;
+  return w;
+}
+
+function clipToWidth(text: string, avail: number): string {
+  if (approxWidth(text) <= avail) return text;
+  let out = '';
+  for (const ch of text) {
+    if (approxWidth(`${out}${ch}…`) > avail) break;
+    out += ch;
+  }
+  return `${out.trimEnd()}…`;
+}
+
+/** Wrap an axis label onto at most two lines, preferring word boundaries for Latin text. */
+function wrapAxisLabel(label: string, avail: number): string[] {
+  if (approxWidth(label) <= avail) return [label];
+  const lines: string[] = [];
+  let cur = '';
+  for (const token of label.match(TOKEN_RE) ?? [label]) {
+    if (approxWidth(cur + token) <= avail) {
+      cur += token;
+      continue;
+    }
+    if (cur.trim()) {
+      lines.push(cur.trim());
+      cur = token.trimStart();
+    } else {
+      cur = token;
+    }
+    while (approxWidth(cur) > avail && cur.length > 1) {
+      let head = '';
+      for (const ch of cur) {
+        if (approxWidth(head + ch) > avail) break;
+        head += ch;
+      }
+      lines.push(head);
+      cur = cur.slice(head.length);
+    }
+  }
+  if (cur.trim()) lines.push(cur.trim());
+  if (lines.length <= 2) return lines;
+  return [lines[0]!, clipToWidth(lines.slice(1).join(CJK_RE.test(label) ? '' : ' '), avail)];
+}
+
 export function WaterfallBridgeChart({
   start,
   end,
@@ -39,7 +90,7 @@ export function WaterfallBridgeChart({
   unit,
   currency,
   scale = 1,
-  height = 256,
+  height = 268,
 }: WaterfallBridgeChartProps) {
   const { tr } = useI18n();
   const resolvedStartLabel = startLabel ?? tr('基期起点', 'Start');
@@ -92,7 +143,7 @@ export function WaterfallBridgeChart({
     return list;
   }, [start, end, steps, termLabels, resolvedStartLabel, resolvedEndLabel, isAdditiveFromZero]);
 
-  const margin = { top: 26, right: 16, bottom: 36, left: 56 };
+  const margin = { top: 26, right: 16, bottom: 50, left: 56 };
   const innerW = Math.max(120, width - margin.left - margin.right);
   const innerH = Math.max(100, height - margin.top - margin.bottom);
 
@@ -163,7 +214,7 @@ export function WaterfallBridgeChart({
             const next = items[idx + 1];
             const connectorY = yScale(item.to);
             const nextX = next ? (xScale(next.id) ?? 0) : null;
-            const maxChars = Math.max(10, Math.floor((bw + 36) / 11));
+            const labelLines = wrapAxisLabel(item.label, Math.max(44, xScale.step() - 6));
 
             return (
               <g key={item.id}>
@@ -206,13 +257,16 @@ export function WaterfallBridgeChart({
                 </motion.text>
                 <text
                   x={x + bw / 2}
-                  y={innerH + 20}
+                  y={innerH + 18}
                   textAnchor="middle"
-                  className="fill-[var(--ink-secondary)] text-[11.5px]"
+                  className="fill-[var(--ink-secondary)] text-[11px]"
                 >
-                  {item.label.length > maxChars
-                    ? `${item.label.slice(0, maxChars - 1)}…`
-                    : item.label}
+                  <title>{item.label}</title>
+                  {labelLines.map((line, li) => (
+                    <tspan key={li} x={x + bw / 2} dy={li === 0 ? 0 : 13.5}>
+                      {line}
+                    </tspan>
+                  ))}
                 </text>
               </g>
             );

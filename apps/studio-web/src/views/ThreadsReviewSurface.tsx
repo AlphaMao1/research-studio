@@ -400,7 +400,7 @@ export function ThreadsReviewSurface({
               type="button"
               title={friendly}
               onClick={() => onOpenSourceRef(raw)}
-              className="mx-0.5 inline-flex max-w-[260px] cursor-pointer items-center gap-1 rounded-full bg-accent-50 px-2 py-0.5 text-[12px] font-medium text-accent-700 align-baseline hover:bg-accent-100 dark:bg-accent-950/70 dark:text-accent-300"
+              className="mx-0.5 inline-flex max-w-[260px] cursor-pointer items-center gap-1 rounded-full bg-accent-50 px-2 py-0.5 text-[12px] font-medium text-accent-700 align-baseline hover:bg-accent-100 dark:hover:bg-accent-900/60 dark:bg-accent-950/70 dark:text-accent-300"
             >
               <RiFileTextLine className="size-3 shrink-0" />
               <span className="truncate">{friendly}</span>
@@ -424,6 +424,7 @@ export function ThreadsReviewSurface({
               <button
                 key={t.round_id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => onSelectRound(t.round_id)}
                 className={cx(
                   'inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-xl px-3.5 py-1.5 text-caption-1-medium transition-all',
@@ -435,7 +436,7 @@ export function ThreadsReviewSurface({
                 <span className={cx('size-2 rounded-full', sMeta.dot)} />
                 <span className="max-w-[220px] truncate">{t.title || t.question || tr('未命名探索', 'Untitled Round')}</span>
                 {t.counts.pending > 0 && (
-                  <span className="tabular-nums rounded-full bg-accent-600 px-1.5 py-0 text-[10px] font-semibold text-white">
+                  <span className="tabular-nums rounded-full bg-[var(--accent)] px-1.5 py-0 text-[10px] font-semibold text-[var(--accent-contrast)]">
                     {t.counts.pending}
                   </span>
                 )}
@@ -522,7 +523,7 @@ export function ThreadsReviewSurface({
                             type="button"
                             title={friendly}
                             onClick={() => onNavigateRsUri(uri)}
-                            className="inline-flex max-w-[260px] cursor-pointer items-center gap-1 rounded-lg border border-accent-200/70 bg-accent-50/80 px-2.5 py-0.5 text-caption-2-medium text-accent-700 hover:bg-accent-100 dark:border-accent-800/60 dark:bg-accent-950/60 dark:text-accent-300"
+                            className="inline-flex max-w-[260px] cursor-pointer items-center gap-1 rounded-lg border border-accent-200/70 bg-accent-50/80 px-2.5 py-0.5 text-caption-2-medium text-accent-700 hover:bg-accent-100 dark:hover:bg-accent-900/60 dark:border-accent-800/60 dark:bg-accent-950/60 dark:text-accent-300"
                           >
                             <RiLinkM className="size-3 shrink-0" />
                             <span className="truncate">{friendly}</span>
@@ -750,11 +751,12 @@ export function ThreadsReviewSurface({
                                 <div className="flex flex-wrap items-center gap-2">
                                   <button
                                     type="button"
+                                    aria-pressed={draft?.action === 'accept'}
                                     onClick={() => setItemDecision(item, 'accept')}
                                     className={cx(
                                       'inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-caption-1-semibold transition-all',
                                       draft?.action === 'accept'
-                                        ? 'bg-emerald-600 text-white shadow-xs'
+                                        ? 'bg-emerald-700 text-white shadow-xs'
                                         : 'bg-background-secondary-default text-text-primary hover:bg-emerald-50 hover:text-emerald-700 dark:hover:bg-emerald-950/60',
                                     )}
                                   >
@@ -763,6 +765,7 @@ export function ThreadsReviewSurface({
                                   </button>
                                   <button
                                     type="button"
+                                    aria-pressed={draft?.action === 'reject'}
                                     onClick={() => setItemDecision(item, 'reject')}
                                     className={cx(
                                       'inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-caption-1-semibold transition-all',
@@ -776,6 +779,7 @@ export function ThreadsReviewSurface({
                                   </button>
                                   <button
                                     type="button"
+                                    aria-pressed={draft?.action === 'rebut'}
                                     onClick={() => setItemDecision(item, 'rebut')}
                                     className={cx(
                                       'inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-caption-1-semibold transition-all',
@@ -819,11 +823,12 @@ export function ThreadsReviewSurface({
                                       <button
                                         key={k}
                                         type="button"
+                                        aria-pressed={draft.overrideKind === k}
                                         onClick={() => patchItemDraft(item.item_id, { overrideKind: k })}
                                         className={cx(
                                           'cursor-pointer rounded-lg px-2.5 py-1 text-caption-2-semibold',
                                           draft.overrideKind === k
-                                            ? 'bg-emerald-600 text-white'
+                                            ? 'bg-emerald-700 text-white'
                                             : 'bg-background-inner-default text-text-secondary',
                                         )}
                                       >
@@ -838,7 +843,7 @@ export function ThreadsReviewSurface({
                                       patchItemDraft(item.item_id, { overrideTitle: e.target.value })
                                     }
                                     placeholder={tr('一句话标题', 'Headline')}
-                                    className="w-full rounded-xl border border-border-button-default bg-background-inner-default px-3 py-1.5 text-body-2-regular text-text-primary focus:border-accent-500 focus:outline-none"
+                                    className="w-full rounded-xl border border-border-button-default bg-background-inner-default px-3 py-1.5 text-body-2-regular text-text-primary focus:border-accent-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
                                   />
                                   <textarea
                                     rows={2}
@@ -847,7 +852,7 @@ export function ThreadsReviewSurface({
                                       patchItemDraft(item.item_id, { overrideStatement: e.target.value })
                                     }
                                     placeholder={tr('你的判断正文', 'Your belief statement')}
-                                    className="w-full rounded-xl border border-border-button-default bg-background-inner-default px-3 py-1.5 text-body-2-regular text-text-primary focus:border-accent-500 focus:outline-none"
+                                    className="w-full rounded-xl border border-border-button-default bg-background-inner-default px-3 py-1.5 text-body-2-regular text-text-primary focus:border-accent-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
                                   />
                                 </div>
                               )}
@@ -880,7 +885,7 @@ export function ThreadsReviewSurface({
                                           patchItemDraft(item.item_id, { overrideTitle: e.target.value })
                                         }
                                         placeholder={tr('新判断标题', 'Revised headline')}
-                                        className="w-full rounded-xl border border-border-button-default bg-background-inner-default px-3 py-1.5 text-body-2-regular text-text-primary focus:border-accent-500 focus:outline-none"
+                                        className="w-full rounded-xl border border-border-button-default bg-background-inner-default px-3 py-1.5 text-body-2-regular text-text-primary focus:border-accent-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
                                       />
                                       <textarea
                                         rows={2}
@@ -889,7 +894,7 @@ export function ThreadsReviewSurface({
                                           patchItemDraft(item.item_id, { overrideStatement: e.target.value })
                                         }
                                         placeholder={tr('请亲笔写下修正后的判断正文', 'Write your revised belief statement')}
-                                        className="w-full rounded-xl border border-border-button-default bg-background-inner-default px-3 py-1.5 text-body-2-regular text-text-primary focus:border-accent-500 focus:outline-none"
+                                        className="w-full rounded-xl border border-border-button-default bg-background-inner-default px-3 py-1.5 text-body-2-regular text-text-primary focus:border-accent-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
                                       />
                                       <input
                                         type="text"
@@ -900,7 +905,7 @@ export function ThreadsReviewSurface({
                                           })
                                         }
                                         placeholder={tr('修正原因（可选）', 'Revision rationale (optional)')}
-                                        className="w-full rounded-xl border border-border-button-default bg-background-inner-default px-3 py-1.5 text-body-2-regular text-text-primary focus:border-accent-500 focus:outline-none"
+                                        className="w-full rounded-xl border border-border-button-default bg-background-inner-default px-3 py-1.5 text-body-2-regular text-text-primary focus:border-accent-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
                                       />
                                     </div>
                                   )}
@@ -926,7 +931,7 @@ export function ThreadsReviewSurface({
                                       '例如：这里没有考虑海外二供降价，请补充毛利率压力测算',
                                       'e.g., This ignores prompt-caching cost savings — re-run margin sensitivity',
                                     )}
-                                    className="mt-2 w-full rounded-xl border border-rose-200 bg-background-inner-default px-3 py-2 text-body-2-regular text-text-primary focus:border-rose-500 focus:outline-none dark:border-rose-900"
+                                    className="mt-2 w-full rounded-xl border border-rose-200 bg-background-inner-default px-3 py-2 text-body-2-regular text-text-primary focus:border-rose-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25 dark:border-rose-900"
                                   />
                                 </div>
                               )}
@@ -956,7 +961,7 @@ export function ThreadsReviewSurface({
                               <button
                                 type="button"
                                 onClick={() => onNavigateRsUri(href)}
-                                className="mx-0.5 inline-flex cursor-pointer items-center gap-1 rounded-full bg-accent-50 px-2.5 py-0.5 text-[12.5px] font-medium text-accent-700 hover:bg-accent-100 dark:bg-accent-950/70 dark:text-accent-300"
+                                className="mx-0.5 inline-flex cursor-pointer items-center gap-1 rounded-full bg-accent-50 px-2.5 py-0.5 text-[12.5px] font-medium text-accent-700 hover:bg-accent-100 dark:hover:bg-accent-900/60 dark:bg-accent-950/70 dark:text-accent-300"
                               >
                                 <RiLinkM className="size-3" />
                                 <span>{children}</span>
@@ -1010,6 +1015,7 @@ export function ThreadsReviewSurface({
                 <button
                   key={r}
                   type="button"
+                  aria-pressed={newRelation === r}
                   onClick={() => setNewRelation(r)}
                   className={cx(
                     'cursor-pointer rounded-xl px-3 py-1.5 text-caption-1-medium',
@@ -1036,7 +1042,7 @@ export function ThreadsReviewSurface({
                 '例如：核查 AEC 铜缆对 PCIe Retimer 用量的替代边界',
                 'e.g., Stress-test AWS Trainium2 inference cost savings vs. GPU cluster lease',
               )}
-              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
             />
           </div>
 
@@ -1049,7 +1055,7 @@ export function ThreadsReviewSurface({
               value={newQuestion}
               onChange={(e) => setNewQuestion(e.target.value)}
               placeholder={tr('写清想验证的事实、数据口径或分歧点', 'Specify the facts, definitions, or debate to investigate')}
-              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular leading-relaxed text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/40 px-3 py-2 text-body-2-regular leading-relaxed text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
             />
           </div>
 

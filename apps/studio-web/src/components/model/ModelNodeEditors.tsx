@@ -127,7 +127,7 @@ export function AssumptionEditorDialog({
             id={`${baseId}-stance`}
             value={stanceKind}
             onChange={(e) => setStanceKind(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
           >
             <option value="fact_bound">{tr('事实锚定（基于已披露事实/财报）', 'Fact-Bound (anchored to filings/data)')}</option>
             <option value="working_assumption">{tr('工作假设（经营推演基准）', 'Working Assumption (operating baseline)')}</option>
@@ -148,7 +148,7 @@ export function AssumptionEditorDialog({
             value={rationale}
             onChange={(e) => setRationale(e.target.value)}
             placeholder={tr('为什么取当前数值区间？背后依赖什么经营事实？', 'Why this range? What operating facts support it?')}
-            className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
           />
         </div>
 
@@ -169,7 +169,7 @@ export function AssumptionEditorDialog({
               '例如：8 卡服务器标配 8–16 颗 Retimer，受 AEC 铜缆方案边界制约',
               'e.g., Inference token cost drops via Trainium2/3 adoption and prompt caching',
             )}
-            className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
           />
         </div>
 
@@ -189,7 +189,7 @@ export function AssumptionEditorDialog({
               '出现什么行业或财报信号时，说明该假设前提不再成立？',
               'What concrete evidence or disclosure would invalidate this assumption?',
             )}
-            className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
           />
         </div>
 
@@ -211,7 +211,7 @@ export function AssumptionEditorDialog({
                 onChange={(e) => setMinVal(e.target.value)}
                 onKeyDown={handleInputKeyDown}
                 aria-invalid={rangeError ? 'true' : 'false'}
-                className="tabular-nums mt-0.5 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-2.5 py-1.5 text-body-2-regular text-text-primary focus:border-accent-500 focus:outline-none"
+                className="tabular-nums mt-0.5 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-2.5 py-1.5 text-body-2-regular text-text-primary focus:border-accent-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
               />
             </div>
             <div>
@@ -226,7 +226,7 @@ export function AssumptionEditorDialog({
                 onChange={(e) => setMaxVal(e.target.value)}
                 onKeyDown={handleInputKeyDown}
                 aria-invalid={rangeError ? 'true' : 'false'}
-                className="tabular-nums mt-0.5 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-2.5 py-1.5 text-body-2-regular text-text-primary focus:border-accent-500 focus:outline-none"
+                className="tabular-nums mt-0.5 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-2.5 py-1.5 text-body-2-regular text-text-primary focus:border-accent-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
               />
             </div>
             <div>
@@ -241,7 +241,7 @@ export function AssumptionEditorDialog({
                 onChange={(e) => setStepVal(e.target.value)}
                 onKeyDown={handleInputKeyDown}
                 aria-invalid={rangeError ? 'true' : 'false'}
-                className="tabular-nums mt-0.5 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-2.5 py-1.5 text-body-2-regular text-text-primary focus:border-accent-500 focus:outline-none"
+                className="tabular-nums mt-0.5 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-2.5 py-1.5 text-body-2-regular text-text-primary focus:border-accent-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
               />
             </div>
           </div>
@@ -277,7 +277,7 @@ export function AssumptionEditorDialog({
                     className={cx(
                       'cursor-pointer rounded-full px-2.5 py-1 text-[11.5px] font-medium transition-colors',
                       checked
-                        ? 'bg-accent-600 text-white shadow-2xs'
+                        ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-2xs'
                         : 'bg-background-inner-default text-text-secondary hover:text-text-primary',
                     )}
                   >
@@ -423,7 +423,7 @@ export function QualitativeNodeDialog({
               '例如：AEC 有源铜缆替代边界 / 云厂商自研方案导入节奏',
               'e.g., AWS Bedrock Distribution Lock-In / Open-Weight Price Compression',
             )}
-            className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none user-invalid:border-rose-500"
+            className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25 user-invalid:border-rose-500"
           />
           {labelError && (
             <p
@@ -452,7 +452,7 @@ export function QualitativeNodeDialog({
               '描述该定性变量如何影响下游经营假设或收入驱动',
               'Describe how this qualitative factor transmits to downstream assumptions or revenue drivers',
             )}
-            className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
           />
         </div>
 
@@ -475,7 +475,7 @@ export function QualitativeNodeDialog({
               '例如：需查清 AEC 在北美头部云厂机柜内短距互连的实际渗透率',
               'e.g., What share of enterprise API volume is protected by prompt caching & workflow lock-in?',
             )}
-            className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
           />
         </div>
 
@@ -532,7 +532,7 @@ export function QualitativeNodeDialog({
                       className={cx(
                         'cursor-pointer rounded-full px-2.5 py-1 text-[11.5px] font-medium transition-colors',
                         checked
-                          ? 'bg-accent-600 text-white shadow-2xs'
+                          ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-2xs'
                           : 'bg-background-inner-default text-text-secondary hover:text-text-primary',
                       )}
                     >
@@ -562,7 +562,7 @@ export function QualitativeNodeDialog({
                     className={cx(
                       'cursor-pointer rounded-full px-2.5 py-1 text-[11.5px] font-medium transition-colors',
                       checked
-                        ? 'bg-accent-600 text-white shadow-2xs'
+                        ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-2xs'
                         : 'bg-background-inner-default text-text-secondary hover:text-text-primary',
                     )}
                   >

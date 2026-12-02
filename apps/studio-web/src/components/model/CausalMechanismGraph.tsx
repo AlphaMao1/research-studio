@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   RiAlertLine,
   RiCloseLine,
@@ -73,10 +73,10 @@ const CATEGORY_META: Record<
   assumption: {
     labelZh: '关键假设',
     labelEn: 'Assumption',
-    dot: 'bg-indigo-500',
-    stripe: 'bg-indigo-500 dark:bg-indigo-400',
-    pill: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300',
-    border: 'border-indigo-200/80 dark:border-indigo-800/60',
+    dot: 'bg-[var(--assumption)]',
+    stripe: 'bg-[var(--assumption)]',
+    pill: 'bg-[var(--assumption-soft)] text-amber-800 dark:text-amber-300',
+    border: 'border-[color-mix(in_oklab,var(--assumption)_34%,transparent)]',
   },
   qualitative: {
     labelZh: '定性骨架',
@@ -89,9 +89,9 @@ const CATEGORY_META: Record<
   driver: {
     labelZh: '经营驱动',
     labelEn: 'Driver',
-    dot: 'bg-sky-500',
-    stripe: 'bg-sky-500 dark:bg-sky-400',
-    pill: 'bg-sky-50 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300',
+    dot: 'bg-[var(--accent)]',
+    stripe: 'bg-[var(--accent)]',
+    pill: 'bg-[var(--accent-soft)] text-accent-700 dark:text-accent-300',
     border: 'border-[var(--border-card)]',
   },
   output: {
@@ -181,6 +181,9 @@ function readableFormulaLines(
   return lines;
 }
 
+/** Minimum legible auto-fit scale. Below it the graph falls back to 1:1 horizontal scroll. */
+const MIN_FIT_SCALE = 0.72;
+
 export function CausalMechanismGraph({
   projectSlug,
   modelId,
@@ -201,6 +204,10 @@ export function CausalMechanismGraph({
   const [collapsed, setCollapsed] = useState(false);
   const [showInputs, setShowInputs] = useState(false);
   const [fitToFrame, setFitToFrame] = useState(true);
+  const [fitOverflow, setFitOverflow] = useState(false);
+  const markerUid = useId().replace(/[^A-Za-z0-9_-]/g, '');
+  const arrowId = `studio-edge-arrow-${markerUid}`;
+  const arrowActiveId = `studio-edge-arrow-active-${markerUid}`;
 
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const innerRef = useRef<HTMLDivElement | null>(null);
@@ -315,12 +322,12 @@ export function CausalMechanismGraph({
     const naturalW = inner.scrollWidth;
     const naturalH = inner.scrollHeight;
     const availW = Math.max(0, viewport.clientWidth - 24);
-    const nextScale =
-      fitToFrame && availW > 0 && naturalW > availW
-        ? Math.max(0.44, availW / naturalW)
-        : 1;
+    const ratio = fitToFrame && availW > 0 && naturalW > availW ? availW / naturalW : 1;
+    // Never shrink node labels below a legible floor: fall back to readable 1:1 scroll instead.
+    const overflow = ratio < MIN_FIT_SCALE;
     setSvgBox({ width: naturalW, height: naturalH });
-    setFitScale(nextScale);
+    setFitScale(overflow ? 1 : ratio);
+    setFitOverflow(overflow);
 
     const rects = new Map<string, { left: number; right: number; cy: number; cx: number; top: number; bottom: number }>();
     for (const [id, el] of nodeRefs.current.entries()) {
@@ -381,7 +388,12 @@ export function CausalMechanismGraph({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && selectedNodeId) onSelectNode(null);
+      if (e.key !== 'Escape' || !selectedNodeId || e.defaultPrevented) return;
+      // Leave Escape to open modal dialogs and in-progress text edits.
+      if (document.querySelector('dialog[open]')) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      onSelectNode(null);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -430,6 +442,7 @@ export function CausalMechanismGraph({
           >
             <button
               type="button"
+              aria-pressed={fitToFrame}
               onClick={() => setFitToFrame(true)}
               className={cx(
                 'cursor-pointer rounded-md px-2 py-0.5 font-semibold transition-colors',
@@ -442,6 +455,7 @@ export function CausalMechanismGraph({
             </button>
             <button
               type="button"
+              aria-pressed={!fitToFrame}
               onClick={() => setFitToFrame(false)}
               className={cx(
                 'cursor-pointer rounded-md px-2 py-0.5 font-semibold transition-colors',
@@ -486,7 +500,7 @@ export function CausalMechanismGraph({
             ref={canvasRef}
             className={cx(
               'studio-dot-grid relative rounded-xl border border-[var(--border-hairline)] p-3',
-              fitToFrame ? 'overflow-hidden' : 'studio-scroll studio-scroll-fade-x overflow-x-auto pb-3.5',
+              fitToFrame && !fitOverflow ? 'overflow-hidden' : 'studio-scroll studio-scroll-fade-x overflow-x-auto pb-3.5',
             )}
             onMouseLeave={() => setHoveredNodeId(null)}
           >
@@ -515,7 +529,7 @@ export function CausalMechanismGraph({
                 >
                   <defs>
                     <marker
-                      id="studio-edge-arrow"
+                      id={arrowId}
                       viewBox="0 0 8 8"
                       refX="7"
                       refY="4"
@@ -526,7 +540,7 @@ export function CausalMechanismGraph({
                       <path d="M 0 1.2 L 7 4 L 0 6.8 z" className="fill-neutral-400 dark:fill-neutral-600" />
                     </marker>
                     <marker
-                      id="studio-edge-arrow-active"
+                      id={arrowActiveId}
                       viewBox="0 0 8 8"
                       refX="7"
                       refY="4"
@@ -567,8 +581,8 @@ export function CausalMechanismGraph({
                           strokeWidth={isDirectFocus ? 2.1 : 1.45}
                           markerEnd={
                             isDirectFocus || (highlightedSet && isRelated)
-                              ? 'url(#studio-edge-arrow-active)'
-                              : 'url(#studio-edge-arrow)'
+                              ? `url(#${arrowActiveId})`
+                              : `url(#${arrowId})`
                           }
                           strokeDasharray={
                             edge.kind === 'qualitative'
@@ -642,7 +656,7 @@ export function CausalMechanismGraph({
                             />
                             <div className="flex items-center justify-between gap-1.5">
                               <div className="flex min-w-0 items-center gap-1.5">
-                                <span className="truncate font-mono text-[9.5px] font-semibold tracking-wider uppercase text-text-tertiary">
+                                <span className="truncate font-mono text-[10px] font-semibold tracking-wider uppercase text-text-tertiary">
                                   {catLabel}
                                 </span>
                               </div>
@@ -658,7 +672,7 @@ export function CausalMechanismGraph({
                                 {isFragile && (
                                   <span
                                     title={tr('高影响且证据待补强', 'High impact with weak/contested evidence')}
-                                    className="rounded-full bg-red-50 px-1.5 py-0.5 text-[10px] font-medium leading-none text-red-700 ring-1 ring-red-200/80 dark:bg-red-950/70 dark:text-red-200 dark:ring-red-800/70"
+                                    className="rounded-full bg-rose-50 px-1.5 py-0.5 text-[10px] font-medium leading-none text-rose-700 ring-1 ring-rose-200/80 dark:bg-rose-950/70 dark:text-rose-200 dark:ring-rose-800/70"
                                   >
                                     {tr('脆弱', 'Fragile')}
                                   </span>
@@ -704,8 +718,12 @@ export function CausalMechanismGraph({
           </div>
 
           {/* Subtle Legend */}
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-border-card-default/60 pt-2.5 text-[11px] text-text-tertiary">
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-text-tertiary">
             <div className="flex flex-wrap items-center gap-3.5">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="inline-block size-2 rounded-[3px] bg-[var(--assumption)]" />
+                {tr('关键假设', 'Assumption')}
+              </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="inline-block h-0.5 w-4 bg-neutral-400" />
                 {tr('当期因果公式', 'Numeric Formula')}
@@ -719,11 +737,16 @@ export function CausalMechanismGraph({
                 {tr('跨期递推', 'Lagged Roll-Forward')}
               </span>
             </div>
+            {fitToFrame && fitOverflow && (
+              <span className="text-caption-2-regular text-text-tertiary">
+                {tr('图谱较宽，已按 1:1 显示，可横向滚动', 'Wide graph shown at 1:1 · scroll horizontally')}
+              </span>
+            )}
             {selectedNodeId && (
               <button
                 type="button"
                 onClick={() => onSelectNode(null)}
-                className="cursor-pointer text-caption-2-medium text-text-secondary hover:text-text-primary"
+                className="cursor-pointer rounded-md text-caption-2-medium text-text-secondary hover:text-text-primary"
               >
                 {tr('清除选中 (Esc)', 'Clear selection (Esc)')}
               </button>
@@ -732,7 +755,7 @@ export function CausalMechanismGraph({
 
           {/* Selected Node Mechanism & Action Inspector */}
           {selectedNode && (
-            <div className="mt-3 rounded-2xl border border-border-card-default bg-background-secondary-default/65 p-3.5">
+            <div className="mt-3 rounded-2xl border border-[var(--border-card)] bg-[var(--bg-well)] p-3.5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -748,7 +771,7 @@ export function CausalMechanismGraph({
                       {selectedNode.label}
                     </span>
                     {formatNodeMetric(selectedNode, runData, focusPeriod) && (
-                      <span className="tabular-nums rounded-full bg-background-inner-default px-2 py-0.5 text-caption-1-semibold text-accent-700 dark:text-accent-300">
+                      <span className="tabular-nums rounded-full bg-[var(--bg-surface)] px-2 py-0.5 text-caption-1-semibold text-accent-700 dark:text-accent-300">
                         {formatNodeMetric(selectedNode, runData, focusPeriod)}
                       </span>
                     )}
@@ -781,10 +804,10 @@ export function CausalMechanismGraph({
                   )}
 
                   {selectedFormula && selectedNode.category !== 'qualitative' && (
-                    <div className="mt-2 space-y-1 rounded-xl bg-background-inner-default/90 px-3 py-2">
+                    <div className="mt-2 space-y-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2">
                       {readableFormulaLines(selectedFormula, labelMap, locale).map((line, i) => (
                         <div key={i} className="flex items-start gap-2 text-[11.5px]">
-                          <span className="shrink-0 rounded bg-background-secondary-default px-1.5 py-0.5 text-[10.5px] font-medium text-text-tertiary">
+                          <span className="shrink-0 rounded bg-[var(--bg-well)] px-1.5 py-0.5 text-[10.5px] font-medium text-text-tertiary">
                             {line.tag}
                           </span>
                           <span className="break-all text-text-secondary">{line.text}</span>
@@ -809,7 +832,7 @@ export function CausalMechanismGraph({
                               'inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors',
                               alert?.severity === 'high'
                                 ? 'bg-amber-100 text-amber-800 hover:bg-amber-200/80 dark:bg-amber-950 dark:text-amber-300'
-                                : 'bg-background-inner-default text-text-secondary hover:text-accent-600',
+                                : 'bg-[var(--bg-surface)] text-text-secondary hover:text-accent-700 dark:hover:text-accent-300',
                             )}
                           >
                             {alert?.severity === 'high' && <RiAlertLine className="size-3" />}
@@ -893,7 +916,7 @@ export function CausalMechanismGraph({
                     type="button"
                     aria-label={tr('关闭节点详情', 'Close node inspector')}
                     onClick={() => onSelectNode(null)}
-                    className="inline-flex size-7 cursor-pointer items-center justify-center rounded-lg text-text-tertiary hover:bg-background-inner-default hover:text-text-primary"
+                    className="inline-flex size-7 cursor-pointer items-center justify-center rounded-lg text-text-tertiary hover:bg-[var(--bg-hover)] hover:text-text-primary"
                   >
                     <RiCloseLine className="size-4" />
                   </button>

@@ -93,7 +93,7 @@ export function ElasticityTornadoCard({
             {tr('单因素区间影响', 'Single-Factor Range Impact')}
           </h3>
           {fragileCount > 0 ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-0.5 text-caption-2-semibold text-red-700 ring-1 ring-red-200/80 dark:bg-red-950/70 dark:text-red-200 dark:ring-red-800/70">
+            <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-caption-2-semibold text-rose-700 ring-1 ring-rose-200/80 dark:bg-rose-950/70 dark:text-rose-200 dark:ring-rose-800/70">
               <RiAlertLine className="size-3" />
               {tr(`${fragileCount} 项优先核验假设`, `${fragileCount} fragile high-impact`)}
             </span>
@@ -207,8 +207,8 @@ export function ElasticityTornadoCard({
                   className={cx(
                     'rounded-xl border px-3 py-2.5 transition-colors',
                     priorityFragile
-                      ? 'border-red-200/80 bg-red-50/35 dark:border-red-900/60 dark:bg-red-950/20'
-                      : 'border-border-card-default/70 bg-background-secondary-default/35',
+                      ? 'border-rose-200/80 bg-rose-50/35 dark:border-rose-900/60 dark:bg-rose-950/20'
+                      : 'border-[var(--border-card)] bg-background-secondary-default/35',
                   )}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -229,7 +229,7 @@ export function ElasticityTornadoCard({
                         {tr(ev.labelZh, ev.labelEn)}
                       </span>
                       {priorityFragile && (
-                        <span className="rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-semibold text-white dark:bg-red-500">
+                        <span className="rounded-full bg-rose-600 px-2 py-0.5 text-[11px] font-semibold text-white dark:bg-rose-400 dark:text-rose-950">
                           {tr('脆弱高影响', 'Fragile High-Impact')}
                         </span>
                       )}
@@ -301,7 +301,7 @@ export function ElasticityTornadoCard({
                       </div>
                     </div>
 
-                    <div className="tabular-nums text-left text-[11px] text-emerald-600 dark:text-emerald-400">
+                    <div className="tabular-nums text-left text-[11px] text-emerald-700 dark:text-emerald-400">
                       {posDelta > 0
                         ? formatValue(posDelta, {
                             unit: elasticity?.unit,
@@ -326,7 +326,7 @@ export function ElasticityTornadoCard({
                           : tr('（零基步长区间）', ' (step range)')}
                     </span>
                     {item.status === 'partial' && (
-                      <span className="text-amber-600 dark:text-amber-400">
+                      <span className="text-amber-700 dark:text-amber-400">
                         {tr('仅单侧可算', 'One-sided only')}
                       </span>
                     )}

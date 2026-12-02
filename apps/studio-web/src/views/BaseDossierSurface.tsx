@@ -147,6 +147,7 @@ export function BaseDossierSurface({
                   <button
                     key={t.aid}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => setSelectedAid(t.aid)}
                     className={cx(
                       'inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-caption-1-medium transition-all duration-150',
@@ -297,7 +298,7 @@ export function BaseDossierSurface({
                 value={importSymbol}
                 onChange={(e) => setImportSymbol(e.target.value)}
                 placeholder="NVDA / AMZN / 688008.SH / 00700.HK"
-                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 font-mono text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 font-mono text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
               />
             </div>
             <div>
@@ -307,7 +308,7 @@ export function BaseDossierSurface({
               <select
                 value={importDataset}
                 onChange={(e) => setImportDataset(e.target.value as typeof importDataset)}
-                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-2.5 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-2.5 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
               >
                 <option value="annual">{tr('年度财报', 'Annual Financials')}</option>
                 <option value="quarterly">{tr('单季财报', 'Quarterly Financials')}</option>
@@ -326,7 +327,7 @@ export function BaseDossierSurface({
                 type="date"
                 value={importStart}
                 onChange={(e) => setImportStart(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 font-mono text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 font-mono text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
               />
             </div>
             <div>
@@ -337,7 +338,7 @@ export function BaseDossierSurface({
                 type="text"
                 value={importTableId}
                 onChange={(e) => setImportTableId(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 font-mono text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 font-mono text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
               />
             </div>
           </div>

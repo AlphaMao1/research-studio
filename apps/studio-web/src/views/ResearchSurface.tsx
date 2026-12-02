@@ -449,7 +449,7 @@ export function ResearchSurface({
             {conflictInfo && (
               <div className="mb-5 flex items-center justify-between gap-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-body-2-regular dark:border-amber-800/60 dark:bg-amber-950/40">
                 <div className="flex items-center gap-2 text-text-primary">
-                  <RiAlertLine className="size-4 shrink-0 text-amber-600" />
+                  <RiAlertLine className="size-4 shrink-0 text-amber-700 dark:text-amber-400" />
                   <span>
                     {tr('该文稿在外部已被修改，请选择要保留的版本。', 'This memo changed on disk. Choose which version to keep.')}
                   </span>
@@ -537,7 +537,7 @@ export function ResearchSurface({
                               <button
                                 type="button"
                                 onClick={() => onNavigateRsUri(href)}
-                                className="mx-0.5 inline-flex cursor-pointer items-center gap-1 rounded-full bg-accent-50 px-2.5 py-0.5 text-[12.5px] font-medium text-accent-700 align-baseline transition-colors hover:bg-accent-100 dark:bg-accent-950/70 dark:text-accent-300"
+                                className="mx-0.5 inline-flex cursor-pointer items-center gap-1 rounded-full bg-accent-50 px-2.5 py-0.5 text-[12.5px] font-medium text-accent-700 align-baseline transition-colors hover:bg-accent-100 dark:hover:bg-accent-900/60 dark:bg-accent-950/70 dark:text-accent-300"
                               >
                                 <RiLinkM className="size-3" />
                                 <span>{children}</span>
@@ -599,7 +599,7 @@ export function ResearchSurface({
               value={newDocTitle}
               onChange={(e) => setNewDocTitle(e.target.value)}
               placeholder={tr('例如：四季度渠道库存与下游排产核实', 'e.g., Q4 Cloud Capacity & Inference Margin Check')}
-              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
             />
           </div>
           <div>
@@ -611,7 +611,7 @@ export function ResearchSurface({
               value={newDocSlug}
               onChange={(e) => setNewDocSlug(e.target.value)}
               placeholder={tr('例如：channel_check_2026q4', 'e.g., margin_check_2026q4')}
-              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 font-mono text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 font-mono text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">

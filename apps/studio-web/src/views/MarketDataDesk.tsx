@@ -242,7 +242,7 @@ export function MarketDataDesk({ projects, onImportedToProject }: MarketDataDesk
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder={tr('搜索代码、公司简称或美股代码…', 'Search US, A-share, or HK ticker…')}
-                className="h-8 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-well)] pr-3 pl-9 text-body-2-regular text-text-primary transition-colors focus:border-accent-500 focus:bg-[var(--bg-surface)] focus:outline-none"
+                className="h-8 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-well)] pr-3 pl-9 text-body-2-regular text-text-primary transition-colors focus:border-accent-500 focus:bg-[var(--bg-surface)] focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
               />
               {hits.length > 0 && (
                 <div className="studio-card absolute top-full left-0 z-20 mt-1.5 w-full p-1 shadow-xl">
@@ -276,6 +276,7 @@ export function MarketDataDesk({ projects, onImportedToProject }: MarketDataDesk
                   <button
                     key={item.id}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => setSelectedSymbol(item.id)}
                     className={cx(
                       'cursor-pointer rounded-lg px-2.5 py-1 text-caption-1-medium transition-all duration-150',

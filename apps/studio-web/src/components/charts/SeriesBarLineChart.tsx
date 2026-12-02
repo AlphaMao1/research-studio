@@ -267,7 +267,7 @@ export function SeriesBarLineChart({
               <text
                 x={8}
                 y={2}
-                className="fill-[var(--ink-tertiary)] text-[10.5px] font-medium"
+                className="fill-[var(--assumption)] text-[10.5px] font-medium"
               >
                 {tr('预测 →', 'Forecast →')}
               </text>
@@ -397,7 +397,7 @@ export function SeriesBarLineChart({
                           width={Math.max(2, subBw - 2)}
                           height={2.5}
                           rx={1.25}
-                          fill={pal.base}
+                          fill="var(--assumption)"
                         />
                       )}
                       {showDirectBarLabels && (
@@ -502,7 +502,7 @@ export function SeriesBarLineChart({
       {hoverIdx !== null && orderedRows[hoverIdx] && (
         <div
           data-export-ignore="true"
-          className="pointer-events-none absolute z-20 rounded-xl border border-separator-border bg-background-primary-default/95 px-3.5 py-2.5 text-caption-1-regular shadow-lg backdrop-blur-md"
+          className="pointer-events-none absolute z-20 rounded-xl border border-[var(--border-card)] bg-[var(--bg-surface)]/95 px-3.5 py-2.5 text-caption-1-regular shadow-lg backdrop-blur-md"
           style={{
             left: pointer ? pointer.x : undefined,
             right: pointer ? undefined : 8,
@@ -512,7 +512,7 @@ export function SeriesBarLineChart({
           <div className="mb-1.5 flex items-center justify-between gap-3 text-caption-1-semibold text-text-primary">
             <span>{xLabels[hoverIdx]}</span>
             {actualIndex >= 0 && hoverIdx > actualIndex && (
-              <span className="rounded-full bg-accent-100 px-1.5 py-0 text-caption-2-medium text-accent-700 dark:bg-accent-950 dark:text-accent-300">
+              <span className="rounded-full bg-[var(--assumption-soft)] px-1.5 py-0 text-caption-2-medium text-amber-800 dark:text-amber-300">
                 {tr('预测', 'Forecast')}
               </span>
             )}

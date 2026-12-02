@@ -174,7 +174,7 @@ export function FocusBar({
               <button
                 type="button"
                 onClick={onOpenAnnotations}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-accent-200/70 bg-accent-50 px-2.5 py-0.5 text-caption-2-semibold text-accent-700 transition-colors hover:bg-accent-100 dark:border-accent-800/60 dark:bg-accent-950/70 dark:text-accent-300"
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-accent-200/70 bg-accent-50 px-2.5 py-0.5 text-caption-2-semibold text-accent-700 transition-colors hover:bg-accent-100 dark:hover:bg-accent-900/60 dark:border-accent-800/60 dark:bg-accent-950/70 dark:text-accent-300"
               >
                 <RiChatQuoteLine className="size-3" />
                 <span>{tr(`活跃批注 ${activeAnnCount}`, `Active notes ${activeAnnCount}`)}</span>
@@ -249,7 +249,7 @@ export function FocusBar({
                 'Add a one-line research directive for your external agent (Enter to save)…',
               )}
               className={cx(
-                'w-full bg-transparent px-1 py-0.5 text-caption-1-regular text-text-primary placeholder:text-text-tertiary focus:outline-none',
+                'w-full rounded-md bg-transparent px-1 py-0.5 text-caption-1-regular text-text-primary placeholder:text-text-tertiary focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25',
                 savingNote && 'opacity-60',
               )}
             />

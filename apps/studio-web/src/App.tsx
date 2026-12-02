@@ -688,7 +688,7 @@ function StudioShell() {
                 Research Studio
               </div>
               <div className="truncate font-mono text-[9.5px] font-medium tracking-widest uppercase text-text-tertiary">
-                {tr('主权投研终端', 'SOVEREIGN RESEARCH DESK')}
+                {tr('基本面投研工作台', 'Fundamental Research')}
               </div>
             </div>
           </div>
@@ -697,6 +697,7 @@ function StudioShell() {
           <div className="space-y-1">
             <button
               type="button"
+              aria-current={activeView === 'market-desk' ? 'page' : undefined}
               onClick={() => setActiveView('market-desk')}
               className={cx(
                 'flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-body-2-medium transition-all duration-150',
@@ -752,6 +753,7 @@ function StudioShell() {
                   <button
                     key={p.slug}
                     type="button"
+                    aria-current={selected ? 'page' : undefined}
                     onClick={() => {
                       setActiveSlug(p.slug);
                       setActiveView('project');
@@ -839,6 +841,7 @@ function StudioShell() {
             <div className="flex items-center justify-between gap-1">
               <button
                 type="button"
+                aria-current={activeView === 'components' ? 'page' : undefined}
                 onClick={() => setActiveView('components')}
                 className={cx(
                   'inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-caption-1-medium transition-colors',
@@ -858,24 +861,28 @@ function StudioShell() {
                 >
                   <button
                     type="button"
+                    lang="en"
+                    aria-pressed={locale === 'en'}
                     onClick={() => setLocale('en')}
                     className={cx(
-                      'cursor-pointer rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold transition-colors',
+                      'min-w-7 cursor-pointer rounded-md px-2 py-0.5 text-center text-[10.5px] font-semibold leading-4 transition-colors',
                       locale === 'en'
-                        ? 'bg-accent-600 text-white'
-                        : 'text-text-tertiary hover:text-text-primary',
+                        ? 'bg-[var(--accent)] text-[var(--accent-contrast)]'
+                        : 'text-text-tertiary hover:bg-[var(--bg-hover)] hover:text-text-primary',
                     )}
                   >
                     EN
                   </button>
                   <button
                     type="button"
+                    lang="zh-CN"
+                    aria-pressed={locale === 'zh'}
                     onClick={() => setLocale('zh')}
                     className={cx(
-                      'cursor-pointer rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold transition-colors',
+                      'min-w-7 cursor-pointer rounded-md px-2 py-0.5 text-center text-[10.5px] font-semibold leading-4 transition-colors',
                       locale === 'zh'
-                        ? 'bg-accent-600 text-white'
-                        : 'text-text-tertiary hover:text-text-primary',
+                        ? 'bg-[var(--accent)] text-[var(--accent-contrast)]'
+                        : 'text-text-tertiary hover:bg-[var(--bg-hover)] hover:text-text-primary',
                     )}
                   >
                     中
@@ -984,7 +991,10 @@ function StudioShell() {
                     >
                       <span className="size-1.5 rounded-full bg-amber-500" />
                       <span>
-                        {tr(`${pendingReviewCount} 轮提案待审`, `${pendingReviewCount} round ready`)}
+                        {tr(
+                          `${pendingReviewCount} 轮提案待审`,
+                          `${pendingReviewCount} ${pendingReviewCount === 1 ? 'round' : 'rounds'} ready`,
+                        )}
                       </span>
                     </button>
                   )}
@@ -1241,7 +1251,7 @@ function StudioShell() {
                 '例如：澜起科技：DDR5 子代渗透与 AI 运力芯片放量',
                 'e.g., Anthropic: Frontier Compute Economics & Enterprise Margin Inflection',
               )}
-              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
             />
           </div>
 
@@ -1255,7 +1265,7 @@ function StudioShell() {
                 value={newSlug}
                 onChange={(e) => setNewSlug(e.target.value)}
                 placeholder={tr('例如：sh688008-montage', 'e.g., anthropic-compute-economics')}
-                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 font-mono text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 font-mono text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
               />
             </div>
             <div>
@@ -1267,7 +1277,7 @@ function StudioShell() {
                 value={newEntities}
                 onChange={(e) => setNewEntities(e.target.value)}
                 placeholder={tr('例如：688008.SH', 'e.g., ANTHROPIC, AMZN, NVDA')}
-                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 font-mono text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 font-mono text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
               />
             </div>
           </div>
@@ -1282,7 +1292,7 @@ function StudioShell() {
                 value={newDirection}
                 onChange={(e) => setNewDirection(e.target.value)}
                 placeholder={tr('偏多 / 观察 / 行业专题', 'Constructive / Watch / Thematic')}
-                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
               />
             </div>
             <div className="sm:col-span-2">
@@ -1297,7 +1307,7 @@ function StudioShell() {
                   '例如：PCIe Retimer 单季出货与互连毛利率变化',
                   'e.g., Inference gross margin vs. quarterly training compute step-up',
                 )}
-                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
               />
             </div>
           </div>
@@ -1314,7 +1324,7 @@ function StudioShell() {
                 '简要记录当前想弄清的业务问题或核心判断',
                 'Capture the central business question or initial investment call',
               )}
-              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular leading-relaxed text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-border-button-default bg-background-secondary-default/50 px-3 py-2 text-body-2-regular leading-relaxed text-text-primary focus:border-accent-500 focus:bg-background-primary-default focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring/25"
             />
           </div>
 
