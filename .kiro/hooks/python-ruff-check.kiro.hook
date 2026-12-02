@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Python Ruff Check",
+  "description": "Run Ruff lint across the repository when a Python source or test file is saved.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["packages/**/*.py", "tests/**/*.py"]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "uv run ruff check ."
+  }
+}

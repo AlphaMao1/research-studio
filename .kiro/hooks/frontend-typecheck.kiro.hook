@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Frontend Typecheck",
+  "description": "Typecheck the web app when a TypeScript or TSX source file is saved.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["apps/studio-web/src/**/*.ts", "apps/studio-web/src/**/*.tsx"]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "pnpm --dir apps/studio-web exec tsc -b --noEmit"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Workspace Integrity Check",
+  "description": "Validate the anthropic-s1 demo project when a file under examples/workspace/projects is saved.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["examples/workspace/projects/**/*"]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "uv run studio --workspace-dir examples/workspace --cache-dir examples/cache project check anthropic-s1"
+  }
+}
