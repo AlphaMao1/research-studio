@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import {
@@ -93,6 +93,10 @@ export function ResearchSurface({
   const [newDocSlug, setNewDocSlug] = useState('');
   const [newDocTitle, setNewDocTitle] = useState('');
 
+  // Live mirrors of edit state so async reloads (SSE / syncTick) never act on a stale closure.
+  const editStateRef = useRef({ editing, draftContent, docContent, docEtag });
+  editStateRef.current = { editing, draftContent, docContent, docEtag };
+
   useEffect(() => {
     if (externalSelectedAid && orderedItems.some((a) => a.aid === externalSelectedAid)) {
       setSelectedAid(externalSelectedAid);
@@ -125,10 +129,18 @@ export function ResearchSurface({
         const slug = selectedAid.replace(/^research\//, '').replace(/\.md$/, '');
         const res = await studioApi.resolveViews(projectSlug, { doc_slug: slug });
         if (cancelled) return;
+        const live = editStateRef.current;
+        const hasUnsavedDraft = live.editing && live.draftContent !== live.docContent;
+        if (hasUnsavedDraft && asset.etag !== live.docEtag) {
+          // Keep the original ETag so the next save still hits optimistic 412 protection,
+          // and surface the external change instead of silently adopting it.
+          setConflictInfo({ diskText: asset.content, diskEtag: asset.etag });
+          return;
+        }
         setDocContent(asset.content);
         setDocEtag(asset.etag);
         setResolved(res);
-        setDraftContent((prev) => (editing && prev !== docContent ? prev : asset.content));
+        setDraftContent((prev) => (hasUnsavedDraft ? prev : asset.content));
       } else if (selectedKind === 'table') {
         const tid = selectedAid.replace(/^research\/tables\//, '').replace(/\.csv$/, '');
         const tbl = await studioApi.queryTable(projectSlug, tid, { limit: 300 }, 'research');

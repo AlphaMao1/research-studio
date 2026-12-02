@@ -10,7 +10,7 @@ import {
 
 export type Locale = 'en' | 'zh';
 
-const STORAGE_KEY = 'research-studio-locale';
+export const LOCALE_STORAGE_KEY = 'research-studio-locale';
 
 function detectInitialLocale(): Locale {
   if (typeof window === 'undefined') return 'en';
@@ -18,7 +18,7 @@ function detectInitialLocale(): Locale {
     const params = new URLSearchParams(window.location.search);
     const q = params.get('lang')?.toLowerCase();
     if (q === 'en' || q === 'zh') return q;
-    const saved = window.localStorage.getItem(STORAGE_KEY);
+    const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY);
     if (saved === 'en' || saved === 'zh') return saved;
   } catch {
     // ignore storage errors
@@ -39,7 +39,7 @@ export function setGlobalLocale(next: Locale): void {
     document.documentElement.lang = next === 'en' ? 'en' : 'zh-CN';
   }
   try {
-    window.localStorage.setItem(STORAGE_KEY, next);
+    window.localStorage.setItem(LOCALE_STORAGE_KEY, next);
   } catch {
     // ignore storage errors
   }

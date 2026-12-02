@@ -187,6 +187,7 @@ export function AssumptionLabSurface({
 
   const reqSeqRef = useRef(0);
   const elastSeqRef = useRef(0);
+  const compareSeqRef = useRef(0);
 
   useEffect(() => {
     const ids = models.map((m) => m.aid.split('/')[1]);
@@ -452,10 +453,20 @@ export function AssumptionLabSurface({
         label: `${scenarioTitles[scenarioId] || scenarioId}${tr('（当前调整）', ' (Adjusted)')}`,
       });
     }
-    studioApi
-      .compareModel(projectSlug, modelId, cases)
-      .then((res) => setCompareData(res))
-      .catch(() => {});
+    const seq = ++compareSeqRef.current;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      studioApi
+        .compareModel(projectSlug, modelId, cases, controller.signal)
+        .then((res) => {
+          if (seq === compareSeqRef.current && !controller.signal.aborted) setCompareData(res);
+        })
+        .catch(() => {});
+    }, 200);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
   }, [compareMode, projectSlug, modelId, scenariosForModel, scenarioId, overrides, scenarioTitles, syncTick, locale, tr]);
 
   const handlePersistOverridesToScenario = async () => {
@@ -483,6 +494,19 @@ export function AssumptionLabSurface({
         ),
       );
       onProjectMutated();
+    } catch (err) {
+      if (err instanceof ApiConflictError) {
+        notify(
+          tr(
+            '情景文件刚在外部发生变动，已自动刷新，请重新保存',
+            'Scenario changed on disk and was refreshed — please save again',
+          ),
+          'error',
+        );
+        onProjectMutated();
+      } else {
+        notify(friendlyErrorMessage(err), 'error');
+      }
     } finally {
       setSavingScenario(false);
     }
@@ -491,14 +515,29 @@ export function AssumptionLabSurface({
   const handlePinSnapshot = async () => {
     const clean = snapshotId.trim().replace(/[^a-zA-Z0-9_-]/g, '_');
     if (!clean || !modelId) return;
-    await studioApi.pinSnapshot(projectSlug, modelId, {
-      snapshot_id: clean,
-      scenario_id: scenarioId,
-      overrides,
-    });
-    setPinOpen(false);
-    notify(tr(`快照 ${clean} 已保存`, `Snapshot ${clean} pinned`));
-    onProjectMutated();
+    try {
+      await studioApi.pinSnapshot(projectSlug, modelId, {
+        snapshot_id: clean,
+        scenario_id: scenarioId,
+        overrides,
+      });
+      setPinOpen(false);
+      notify(tr(`快照 ${clean} 已保存`, `Snapshot ${clean} pinned`));
+      onProjectMutated();
+    } catch (err) {
+      if (err instanceof ApiConflictError) {
+        notify(
+          tr(
+            '快照已存在或刚在外部发生变动，请更换名称后重试',
+            'Snapshot already exists or changed on disk — try a different name',
+          ),
+          'error',
+        );
+        onProjectMutated();
+      } else {
+        notify(friendlyErrorMessage(err), 'error');
+      }
+    }
   };
 
   // Mutate model.json cleanly with optimistic ETag lock
@@ -643,27 +682,6 @@ export function AssumptionLabSurface({
       setDiffLoading(false);
     }
   };
-
-  if (!models.length) {
-    return (
-      <div className="flex h-full items-center justify-center p-10">
-        <div className="max-w-md rounded-3xl bg-background-secondary-default p-2">
-          <div className="rounded-2xl bg-background-inner-default p-7 text-center shadow-card">
-            <RiEqualizer2Line className="mx-auto size-7 text-foreground-icon-tertiary" />
-            <h3 className="mt-3 text-headline-semibold text-text-primary">
-              {tr('暂无推演模型', 'No Operating Models Yet')}
-            </h3>
-            <p className="mt-1.5 text-body-2-regular leading-relaxed text-text-secondary">
-              {tr(
-                '定性研究可直接在「认知」与「文稿」页记录判断与表格；需要测算经营驱动、因果骨架或情景弹性时，再按需创建模型。',
-                'Record qualitative calls and notes in Beliefs & Memos first; add an operating model whenever you are ready to quantify drivers and sensitivities.',
-              )}
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   const outputEntries = Object.entries(runData?.outputs ?? {});
   const visibleOutputs = outputEntries.filter(
@@ -860,6 +878,27 @@ export function AssumptionLabSurface({
     onPinToFocus?.(uri, item.label, quote);
     onAnnotateTarget?.(uri, item.label, quote);
   };
+
+  if (!models.length) {
+    return (
+      <div className="flex h-full items-center justify-center p-10">
+        <div className="max-w-md rounded-3xl bg-background-secondary-default p-2">
+          <div className="rounded-2xl bg-background-inner-default p-7 text-center shadow-card">
+            <RiEqualizer2Line className="mx-auto size-7 text-foreground-icon-tertiary" />
+            <h3 className="mt-3 text-headline-semibold text-text-primary">
+              {tr('暂无推演模型', 'No Operating Models Yet')}
+            </h3>
+            <p className="mt-1.5 text-body-2-regular leading-relaxed text-text-secondary">
+              {tr(
+                '定性研究可直接在「认知」与「文稿」页记录判断与表格；需要测算经营驱动、因果骨架或情景弹性时，再按需创建模型。',
+                'Record qualitative calls and notes in Beliefs & Memos first; add an operating model whenever you are ready to quantify drivers and sensitivities.',
+              )}
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-full min-h-0 flex-col">

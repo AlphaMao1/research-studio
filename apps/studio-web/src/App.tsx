@@ -1,5 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { motion } from 'motion/react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { MotionConfig, motion } from 'motion/react';
 import {
   RiAddLine,
   RiBookOpenLine,
@@ -40,7 +40,7 @@ import {
   parseRsUri,
 } from './lib/rsLinks';
 import { resolveProjectStance } from './lib/format';
-import { I18nProvider, useI18n } from './lib/i18n';
+import { I18nProvider, LOCALE_STORAGE_KEY, useI18n } from './lib/i18n';
 import { BeliefBoardSurface } from './views/BeliefBoardSurface';
 import { FocusBar } from './views/FocusBar';
 import type {
@@ -214,7 +214,7 @@ function StudioShell() {
         setDemoMode(Boolean(status.demo_mode));
         if (status.demo_mode && status.default_locale) {
           const urlLang = new URLSearchParams(window.location.search).get('lang');
-          const savedLang = window.localStorage.getItem('research_studio_locale');
+          const savedLang = window.localStorage.getItem(LOCALE_STORAGE_KEY);
           if (!urlLang && !savedLang) {
             setLocale(status.default_locale);
           }
@@ -265,7 +265,10 @@ function StudioShell() {
     window.history.replaceState(null, '', nextUrl);
   }, [activeView, activeSlug, activeSurface]);
 
+  const projectLoadSeqRef = useRef(0);
+
   const loadActiveProject = useCallback(async (slug: string) => {
+    const seq = ++projectLoadSeqRef.current;
     if (!slug) {
       setProjectData(null);
       setBeliefs([]);
@@ -281,6 +284,7 @@ function StudioShell() {
       studioApi.listThreads(slug).catch(() => ({ threads: [] })),
       studioApi.getFocus(slug).catch(() => null),
     ]);
+    if (seq !== projectLoadSeqRef.current) return;
     setProjectData(detail);
     setBeliefs(beliefsRes.beliefs);
     setAnnotations(annsRes.annotations);
@@ -300,6 +304,7 @@ function StudioShell() {
         ),
       ),
     ]).then(([sourcesLoaded, modelsLoaded]) => {
+      if (seq !== projectLoadSeqRef.current) return;
       const sMap: Record<string, string> = {};
       for (const s of sourcesLoaded) {
         if (!s) continue;
@@ -341,6 +346,7 @@ function StudioShell() {
 
   useEffect(() => {
     if (!activeSlug) {
+      projectLoadSeqRef.current += 1;
       setProjectData(null);
       return;
     }
@@ -348,6 +354,7 @@ function StudioShell() {
   }, [activeSlug, syncTick, loadActiveProject]);
 
   useEffect(() => {
+    setFocus(null);
     setInspectedSource(null);
     setInspectedAnchor(null);
     setDraftAnnTarget(null);
@@ -1330,11 +1337,13 @@ function StudioShell() {
 function AppRoot() {
   const { locale } = useI18n();
   return (
-    <DirectionProvider locale={locale === 'en' ? 'en-US' : 'zh-CN'}>
-      <ToastProvider>
-        <StudioShell />
-      </ToastProvider>
-    </DirectionProvider>
+    <MotionConfig reducedMotion="user">
+      <DirectionProvider locale={locale === 'en' ? 'en-US' : 'zh-CN'}>
+        <ToastProvider>
+          <StudioShell />
+        </ToastProvider>
+      </DirectionProvider>
+    </MotionConfig>
   );
 }
 
