@@ -89,7 +89,48 @@ export function AssumptionLabSurface({
   const { notify } = useStudioToast();
   const { locale, tr } = useI18n();
   const modelAssets = projectData.assets.models ?? [];
-  const models = useMemo(() => modelAssets.filter((a) => a.kind === 'model'), [modelAssets]);
+  const models = useMemo(() => {
+    const list = modelAssets.filter((a) => a.kind === 'model');
+    return [...list].sort((a, b) => {
+      const aOpt = a.aid.includes('option_pricing') ? 1 : 0;
+      const bOpt = b.aid.includes('option_pricing') ? 1 : 0;
+      return aOpt - bOpt;
+    });
+  }, [modelAssets]);
+
+  const optionModelId = useMemo(
+    () =>
+      models
+        .map((m) => m.aid.split('/')[1])
+        .find((id) => id === 'human_option_pricing' || /option/i.test(id)) ?? null,
+    [models],
+  );
+
+  const coreModelId = useMemo(
+    () =>
+      models
+        .map((m) => m.aid.split('/')[1])
+        .find((id) => id !== optionModelId) ?? null,
+    [models, optionModelId],
+  );
+
+  const shortModelLayerLabel = useCallback(
+    (id: string, title?: string | null) => {
+      if (id === 'human_option_pricing' || /option_pricing/i.test(id)) {
+        return tr('② 期权定价决策', '② Option Pricing');
+      }
+      if (id === 'operating_cash_valuation' && optionModelId) {
+        return tr('① 三表基本盘', '① 3-Statement Core');
+      }
+      if (title) {
+        const head = title.split(/[：:·]/)[0]?.trim();
+        if (head && head.length <= 16) return head;
+        return title.length > 16 ? `${title.slice(0, 15)}…` : title;
+      }
+      return id;
+    },
+    [optionModelId, tr],
+  );
 
   const [modelId, setModelId] = useState('');
   const [scenarioId, setScenarioId] = useState('base');
@@ -756,7 +797,21 @@ export function AssumptionLabSurface({
               ? tr(`展开假设 (${derived.assumptionList.length})`, `Drivers (${derived.assumptionList.length})`)
               : tr('收起假设栏', 'Hide Drivers')}
           </Button>
-          {models.length > 1 && (
+          {models.length >= 2 && models.length <= 4 ? (
+            <SegmentedControl
+              ariaLabel={tr('切换模型层', 'Switch model layer')}
+              size="sm"
+              value={modelId}
+              onChange={(next) => selectModel(next)}
+              options={models.map((m) => {
+                const id = m.aid.split('/')[1];
+                return {
+                  id,
+                  label: shortModelLayerLabel(id, m.title),
+                };
+              })}
+            />
+          ) : models.length > 4 ? (
             <>
               <label htmlFor="studio-model-select" className="sr-only">
                 {tr('选择模型', 'Select model')}
@@ -778,7 +833,7 @@ export function AssumptionLabSurface({
                 })}
               </select>
             </>
-          )}
+          ) : null}
 
           {scenariosForModel.length <= 4 ? (
             <SegmentedControl
@@ -1087,7 +1142,10 @@ export function AssumptionLabSurface({
         <ModelLabRightStage
           projectSlug={projectSlug}
           modelId={modelId}
+          coreModelId={coreModelId}
+          optionModelId={optionModelId}
           runData={runData}
+          overrides={overrides}
           derived={derived}
           heroSpectrum={heroSpectrum}
           activeScenarioLabel={activeScenarioLabel}
@@ -1100,6 +1158,8 @@ export function AssumptionLabSurface({
           compareMode={compareMode}
           compareData={compareData}
           showFormulas={showFormulas}
+          onSelectModel={selectModel}
+          onOverrideChange={handleOverrideChange}
           onSelectGraphNode={setSelectedGraphNodeId}
           onToggleFormulas={handleToggleFormulas}
           onChangeElasticityTarget={handleChangeElasticityTarget}

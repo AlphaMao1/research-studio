@@ -23,12 +23,20 @@ import {
 } from '../../charts';
 import { CausalMechanismGraph } from '../CausalMechanismGraph';
 import { ElasticityTornadoCard } from '../ElasticityTornadoCard';
+import {
+  CoreToOptionBridgeCard,
+  isOptionPricingModel,
+  OptionPricingDecisionStage,
+} from './OptionPricingDecisionStage';
 import { Button } from '../../ui';
 
 export interface ModelLabRightStageProps {
   projectSlug: string;
   modelId: string;
+  coreModelId?: string | null;
+  optionModelId?: string | null;
   runData: ModelRunResult | null;
+  overrides?: Record<string, number>;
   derived: DerivedModelView;
   heroSpectrum: HeroSpectrumStop[] | undefined;
   activeScenarioLabel: string;
@@ -41,6 +49,8 @@ export interface ModelLabRightStageProps {
   compareMode: boolean;
   compareData: ModelCompareResult | null;
   showFormulas: boolean;
+  onSelectModel?: (modelId: string) => void;
+  onOverrideChange?: (assumptionId: string, next: number) => void;
   onSelectGraphNode: (nodeId: string | null) => void;
   onToggleFormulas: () => void;
   onChangeElasticityTarget: (nodeId: string, periodId: string) => void;
@@ -55,7 +65,10 @@ export interface ModelLabRightStageProps {
 export const ModelLabRightStage = memo(function ModelLabRightStage({
   projectSlug,
   modelId,
+  coreModelId,
+  optionModelId,
   runData,
+  overrides = {},
   derived,
   heroSpectrum,
   activeScenarioLabel,
@@ -68,6 +81,8 @@ export const ModelLabRightStage = memo(function ModelLabRightStage({
   compareMode,
   compareData,
   showFormulas,
+  onSelectModel,
+  onOverrideChange,
   onSelectGraphNode,
   onToggleFormulas,
   onChangeElasticityTarget,
@@ -81,6 +96,7 @@ export const ModelLabRightStage = memo(function ModelLabRightStage({
   const { locale, tr } = useI18n();
   const {
     visibleOutputs,
+    qualitativeNodes,
     periods,
     actualThrough,
     focusPeriod,
@@ -94,10 +110,22 @@ export const ModelLabRightStage = memo(function ModelLabRightStage({
     termLabels,
   } = derived;
   const targetPeriod = firstForecastPeriod || focusPeriod;
+  const optionPricingActive = isOptionPricingModel(runData);
 
   return (
     <div className="studio-scroll @container min-w-0 flex-1 space-y-5 overflow-y-auto pe-1 pb-6">
-      {heroEntry && (
+      {optionPricingActive && runData && onOverrideChange ? (
+        <OptionPricingDecisionStage
+          projectSlug={projectSlug}
+          runData={runData}
+          overrides={overrides}
+          beliefsById={beliefsById}
+          coreModelId={coreModelId}
+          onOverrideChange={onOverrideChange}
+          onSelectModel={onSelectModel}
+          onNavigateRsUri={onNavigateRsUri}
+        />
+      ) : heroEntry ? (
         <div className="grid grid-cols-1 gap-3.5 @[820px]:grid-cols-12">
           {(() => {
             const [, heroOut] = heroEntry;
@@ -163,6 +191,14 @@ export const ModelLabRightStage = memo(function ModelLabRightStage({
             })}
           </div>
         </div>
+      ) : null}
+
+      {!optionPricingActive && optionModelId && onSelectModel && (
+        <CoreToOptionBridgeCard
+          qualitativeNodes={qualitativeNodes}
+          optionModelId={optionModelId}
+          onSelectModel={onSelectModel}
+        />
       )}
 
       {runData?.graph && (
