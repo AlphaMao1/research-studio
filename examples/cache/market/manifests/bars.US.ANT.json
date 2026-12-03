@@ -1,29 +1,34 @@
 {
   "subject": "US.ANT",
   "dataset": "bars",
-  "data_version": "2cb46d3701980da10d10cf99a05a990354aeeaa2fd25c3153fd87dee3787cf50",
+  "data_version": "34663a91249d5940a1d6d0c052bf4c45cadc01c92e4337bf7ae9e6788b2dc348",
   "partitions": [
+    {
+      "path": "bars/US.ANT/34663a91249d5940a1d6d0c052bf4c45cadc01c92e4337bf7ae9e6788b2dc348.parquet",
+      "sha256": "34663a91249d5940a1d6d0c052bf4c45cadc01c92e4337bf7ae9e6788b2dc348"
+    }
+  ],
+  "previous_partitions": [
     {
       "path": "bars/US.ANT/2cb46d3701980da10d10cf99a05a990354aeeaa2fd25c3153fd87dee3787cf50.parquet",
       "sha256": "2cb46d3701980da10d10cf99a05a990354aeeaa2fd25c3153fd87dee3787cf50"
     }
   ],
-  "previous_partitions": [],
   "coverage": {
     "from": "2026-11-19",
-    "through": "2026-11-25"
+    "through": "2026-12-02"
   },
   "checks": {
     "bars": {
       "windows": [
         [
           "2026-11-19",
-          "2026-11-26"
+          "2026-12-03"
         ]
       ],
-      "checked_at": "2026-11-26T12:00:12.287981+00:00"
+      "checked_at": "2026-12-03T06:45:52.273170+00:00"
     }
   },
   "missing": [],
-  "last_checked_at": "2026-11-26T12:00:12.287981+00:00"
+  "last_checked_at": "2026-12-03T06:45:52.273170+00:00"
 }

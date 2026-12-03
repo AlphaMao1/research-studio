@@ -1,0 +1,15 @@
+{
+  "scenario_id": "commitment_overhang",
+  "title": "悲观情景：领先期收窄 + 低迁移流失 + 价格战压穿弹性",
+  "summary": "模型领先空窗导致高付费代码与 API 客户低成本切换，简单非代码任务被廉价/开源模型分流将有效单价年降幅推至 19%；即便管理层尝试把 R&D 增速压降至 14%，在 $451.6B 合约底线约束下仍将面临剧烈利润与现金流反噬。",
+  "overrides": {
+    "c_end_sub_growth": 22.0,
+    "b_coding_density_growth": 48.0,
+    "b_noncoding_workflow_growth": 82.0,
+    "effective_api_price_cut": 19.0,
+    "seat_compute_intensity": 1.35,
+    "unit_inference_efficiency_gain": 16.0,
+    "rd_annual_growth_rate": 14.0,
+    "exit_nopat_multiple_2030": 18.0
+  }
+}

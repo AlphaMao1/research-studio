@@ -1,0 +1,24 @@
+{
+  "belief_id": "b_incremental_market_option",
+  "title": "Unseen Incremental Market Option: True Big TAM Requires Net-New Money—Don't Fabricate Line Items",
+  "kind": "open_question",
+  "statement": "Long-tail micro-software and moving from sampling to full inspection are mostly disguised substitution; personal tinkering is 'just for fun' and caps out small. A truly large incremental market must create net-new economic value where someone earns money that didn't exist before (new drugs, new materials, or AI-native businesses we can't yet picture). Just as nobody in 2007 could model Uber or TikTok in a spreadsheet, we shouldn't fabricate fake precision inside the 3-statement model—value the three visible engines cleanly first, then back out what $111.78 forces us to pay for that unseen option.",
+  "reasoning": "Restricting Model 1 to auditable C-end, B-coding, and B-noncoding lines keeps the unseen incremental TAM cleanly isolated as a qualitative option node, preventing bogus assumptions from masking core fundamentals and $900.9B commitment risk.",
+  "falsifier": "Within 4–6 quarters, an identifiable AI-native or scientific/commercial revenue-sharing category independently generates $20B+ annualized compute billing without cannibalizing legacy IT or payroll budgets.",
+  "conviction": "medium",
+  "evidence_status": "partial",
+  "source_refs": [
+    "leopold_q3_2026_notes#sec3_trillion_math_and_elasticity",
+    "post_ipo_market_20261202#price_and_msci_20261202"
+  ],
+  "linked_targets": [
+    "rs://anthropic-s1/doc/ant_fundamental_thesis",
+    "rs://anthropic-s1/model/operating_cash_valuation#qual_unseen_incremental_tam",
+    "rs://anthropic-s1/model/operating_cash_valuation#implied_share_price"
+  ],
+  "supersedes": null,
+  "revision_note": null,
+  "origin_thread_id": null,
+  "created_at": "2026-12-03T03:54:00+00:00",
+  "updated_at": "2026-12-03T03:54:00+00:00"
+}

@@ -1,0 +1,31 @@
+{
+  "source_id": "post_ipo_market_20261202",
+  "title": "NASDAQ: ANT 截至 2026 年 12 月 2 日交易行情、绿鞋行权、MSCI 纳入与产品/研发动态",
+  "type": "report",
+  "url": "https://www.nasdaq.com/market-activity/stocks/ant",
+  "library_sha256": null,
+  "library_path": null,
+  "published_at": "2026-12-02",
+  "anchors": [
+    {
+      "anchor_id": "price_and_msci_20261202",
+      "label": "上市后股价 V 型反转（$83 发行 → $75.61 破发低点 → 12月2日收盘 $111.78）与 MSCI 纳入",
+      "quote": "ANT 于 11 月 19 日以 $83.00 挂牌（首日收 $97.17），11 月 24 日盘中最低破发至 $75.61（收 $81.91），11 月 25 日收 $82.79。感恩节后伴随 MSCI 全球标准指数快速纳入（11 月 30 日收盘生效），股价连续拉升：11 月 27 日收 $91.88（+11.0%）、11 月 30 日收 $106.45（+15.9%，成交 3.79 亿股）、12 月 1 日收 $110.76、12 月 2 日收 $111.78（较发行价 +34.7%，较 11 月 25 日 +35.0%）。预计 12 月 21 日纳入 Nasdaq-100。"
+    },
+    {
+      "anchor_id": "greenshoe_exercised",
+      "label": "1.47 亿股绿鞋全额行使（+$12.20B 募资，基本发行股本增至 13.367B 股）",
+      "quote": "11 月 20 日承销商全额行使 147,000,000 股 Class A 超额配售权（发行价 $83.00），追加募资约 $12.20B，IPO 与 $26.0B Class N 战略配售总募资约 $119.5B。绿鞋后基本已发行股本由 13.220B 增至约 13.367B 股（完全摊薄含 RSU/期权/可转债约 15.5B 股），备考现金升至约 $244.55B，扣 $109.74B 可转债后备考净现金约 $134.81B（基本口径每股净现金 $10.09）。"
+    },
+    {
+      "anchor_id": "pricing_and_tiers_2026",
+      "label": "Claude 5.5 牌价与订阅/企业计费结构（Enterprise 席位 $20 + 全额 API 计量）",
+      "quote": "2026 年 9 月 22 日发布 Claude Opus 5.5（API 标准价 $4/$20 每百万 token，较 Opus 5 降价约 20%，Prompt Cache 读 $0.20/MTok，典型任务少用约 40% token）；Sonnet 5.5 $2/$10，Haiku 5.5 $0.10/$0.50，Fable 5.2 $8/$40。订阅分层：个人 Pro $20/月、Max $100/月、Ultra $200/月；Team 标准 $20–$25 / 高端 $100–$125；Enterprise 仅收 $20/席/月平台权限费，所有实际 token 消耗按标准 API 单独计量计费。"
+    },
+    {
+      "anchor_id": "pretraining_pause_and_form4",
+      "label": "11 月底动态：Dario 宣布主动推迟下一代预训练 6 周 & CFO 首次减持",
+      "quote": "11 月 30 日 / 12 月 1 日，CEO Dario Amodei 发表《We Must Pace the Frontier, Part 2》，主动将下一代前沿模型预训练推迟至少 6 周（从 11 月延至 2027 年 1 月），抽调超 100 名技术骨干强化权重安全与对齐，并披露 Claude 发现后量子密码理论漏洞。此外，11 月 27 日 Form 4 显示 CFO Krishna Rao 行权出售 83 万股 Class A（超 $7,500 万）。"
+    }
+  ]
+}

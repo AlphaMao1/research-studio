@@ -1,0 +1,504 @@
+{
+  "run_id": "7e21195d-495f-4c88-8c61-ba487c59d848",
+  "project_id": "prj_anthropic_ant_zh",
+  "model_id": "human_option_pricing",
+  "scenario_id": "base",
+  "timestamp": "2026-12-03T05:47:52.276966+00:00",
+  "calendar": {},
+  "narrative": {
+    "title": "我的真实期权定价：强领先 10% / 温和 70% / 不再领先 20% + 纯增量 50%",
+    "summary": "基于本人对低迁移成本与竞争格局的审慎概率（强领先 10% / 温和 70% / 断档 20%），以及对 AI 创造纯增量新市场 50% 成功概率（标尺 $125B 2030E 额外营收），算出综合公允价值 $97.21/股，显著低于 12/02 现价 $111.78。"
+  },
+  "input_hashes": {
+    "models/human_option_pricing/model.json": "7edb4a6e571ce269b7d746b54e72f1c8fe4017a00de8cfe05dd3e2d9947a970c",
+    "research/tables/regime_valuation_anchors.csv": "a1c36e425e17079739fa8b79456c3ddbd2d1c2405ccae67f4ab2029df45425f1",
+    "models/human_option_pricing/scenarios/base.json": "82d5f884251f61023d339bbb04a0878b1d29c050c9254649c4ae6415fa4820f2"
+  },
+  "data_versions": {
+    "research/tables/regime_valuation_anchors.csv": "model1_bridge_20261203"
+  },
+  "assumptions": {
+    "p_frontier_lead_bull": 10,
+    "p_lead_loss_bear": 20,
+    "p_unseen_tam_hit": 50,
+    "unseen_tam_2030_rev_b": 125
+  },
+  "assumption_specs": {
+    "p_frontier_lead_bull": {
+      "id": "p_frontier_lead_bull",
+      "label": "【期权一 · 强领先】保持显著代差并触发非代码破圈的概率",
+      "default_value": 10.0,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "judgment",
+      "rationale": "人类投资者主观赋值 10%：在 OpenAI / Google 紧追不舍与高付费低迁移格局下，Anthropic 维持压倒性代差并推动 2030E 冲上 $340B 营收属于小概率强多头状态。",
+      "falsifier": "连续 3 个季度在非编程复杂企业基准与大客户净留存上甩开所有对手，可上调至 25%–35%。",
+      "range_hint": {
+        "min": 0.0,
+        "max": 50.0,
+        "step": 5.0
+      },
+      "belief_refs": [
+        "b_val_switching_cost_v2",
+        "b_human_option_pricing_decision"
+      ],
+      "mechanism": "赋予 Model 1 强领先状态锚价（$183.26/股）的概率权重。"
+    },
+    "p_lead_loss_bear": {
+      "id": "p_lead_loss_bear",
+      "label": "【期权一 · 不再领先】代差断档、低迁移流失撞穿 $451.6B 算力墙的概率",
+      "default_value": 20.0,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "judgment",
+      "rationale": "人类投资者主观赋值 20%：高付费用户从 Codex 切 Antigravity 非常容易，一旦领先期断档撞上不可撤销算力承诺，悲观状态将直坠 $12.30/股；剩余 70% 自动归入温和基准状态（$86.64/股）。",
+      "falsifier": "若 2027 年 1 月重启预训练后仍落后竞品或 Top 5 客户开始成批迁移，需立刻将断档概率上调至 35%+。",
+      "range_hint": {
+        "min": 5.0,
+        "max": 45.0,
+        "step": 5.0
+      },
+      "belief_refs": [
+        "b_val_switching_cost_v2",
+        "b_commitment_wall_and_friction",
+        "b_human_option_pricing_decision"
+      ],
+      "mechanism": "既赋予悲观状态锚价（$12.30/股）权重，也作为条件生存折减（1 - 断档概率）约束期权二的可捕获性。"
+    },
+    "p_unseen_tam_hit": {
+      "id": "p_unseen_tam_hit",
+      "label": "【期权二 · AI 纯增量】2030 年前长出“有人挣到新钱”的纯增量新市场成功概率",
+      "default_value": 50.0,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "judgment",
+      "rationale": "人类投资者主观赋值 50%：虽当前拆不出具体业态（如同 2007 年拆不出 Uber/抖音），但认可前沿 AI 在 2030 年前催生出创造新价值、让下游挣到增量钱的新大市场有五成概率。",
+      "falsifier": "若未来 6–8 个季度所有头部 AI 支出仍局限于代码提效与存量客服替代，未出现挣新钱的增量品类，应下调至 20%–30%。",
+      "range_hint": {
+        "min": 10.0,
+        "max": 85.0,
+        "step": 5.0
+      },
+      "belief_refs": [
+        "b_incremental_market_option",
+        "b_human_option_pricing_decision"
+      ],
+      "mechanism": "与条件领先概率 (1 - p_lead_loss_bear) 相乘，决定 Anthropic 实际捕获纯增量新市场的有效概率。"
+    },
+    "unseen_tam_2030_rev_b": {
+      "id": "unseen_tam_2030_rev_b",
+      "label": "【期权二 · 终局标尺】若纯增量新市场兑现，2030E Anthropic 额外分得的营收体量（$B）",
+      "default_value": 125.0,
+      "currency": "USD",
+      "scale": 1000000000,
+      "stance_kind": "working_assumption",
+      "rationale": "取 $100B–$150B 历史平台级增量参考区间的中心值 $125B（相当于在基准 2030E $218B 之外再多造半个 Anthropic），每 $100B 按 35% 稳态利润率 × 24x NOPAT 折现合 $31.55/股。",
+      "range_hint": {
+        "min": 50.0,
+        "max": 250.0,
+        "step": 5.0
+      },
+      "source_refs": [
+        "ipo_roadshow_vtt#long_term_target"
+      ],
+      "belief_refs": [
+        "b_incremental_market_option"
+      ],
+      "mechanism": "避免“纯拍大数”，将模糊直觉压缩为带历史参照系且可滑动检验的终局标尺。"
+    }
+  },
+  "overrides": {},
+  "scenario_overrides": {},
+  "formulas": {
+    "p_moderate_base": {
+      "id": "p_moderate_base",
+      "label": "温和基准状态概率（1 - 强领先 - 不再领先）",
+      "kind": "scalar",
+      "expression": "1 - p_frontier_lead_bull - p_lead_loss_bear",
+      "unit": "%",
+      "scale": 1
+    },
+    "bull_regime_anchor": {
+      "id": "bull_regime_anchor",
+      "label": "强领先状态锚价（承接 Model 1 含底线乐观态）",
+      "kind": "scalar",
+      "expression": "bull_v2_price",
+      "unit": "USD/share",
+      "scale": 1,
+      "chart_role": "hidden"
+    },
+    "base_regime_anchor": {
+      "id": "base_regime_anchor",
+      "label": "温和基准状态锚价（承接 Model 1 含底线基准态）",
+      "kind": "scalar",
+      "expression": "base_v2_price",
+      "unit": "USD/share",
+      "scale": 1,
+      "chart_role": "hidden"
+    },
+    "bear_regime_anchor": {
+      "id": "bear_regime_anchor",
+      "label": "不再领先状态锚价（承接 Model 1 撞穿算力墙悲观态）",
+      "kind": "scalar",
+      "expression": "bear_v2_price",
+      "unit": "USD/share",
+      "scale": 1,
+      "chart_role": "hidden"
+    },
+    "market_spot_price": {
+      "id": "market_spot_price",
+      "label": "当前市场参考价（12/02 收盘价）",
+      "kind": "scalar",
+      "expression": "spot_price_dec02",
+      "unit": "USD/share",
+      "scale": 1
+    },
+    "visible_core_expected_v1": {
+      "id": "visible_core_expected_v1",
+      "label": "可见基本盘期望价值（v1 无算力底线对照）",
+      "kind": "scalar",
+      "expression": "p_frontier_lead_bull * bull_v1_price + p_moderate_base * base_v1_price + p_lead_loss_bear * bear_v1_price",
+      "unit": "USD/share",
+      "scale": 1,
+      "chart_role": "hidden"
+    },
+    "visible_core_expected_value": {
+      "id": "visible_core_expected_value",
+      "label": "① 可见基本盘期望价值（含 $451.6B 合约底线）",
+      "kind": "scalar",
+      "expression": "p_frontier_lead_bull * bull_v2_price + p_moderate_base * base_v2_price + p_lead_loss_bear * bear_v2_price",
+      "unit": "USD/share",
+      "scale": 1,
+      "chart_role": "primary",
+      "belief_refs": [
+        "b_val_switching_cost_v2",
+        "b_commitment_wall_and_friction"
+      ],
+      "mechanism": "严格承接 Model 1 含算力底线的三大状态锚价（$183.26 / $86.64 / $12.30），由人类概率加权得出。"
+    },
+    "commitment_wall_expected_drag": {
+      "id": "commitment_wall_expected_drag",
+      "label": "$451.6B 算力底线对概率期望值的折价冲击",
+      "kind": "scalar",
+      "expression": "visible_core_expected_value - visible_core_expected_v1",
+      "unit": "USD/share",
+      "scale": 1,
+      "belief_refs": [
+        "b_commitment_wall_and_friction"
+      ],
+      "mechanism": "量化 20% 断档概率下，不可撤销算力底线吃掉的期望每股价值（-$7.78/股）。"
+    },
+    "effective_unseen_tam_prob": {
+      "id": "effective_unseen_tam_prob",
+      "label": "纯增量新市场有效捕获概率（成功概率 × 仍在领先梯队）",
+      "kind": "scalar",
+      "expression": "p_unseen_tam_hit * (1 - p_lead_loss_bear)",
+      "unit": "%",
+      "scale": 1,
+      "mechanism": "严守逻辑闭环：若 Anthropic 在 20% 悲观路径下不再领先，则无法分得新长出来的纯增量市场。"
+    },
+    "unseen_tam_option_value": {
+      "id": "unseen_tam_option_value",
+      "label": "② AI 纯增量新市场期权定价",
+      "kind": "scalar",
+      "expression": "effective_unseen_tam_prob * (unseen_tam_2030_rev_b / tam_unit_scale) * tam_pv_per_100b",
+      "unit": "USD/share",
+      "scale": 1,
+      "chart_role": "primary",
+      "belief_refs": [
+        "b_incremental_market_option"
+      ],
+      "mechanism": "将无法在三表中硬拆的纯增量期权以透明、可复盘的方式独立折现计价。"
+    },
+    "total_option_adjusted_fair_value": {
+      "id": "total_option_adjusted_fair_value",
+      "label": "人类期权定价后综合公允价值（直接买卖分界线）",
+      "kind": "scalar",
+      "expression": "visible_core_expected_value + unseen_tam_option_value",
+      "unit": "USD/share",
+      "scale": 1,
+      "chart_role": "valuation",
+      "belief_refs": [
+        "b_human_option_pricing_decision"
+      ],
+      "mechanism": "已将 20% 断档左尾与 $451.6B 合约底线充分计价，不再叠加多余安全边际折价；低于此价即正期望，高于此价即负期望。"
+    },
+    "price_vs_fair_value_gap": {
+      "id": "price_vs_fair_value_gap",
+      "label": "现价相对公允价值的溢价 /（折价）",
+      "kind": "scalar",
+      "expression": "spot_price_dec02 - total_option_adjusted_fair_value",
+      "unit": "USD/share",
+      "scale": 1,
+      "belief_refs": [
+        "b_human_option_pricing_decision"
+      ]
+    },
+    "expected_return_vs_spot": {
+      "id": "expected_return_vs_spot",
+      "label": "相对 12/02 现价 ($111.78) 的期望收益率",
+      "kind": "scalar",
+      "expression": "(total_option_adjusted_fair_value - spot_price_dec02) / spot_price_dec02",
+      "unit": "%",
+      "scale": 1,
+      "belief_refs": [
+        "b_human_option_pricing_decision"
+      ]
+    },
+    "implied_market_unseen_rev_2030e": {
+      "id": "implied_market_unseen_rev_2030e",
+      "label": "【现价反推】要让 $111.78 打平回本，市场隐含要求 2030E 纯增量营收达到（$B）",
+      "kind": "scalar",
+      "expression": "max(tam_unit_scale * 0, (spot_price_dec02 - visible_core_expected_value) / (effective_unseen_tam_prob * tam_pv_per_100b) * tam_unit_scale)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "belief_refs": [
+        "b_incremental_market_option",
+        "b_human_option_pricing_decision"
+      ],
+      "mechanism": "把“凭感觉拍大数”反转成客观考题：在你的概率结构下，市场现价实际上逼你认多少 $B 的未见增量营收。"
+    },
+    "implied_market_unseen_hit_prob": {
+      "id": "implied_market_unseen_hit_prob",
+      "label": "【现价反推】若标尺为 $125B，市场隐含要求纯增量成功概率至少为",
+      "kind": "scalar",
+      "expression": "(spot_price_dec02 - visible_core_expected_value) / ((1 - p_lead_loss_bear) * (unseen_tam_2030_rev_b / tam_unit_scale) * tam_pv_per_100b)",
+      "unit": "%",
+      "scale": 1,
+      "belief_refs": [
+        "b_incremental_market_option"
+      ]
+    },
+    "qual_option1_formation": {
+      "id": "qual_option1_formation",
+      "label": "期权一形成依据：三表沙盘 Diff 悬崖凸性（$183 / $87 / $12）× 低迁移成本",
+      "kind": "qualitative",
+      "affects": [
+        "p_frontier_lead_bull",
+        "p_lead_loss_bear",
+        "visible_core_expected_value"
+      ],
+      "mechanism": "识别尺（悬崖凸性尺）：高付费开发者从 Codex 切 Antigravity 极低成本，叠加 $451.6B 不可撤销算力墙，使“保住领先 vs 断档”形成极端状态跳跃，无法用单一线性假设替代，必须独立为状态概率期权。",
+      "open_question": "2027 年 1 月重启下一代模型预训练后，哪些领先指标能让我们提前 2 个季度动态修正 10%/70%/20% 的状态概率？",
+      "belief_refs": [
+        "b_val_switching_cost_v2",
+        "b_commitment_wall_and_friction"
+      ]
+    },
+    "qual_option2_formation": {
+      "id": "qual_option2_formation",
+      "label": "期权二形成依据：现价减基本盘价差反推 + 拆解失真尺（避免伪精确）",
+      "kind": "qualitative",
+      "affects": [
+        "p_unseen_tam_hit",
+        "unseen_tam_2030_rev_b",
+        "unseen_tam_option_value"
+      ],
+      "mechanism": "识别尺（价差反推尺 + 拆解失真尺）：长尾小软件属变相替代、个人尝鲜属玩的逻辑，真正的大增量必须有人挣到新钱；因当前拆不出可靠子项，绝不污染 Model 1 三表，而通过“成功概率 × 历史参照终局标尺 + 现价反推”独立定价。",
+      "open_question": "如果下游真的开始冒出“挣增量新钱”的 AI 原生业态，最早会出现在科学/医药新供给、长尾增量转化还是全新交互形态？",
+      "belief_refs": [
+        "b_incremental_market_option"
+      ]
+    }
+  },
+  "views": [
+    {
+      "id": "option_value_bridge",
+      "title": "人类期权定价公允价值拆解（可见基本盘期望 + 纯增量期权 = $97.21 vs 现价 $111.78）",
+      "chart_type": "bar",
+      "outputs": [
+        "visible_core_expected_value",
+        "unseen_tam_option_value",
+        "total_option_adjusted_fair_value",
+        "market_spot_price"
+      ]
+    },
+    {
+      "id": "option_pricing_heatmap_2d",
+      "title": "综合公允价值敏感性（纯增量成功概率 × 领先断档风险概率）",
+      "chart_type": "sensitivity_heatmap",
+      "node_id": "total_option_adjusted_fair_value",
+      "x": {
+        "assumption_id": "p_unseen_tam_hit",
+        "values": [
+          20.0,
+          35.0,
+          50.0,
+          65.0,
+          80.0
+        ]
+      },
+      "y": {
+        "assumption_id": "p_lead_loss_bear",
+        "values": [
+          10.0,
+          15.0,
+          20.0,
+          25.0,
+          30.0
+        ]
+      }
+    }
+  ],
+  "outputs": {
+    "p_moderate_base": {
+      "label": "温和基准状态概率（1 - 强领先 - 不再领先）",
+      "kind": "scalar",
+      "unit": "%",
+      "currency": null,
+      "scale": 1,
+      "chart_role": null,
+      "value": 70
+    },
+    "bull_regime_anchor": {
+      "label": "强领先状态锚价（承接 Model 1 含底线乐观态）",
+      "kind": "scalar",
+      "unit": "USD/share",
+      "currency": "USD",
+      "scale": 1,
+      "chart_role": "hidden",
+      "value": 183.26
+    },
+    "base_regime_anchor": {
+      "label": "温和基准状态锚价（承接 Model 1 含底线基准态）",
+      "kind": "scalar",
+      "unit": "USD/share",
+      "currency": "USD",
+      "scale": 1,
+      "chart_role": "hidden",
+      "value": 86.64
+    },
+    "bear_regime_anchor": {
+      "label": "不再领先状态锚价（承接 Model 1 撞穿算力墙悲观态）",
+      "kind": "scalar",
+      "unit": "USD/share",
+      "currency": "USD",
+      "scale": 1,
+      "chart_role": "hidden",
+      "value": 12.3
+    },
+    "market_spot_price": {
+      "label": "当前市场参考价（12/02 收盘价）",
+      "kind": "scalar",
+      "unit": "USD/share",
+      "currency": "USD",
+      "scale": 1,
+      "chart_role": null,
+      "value": 111.78
+    },
+    "visible_core_expected_v1": {
+      "label": "可见基本盘期望价值（v1 无算力底线对照）",
+      "kind": "scalar",
+      "unit": "USD/share",
+      "currency": "USD",
+      "scale": 1,
+      "chart_role": "hidden",
+      "value": 89.21
+    },
+    "visible_core_expected_value": {
+      "label": "① 可见基本盘期望价值（含 $451.6B 合约底线）",
+      "kind": "scalar",
+      "unit": "USD/share",
+      "currency": "USD",
+      "scale": 1,
+      "chart_role": "primary",
+      "value": 81.434
+    },
+    "commitment_wall_expected_drag": {
+      "label": "$451.6B 算力底线对概率期望值的折价冲击",
+      "kind": "scalar",
+      "unit": "USD/share",
+      "currency": "USD",
+      "scale": 1,
+      "chart_role": null,
+      "value": -7.776
+    },
+    "effective_unseen_tam_prob": {
+      "label": "纯增量新市场有效捕获概率（成功概率 × 仍在领先梯队）",
+      "kind": "scalar",
+      "unit": "%",
+      "currency": null,
+      "scale": 1,
+      "chart_role": null,
+      "value": 40
+    },
+    "unseen_tam_option_value": {
+      "label": "② AI 纯增量新市场期权定价",
+      "kind": "scalar",
+      "unit": "USD/share",
+      "currency": "USD",
+      "scale": 1,
+      "chart_role": "primary",
+      "value": 15.775
+    },
+    "total_option_adjusted_fair_value": {
+      "label": "人类期权定价后综合公允价值（直接买卖分界线）",
+      "kind": "scalar",
+      "unit": "USD/share",
+      "currency": "USD",
+      "scale": 1,
+      "chart_role": "valuation",
+      "value": 97.209
+    },
+    "price_vs_fair_value_gap": {
+      "label": "现价相对公允价值的溢价 /（折价）",
+      "kind": "scalar",
+      "unit": "USD/share",
+      "currency": "USD",
+      "scale": 1,
+      "chart_role": null,
+      "value": 14.571
+    },
+    "expected_return_vs_spot": {
+      "label": "相对 12/02 现价 ($111.78) 的期望收益率",
+      "kind": "scalar",
+      "unit": "%",
+      "currency": null,
+      "scale": 1,
+      "chart_role": null,
+      "value": -13.035426731078905
+    },
+    "implied_market_unseen_rev_2030e": {
+      "label": "【现价反推】要让 $111.78 打平回本，市场隐含要求 2030E 纯增量营收达到（$B）",
+      "kind": "scalar",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": null,
+      "value": 240.45958795562598
+    },
+    "implied_market_unseen_hit_prob": {
+      "label": "【现价反推】若标尺为 $125B，市场隐含要求纯增量成功概率至少为",
+      "kind": "scalar",
+      "unit": "%",
+      "currency": null,
+      "scale": 1,
+      "chart_role": null,
+      "value": 96.18383518225039
+    },
+    "qual_option1_formation": {
+      "label": "期权一形成依据：三表沙盘 Diff 悬崖凸性（$183 / $87 / $12）× 低迁移成本",
+      "kind": "qualitative",
+      "unit": null,
+      "currency": null,
+      "scale": 1,
+      "chart_role": null,
+      "value": null
+    },
+    "qual_option2_formation": {
+      "label": "期权二形成依据：现价减基本盘价差反推 + 拆解失真尺（避免伪精确）",
+      "kind": "qualitative",
+      "unit": null,
+      "currency": null,
+      "scale": 1,
+      "chart_role": null,
+      "value": null
+    }
+  },
+  "diagnostics": [],
+  "sensitivity": null,
+  "waterfall": {},
+  "schema_version": "studio-snapshot/1",
+  "snapshot_id": "user_option_decision_v1",
+  "pinned_at": "2026-12-03T05:47:52.283967+00:00"
+}

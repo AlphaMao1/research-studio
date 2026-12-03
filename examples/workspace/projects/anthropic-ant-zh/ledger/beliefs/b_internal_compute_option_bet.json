@@ -1,0 +1,25 @@
+{
+  "belief_id": "b_internal_compute_option_bet",
+  "title": "内部自耗 1/3 算力是生存期权豪赌而非 ROI 核算，代码量 45x 不等于价值曲线 Scaling",
+  "kind": "my_call",
+  "statement": "Leopold 用 Anthropic 自留 1/3 算力做内部研发倒推递归自进化（RSI）回报率远超对外售卖，这并没有逻辑必然性——一个被市场寄希望于保持高速进化和高增长的公司，为了不掉队根本不会算当期 ROI。同样，人均代码量暴涨 45 倍只是活动量，AI 泡沫逻辑本来也没质疑这些数字，真正难的是在真实价值贡献曲线上持续 Scaling。",
+  "reasoning": "只要失去前沿代差，高付费低迁移用户就会切走，因此内部重算力投入本质是保生存的刚性研发门槛（9M 2026 R&D 已达 $19.24B）；11 月底 Dario 又主动推迟下一代预训练 6 周，更需要实证检验迭代斜率而非相信线性外推。",
+  "falsifier": "下一代模型（延后至 2027 年 1 月启动）发布后在非编码真实商业验收任务上再次拉开显著代差，且单位训练算力换取的商业定价权不递减。",
+  "conviction": "high",
+  "evidence_status": "partial",
+  "source_refs": [
+    "leopold_q3_2026_notes#sec2_rsi_and_internal_compute",
+    "post_ipo_market_20261202#pretraining_pause_and_form4",
+    "sec_424b4_20261119#note8_functional_9m"
+  ],
+  "linked_targets": [
+    "rs://anthropic-ant-zh/doc/ant_fundamental_thesis",
+    "rs://anthropic-ant-zh/model/operating_cash_valuation#rd_annual_growth_rate",
+    "rs://anthropic-ant-zh/model/operating_cash_valuation#rd_expense"
+  ],
+  "supersedes": null,
+  "revision_note": null,
+  "origin_thread_id": null,
+  "created_at": "2026-11-30T03:33:00+00:00",
+  "updated_at": "2026-12-03T03:27:00+00:00"
+}

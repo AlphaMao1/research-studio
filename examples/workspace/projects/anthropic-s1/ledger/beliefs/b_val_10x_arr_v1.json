@@ -1,0 +1,21 @@
+{
+  "belief_id": "b_val_10x_arr_v1",
+  "title": "Initial Anchor: 10x–15x ARR Looks Reasonable for Anthropic's Hyper-Growth Scale",
+  "kind": "my_call",
+  "statement": "First, acknowledge Anthropic's genuine commercial engine: growing this fast off an $81B ARR base makes 10x–15x ARR look intuitively reasonable on the surface. The real question is where the massive incremental growth actually comes from.",
+  "reasoning": "Benchmarked against hyper-growth software and cloud infrastructure leaders, 10x–15x ARR appears digestible given 85%+ serving gross margins and rapid trajectory toward $100B+ scale.",
+  "falsifier": "Revenue decomposition reveals retention durability far below traditional SaaS, or rigid frontier R&D and compute commitments permanently compress free cash flow.",
+  "conviction": "medium",
+  "evidence_status": "partial",
+  "source_refs": [
+    "sec_424b4_20261119#rev_disagg_and_customers"
+  ],
+  "linked_targets": [
+    "rs://anthropic-s1/doc/ant_fundamental_thesis"
+  ],
+  "supersedes": null,
+  "revision_note": null,
+  "origin_thread_id": null,
+  "created_at": "2026-11-30T03:45:00+00:00",
+  "updated_at": "2026-11-30T03:45:00+00:00"
+}

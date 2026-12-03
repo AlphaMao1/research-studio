@@ -1,0 +1,6 @@
+{
+  "scenario_id": "base",
+  "title": "My Option Pricing: Strong Lead 10% / Base 70% / Lose Lead 20% + Incremental TAM 50%",
+  "summary": "Reflects my real odds on low switching costs and frontier rivalry (10% Bull / 70% Base / 20% Bear) plus 50% hit odds on a $125B 2030E pure incremental market, yielding $97.21/share fair value—clearly below Dec 2's $111.78 close.",
+  "overrides": {}
+}

@@ -1,0 +1,11 @@
+{
+  "scenario_id": "bull_conviction",
+  "title": "High-Conviction Bull Benchmark: Strong Lead 35% / Base 55% / Lose Lead 10% + Incremental 60%",
+  "summary": "Shows the conviction required to make $111.78 look cheap: underwriting >30% strong-lead odds, cutting bear tail to 10%, and pricing a $150B incremental market at 60% odds.",
+  "overrides": {
+    "p_frontier_lead_bull": 35.0,
+    "p_lead_loss_bear": 10.0,
+    "p_unseen_tam_hit": 60.0,
+    "unseen_tam_2030_rev_b": 150.0
+  }
+}

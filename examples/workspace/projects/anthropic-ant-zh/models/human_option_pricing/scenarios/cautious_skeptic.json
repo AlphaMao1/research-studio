@@ -1,0 +1,11 @@
+{
+  "scenario_id": "cautious_skeptic",
+  "title": "严控左尾怀疑派对照：强领先 5% / 温和 65% / 断档 30% + 纯增量 25%",
+  "summary": "若领先断档风险抬升至 30% 且对 2030 前纯增量新市场只给 25% 把握，综合公允价值回落至 ~$74.7/股。",
+  "overrides": {
+    "p_frontier_lead_bull": 5.0,
+    "p_lead_loss_bear": 30.0,
+    "p_unseen_tam_hit": 25.0,
+    "unseen_tam_2030_rev_b": 100.0
+  }
+}

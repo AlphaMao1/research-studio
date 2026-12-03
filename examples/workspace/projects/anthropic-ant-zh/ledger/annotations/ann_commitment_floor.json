@@ -1,0 +1,13 @@
+{
+  "annotation_id": "ann_commitment_floor",
+  "target_uri": "rs://anthropic-ant-zh/model/operating_cash_valuation#unit_inference_efficiency_gain",
+  "target_label": "单位推理算力年降本效率（缓存与多芯片调度）",
+  "quote": "2030 年前 $451.6B 不可撤销算力承诺与低迁移成本的双向夹击",
+  "body": "高付费用户从 Codex 切到 Antigravity 都很容易，留存核心全靠模型领先性。但 424B4 P.140 已经把未来 12 个月 $70.7B、2030 年前 $451.6B（总计 $900.9B）的算力承诺锁死了，且跨云不能互抵。如果模型领先出现空窗或者非代码扩围不及预期，这份刚性算力底线在现金流和每股估值上的真实杀伤力必须算清楚。",
+  "intent": "challenge",
+  "status": "active",
+  "addressed_by_thread": null,
+  "response_summary": null,
+  "created_at": "2026-12-03T03:34:30+00:00",
+  "updated_at": "2026-12-03T03:34:30+00:00"
+}

@@ -1,0 +1,1507 @@
+{
+  "run_id": "3218e12b-0e98-42bb-8ce3-33b6872c5774",
+  "project_id": "prj_anthropic_ant_zh",
+  "model_id": "operating_cash_valuation",
+  "scenario_id": "base",
+  "timestamp": "2026-12-03T04:07:28.717352+00:00",
+  "calendar": {
+    "period_ids": [
+      "2025A",
+      "2026E",
+      "2027E",
+      "2028E",
+      "2029E",
+      "2030E"
+    ],
+    "actual_through": "2025A"
+  },
+  "narrative": {
+    "title": "基准情景：代码升密见顶 + 非代码渐进破冰 + 15% 价格通缩",
+    "summary": "C 端个人订阅受限于自然天花板（2030E ~$27B），B 端代码靠单人 Agent 密度升至 ~$73B 后趋稳，B 端非代码跨过部分组织摩擦突破 $100B；在 15%/年综合降价与 26%/年刚性 R&D 投入下检验现价 $111.78 的安全边际。"
+  },
+  "input_hashes": {
+    "models/operating_cash_valuation/model.json": "8417a36efa6148dc26e8e98f35849042e4bbde8f67e16b9147acca0eac9390b4",
+    "base/tables/s1_financial_anchors.csv": "5396e4459d5c5a0ba6cb8bbb5006346866fad5ef40e6366ca2d0e93c806a209f",
+    "models/operating_cash_valuation/scenarios/base.json": "34f2cb0471073b74f36c6309254a57a904186ed0d5ae57fed2d7fc021541ba87"
+  },
+  "data_versions": {
+    "base/tables/s1_financial_anchors.csv": "sec_424b4_20261202"
+  },
+  "assumptions": {
+    "c_end_sub_growth": 35,
+    "b_coding_density_growth": 60,
+    "b_noncoding_workflow_growth": 115,
+    "effective_api_price_cut": 15,
+    "seat_compute_intensity": 1.15,
+    "unit_inference_efficiency_gain": 22,
+    "rd_annual_growth_rate": 20,
+    "exit_nopat_multiple_2030": 24
+  },
+  "assumption_specs": {
+    "c_end_sub_growth": {
+      "id": "c_end_sub_growth",
+      "label": "C 端个人付费订阅初始增速（含天花板衰减）",
+      "default_value": 35.0,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "judgment",
+      "rationale": "个人不会为了更好打工月付 $500+；大众上限 $20/月，仅自媒体/投研/科研等超级个体愿付 $100–$200/月，C 端长期天花板约 $20B–$28B，只留一个主干增速杠杆不拆碎档。",
+      "falsifier": "C 端个人付费订阅突破 $35B+ 年化规模，或普通非技术上班族大规模自费升级 $100+ 档位。",
+      "range_hint": {
+        "min": 10.0,
+        "max": 60.0,
+        "step": 5.0
+      },
+      "source_refs": [
+        "post_ipo_market_20261202#pricing_and_tiers_2026",
+        "leopold_q3_2026_notes#sec3_trillion_math_and_elasticity"
+      ],
+      "belief_refs": [
+        "b_price_elasticity_user_split"
+      ],
+      "mechanism": "在 2026 年 10 月约 $12.5B 个人自费运行率上随成熟度衰减，刻画个人钱包的自然上限。"
+    },
+    "b_coding_density_growth": {
+      "id": "b_coding_density_growth",
+      "label": "B 端代码研发单人 Agent 算力密度年增速（降价前用量）",
+      "default_value": 60.0,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "judgment",
+      "rationale": "全球专业开发者 AI 渗透率已达 84%–90%，拉新见顶；增量来自单工程师后台并发 Agent 密度从 $100/月升向 $400–$600/月，但代码在本地/GitHub 切换极容易，一旦模型领先断档增速将迅速回落。",
+      "falsifier": "竞品追平导致开发者大规模切走，2027E 代码用量增速跌破 25%。",
+      "range_hint": {
+        "min": 20.0,
+        "max": 100.0,
+        "step": 5.0
+      },
+      "source_refs": [
+        "sec_424b4_20261119#rev_disagg_and_customers",
+        "ipo_roadshow_vtt#opus_pricing_neutrality"
+      ],
+      "belief_refs": [
+        "b_price_elasticity_user_split",
+        "b_val_switching_cost_v2"
+      ],
+      "mechanism": "作用于 10 月约 $41.5B 代码运行率，并与有效单价年降幅相乘决定代码净营收，受单程序员算力天花板与低迁移风险双向约束。"
+    },
+    "b_noncoding_workflow_growth": {
+      "id": "b_noncoding_workflow_growth",
+      "label": "B 端非代码企业工作流用量年增速（降价前）",
+      "default_value": 115.0,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "judgment",
+      "rationale": "金融/法务/医药/运营是跨过 $150B–$250B ARR 的唯一主战场（Enterprise 仅收 $20 席位底费、用量全走 API）；核心博弈在于团队配比压缩与红皇后增本能否跨过组织摩擦与双轨成本期。",
+      "falsifier": "非代码大客户采购卡在 12–18 个月组织与合规摩擦中，2027E 用量增速低于 55%。",
+      "range_hint": {
+        "min": 45.0,
+        "max": 165.0,
+        "step": 5.0
+      },
+      "source_refs": [
+        "sec_424b4_20261119#rev_disagg_and_customers",
+        "post_ipo_market_20261202#pricing_and_tiers_2026"
+      ],
+      "belief_refs": [
+        "b_price_elasticity_user_split",
+        "b_commitment_wall_and_friction"
+      ],
+      "mechanism": "作用于 10 月约 $27.0B 非代码企业运行率，与有效单价年降幅共同决定 B 端非代码净价格弹性收益。"
+    },
+    "effective_api_price_cut": {
+      "id": "effective_api_price_cut",
+      "label": "前沿模型有效单价年降幅（价格弹性另一侧）",
+      "default_value": 15.0,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "working_assumption",
+      "rationale": "反映 Opus 5.5 牌价降 ~20%、缓存读降至 $0.20/MTok、任务省 40% token，以及标准化简单白领任务流向 Haiku ($0.10) 或开源蒸馏模型带来的综合实现单价通缩。",
+      "falsifier": "同质化价格战迫使企业核心工作流有效实现单价年降幅突破 25%。",
+      "range_hint": {
+        "min": 6.0,
+        "max": 28.0,
+        "step": 1.0
+      },
+      "source_refs": [
+        "post_ipo_market_20261202#pricing_and_tiers_2026",
+        "ipo_roadshow_vtt#opus_pricing_neutrality"
+      ],
+      "belief_refs": [
+        "b_price_elasticity_user_split",
+        "b_commitment_wall_and_friction"
+      ],
+      "mechanism": "直接乘以 B 端用量增速 (1 + 用量增速) * (1 - 有效单价降幅)，量化降本替代与增本扩张之间的净价格弹性。"
+    },
+    "seat_compute_intensity": {
+      "id": "seat_compute_intensity",
+      "label": "固定订阅席位 Agent 后台算力强度",
+      "default_value": 1.15,
+      "unit": "multiple",
+      "scale": 1,
+      "stance_kind": "working_assumption",
+      "rationale": "Claude Code 与 Cowork 后台多步 Agent 循环让固定月费席位消耗远超普通聊天的推理算力，若不限流会侵蚀订阅侧推理毛利率。",
+      "falsifier": "重度 Agent 循环把固定席位单位推理算力拉高至 1.6x 以上且用户不愿升档。",
+      "range_hint": {
+        "min": 0.85,
+        "max": 1.75,
+        "step": 0.05
+      },
+      "source_refs": [
+        "sec_424b4_20261119#note8_functional_9m"
+      ],
+      "belief_refs": [
+        "b_price_elasticity_user_split"
+      ],
+      "mechanism": "放大固定月费订阅收入对应的客户服务推理成本（COGS）。"
+    },
+    "unit_inference_efficiency_gain": {
+      "id": "unit_inference_efficiency_gain",
+      "label": "单位推理算力年降本效率（缓存与多芯片调度）",
+      "default_value": 22.0,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "working_assumption",
+      "rationale": "Prompt Cache、内核优化及 AWS Trainium / TPU / GPU 多芯片调度使单任务推理成本持续下降，支撑路演口径的“降价 40% 利润率中性”。",
+      "falsifier": "受限于 12–18 个月提前锁定的 $900.9B 算力合约底线，算力降本无法转化为现金支出下降。",
+      "range_hint": {
+        "min": 10.0,
+        "max": 34.0,
+        "step": 1.0
+      },
+      "source_refs": [
+        "sec_424b4_20261119#note8_functional_9m",
+        "ipo_roadshow_vtt#opus_pricing_neutrality"
+      ],
+      "belief_refs": [
+        "b_commitment_wall_and_friction"
+      ],
+      "mechanism": "与有效单价降幅形成毛利剪刀差，决定客户服务推理毛利率能否稳守 85% 附近。"
+    },
+    "rd_annual_growth_rate": {
+      "id": "rd_annual_growth_rate",
+      "label": "前沿研发与训练算力年增速（从 Q3–Q4 约 $40B 运行率起跳）",
+      "default_value": 20.0,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "judgment",
+      "rationale": "Q3 2026 单季 R&D 已达 $9.50B（年末年化运行率约 $40B），且内部自耗达全球 1/3 算力；因高付费用户迁移成本极低，R&D 是守住模型领先期、防止成批流失的刚性生存期权投入（20%/年对应 2030E 达 ~$83B）。",
+      "falsifier": "前沿训练军备竞赛把 R&D 年增速锁死在 32%+ 以上，长期阻断经营利润率向 35% 路演目标收敛。",
+      "range_hint": {
+        "min": 10.0,
+        "max": 34.0,
+        "step": 2.0
+      },
+      "source_refs": [
+        "sec_424b4_20261119#note8_functional_9m",
+        "leopold_q3_2026_notes#sec2_rsi_and_internal_compute",
+        "post_ipo_market_20261202#pretraining_pause_and_form4"
+      ],
+      "belief_refs": [
+        "b_internal_compute_option_bet",
+        "b_val_switching_cost_v2"
+      ],
+      "mechanism": "利润表最大固定成本门槛，决定规模效应与长期经营利润率上限。"
+    },
+    "exit_nopat_multiple_2030": {
+      "id": "exit_nopat_multiple_2030",
+      "label": "2030E 稳态税后经营利润（NOPAT）估值倍数",
+      "default_value": 24.0,
+      "unit": "multiple",
+      "scale": 1,
+      "stance_kind": "judgment",
+      "rationale": "AI 留存取决于模型领先半衰期而非 SaaS 锁定；以 24x 2030E NOPAT 终值折现叠加 2027E–2030E 自由现金流折现与 $134.8B 含绿鞋净现金，校验现价 $111.78 与 10x–15x ARR 直觉。",
+      "falsifier": "模型商品化使前沿实验室估值中枢回落至 14x–16x NOPAT（对应 4x–6x ARR）。",
+      "range_hint": {
+        "min": 14.0,
+        "max": 30.0,
+        "step": 1.0
+      },
+      "source_refs": [
+        "post_ipo_market_20261202#price_and_msci_20261202",
+        "ipo_roadshow_vtt#long_term_target"
+      ],
+      "belief_refs": [
+        "b_val_switching_cost_v2"
+      ],
+      "mechanism": "将 2030E 稳态盈利能力折现为企业价值，与前瞻 EV/ARR 互验现价隐含期权溢价。"
+    }
+  },
+  "overrides": {},
+  "scenario_overrides": {},
+  "formulas": {
+    "period_idx": {
+      "id": "period_idx",
+      "label": "期数索引",
+      "expression": "cum_sum(1)",
+      "unit": "1",
+      "scale": 1,
+      "chart_role": "hidden"
+    },
+    "growth_fade": {
+      "id": "growth_fade",
+      "label": "成长成熟度衰减因子（2028E=0.72 / 2029E=0.48 / 2030E=0.30）",
+      "period_expressions": {
+        "2025A": "1.0",
+        "2026E": "1.0",
+        "2027E": "1.0",
+        "2028E": "0.72",
+        "2029E": "0.48",
+        "2030E": "0.30"
+      },
+      "unit": "1",
+      "scale": 1,
+      "chart_role": "hidden"
+    },
+    "c_end_sub_revenue": {
+      "id": "c_end_sub_revenue",
+      "label": "① C 端个人自费订阅营收（Pro / Max / Ultra）",
+      "period_expressions": {
+        "2025A": "sub_2025a * 0.78",
+        "2026E": "(rev_9m_26 + oct_arr_26 * 0.25) * 0.158879",
+        "2027E": "(oct_arr_26 * 0.154321) * (1 + c_end_sub_growth)"
+      },
+      "forecast": "lag(c_end_sub_revenue, 1) * (1 + c_end_sub_growth * growth_fade)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "belief_refs": [
+        "b_price_elasticity_user_split"
+      ],
+      "mechanism": "锚定 2026E 约 $8.5B（10 月运行率约 $12.5B），反映个人自费 $20 大众与 $100–$200 超级个体的自然天花板。"
+    },
+    "b_coding_revenue": {
+      "id": "b_coding_revenue",
+      "label": "② B 端代码研发与开发者生态营收（Claude Code / IDE / 工程 API）",
+      "period_expressions": {
+        "2025A": "usage_2025a * 0.65 + sub_2025a * 0.15",
+        "2026E": "(rev_9m_26 + oct_arr_26 * 0.25) * 0.514019",
+        "2027E": "(oct_arr_26 * 0.512346) * (1 + b_coding_density_growth) * (1 - effective_api_price_cut)"
+      },
+      "forecast": "lag(b_coding_revenue, 1) * (1 + b_coding_density_growth * growth_fade) * (1 - effective_api_price_cut)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "belief_refs": [
+        "b_price_elasticity_user_split",
+        "b_val_switching_cost_v2"
+      ],
+      "mechanism": "锚定 2026E 约 $27.5B（10 月运行率约 $41.5B），程序员渗透见顶后看单人 Agent 算力密度扩张与低迁移留存。"
+    },
+    "b_noncoding_workflow_revenue": {
+      "id": "b_noncoding_workflow_revenue",
+      "label": "③ B 端非代码企业工作流与生态营收（金融/法务/医药/运营/Cowork）",
+      "period_expressions": {
+        "2025A": "usage_2025a * 0.35 + sub_2025a * 0.07",
+        "2026E": "(rev_9m_26 + oct_arr_26 * 0.25) * 0.327102",
+        "2027E": "(oct_arr_26 * 0.333333) * (1 + b_noncoding_workflow_growth) * (1 - effective_api_price_cut)"
+      },
+      "forecast": "lag(b_noncoding_workflow_revenue, 1) * (1 + b_noncoding_workflow_growth * growth_fade) * (1 - effective_api_price_cut)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "belief_refs": [
+        "b_price_elasticity_user_split",
+        "b_commitment_wall_and_friction"
+      ],
+      "mechanism": "锚定 2026E 约 $17.5B（10 月运行率约 $27.0B），承载企业团队配比压缩与红皇后增本，直面组织摩擦与简单任务定价权流失。"
+    },
+    "total_revenue": {
+      "id": "total_revenue",
+      "label": "总确认营收（利润表顶线）",
+      "expression": "c_end_sub_revenue + b_coding_revenue + b_noncoding_workflow_revenue",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "primary"
+    },
+    "serving_compute_cogs": {
+      "id": "serving_compute_cogs",
+      "label": "客户服务推理成本（Note 8 COGS）",
+      "period_expressions": {
+        "2025A": "cor_2025a",
+        "2026E": "cor_9m_26 + (oct_arr_26 * 0.25) * 0.1434"
+      },
+      "forecast": "((b_coding_revenue + b_noncoding_workflow_revenue) * 0.135 + c_end_sub_revenue * 0.175 * seat_compute_intensity) * ((1 - unit_inference_efficiency_gain) / (1 - effective_api_price_cut))",
+      "currency": "USD",
+      "scale": 1000000000,
+      "mechanism": "区分按量 API 与固定月费席位的 Agent 算力强度，并受单位推理降本效率与有效降价剪刀差驱动。"
+    },
+    "serving_gross_margin_pct": {
+      "id": "serving_gross_margin_pct",
+      "label": "客户服务推理毛利率（%）",
+      "expression": "(total_revenue - serving_compute_cogs) / total_revenue",
+      "unit": "%",
+      "scale": 1
+    },
+    "rd_expense": {
+      "id": "rd_expense",
+      "label": "前沿模型研发与训练算力（R&D 刚性门槛）",
+      "period_expressions": {
+        "2025A": "rd_2025a",
+        "2026E": "rd_9m_26 + rd_q3_26 * 1.06",
+        "2027E": "(rd_q3_26 * 4.2) * (1 + rd_annual_growth_rate)"
+      },
+      "forecast": "lag(rd_expense, 1) * (1 + rd_annual_growth_rate)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "belief_refs": [
+        "b_internal_compute_option_bet"
+      ],
+      "mechanism": "2027E 锚定 Q3–Q4 年末约 $40B 真实研发算力运行率（含 1/3 内部研发自耗），避免被 2026Q1 低基数低估。"
+    },
+    "sm_ga_expense": {
+      "id": "sm_ga_expense",
+      "label": "云市场通道分成、销售与核心管理费用（S&M + G&A）",
+      "period_expressions": {
+        "2025A": "sm_ga_2025a",
+        "2026E": "sm_ga_9m_26 + (oct_arr_26 * 0.25) * 0.165"
+      },
+      "forecast": "(b_coding_revenue + b_noncoding_workflow_revenue) * 0.45 * 0.15 + total_revenue * 0.085",
+      "currency": "USD",
+      "scale": 1000000000,
+      "mechanism": "45% B 端收入经 AWS/GCP/Azure 云市场按总额确收并支付约 15% 通道分成，叠加 8.5% 销售与核心管理费。"
+    },
+    "operating_income": {
+      "id": "operating_income",
+      "label": "核心经营利润 /（亏损）（EBIT）",
+      "expression": "total_revenue - serving_compute_cogs - rd_expense - sm_ga_expense",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "primary"
+    },
+    "operating_margin_pct": {
+      "id": "operating_margin_pct",
+      "label": "核心经营利润率（%，对照路演 35% 长期目标）",
+      "expression": "operating_income / total_revenue",
+      "unit": "%",
+      "scale": 1
+    },
+    "net_interest_income": {
+      "id": "net_interest_income",
+      "label": "账面现金理财利息净收益（扣可转债票息）",
+      "period_expressions": {
+        "2025A": "bs_cash_pf_gs * 0.002",
+        "2026E": "bs_cash_pf_gs * 0.015"
+      },
+      "forecast": "lag(cash_and_st_investments, 1) * 0.038 - convertible_notes_debt * 0.015",
+      "currency": "USD",
+      "scale": 1000000000,
+      "mechanism": "按期初现金 3.8% 理财收益减 $109.7B 可转债约 1.5% 现金票息，体现 $244.5B 巨额现金储备的真实利息收入。"
+    },
+    "tax_expense": {
+      "id": "tax_expense",
+      "label": "所得税费用（盈利期 21% 有效税率）",
+      "period_expressions": {
+        "2025A": "total_revenue * 0",
+        "2026E": "total_revenue * 0"
+      },
+      "forecast": "max(total_revenue * 0, operating_income + net_interest_income) * 0.21",
+      "currency": "USD",
+      "scale": 1000000000
+    },
+    "net_income": {
+      "id": "net_income",
+      "label": "核心净利润（剔除历史可转债公允价值重估噪音）",
+      "expression": "operating_income + net_interest_income - tax_expense",
+      "currency": "USD",
+      "scale": 1000000000
+    },
+    "sbc_expense": {
+      "id": "sbc_expense",
+      "label": "非现金股权激励加回（SBC）",
+      "period_expressions": {
+        "2025A": "sbc_2025a",
+        "2026E": "sbc_9m_26 * 1.45"
+      },
+      "forecast": "total_revenue * clamp(0.10 - 0.01 * (period_idx - 2), 0.06, 0.09)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "mechanism": "由 9M 2026 的 ~9.9% 营收占比逐步收敛至 2030E 的 6%，同时加回 CFO 并计入股东权益。"
+    },
+    "capex": {
+      "id": "capex",
+      "label": "自有算力硬件与数据中心资本开支（CapEx）",
+      "period_expressions": {
+        "2025A": "total_revenue * 0.16",
+        "2026E": "total_revenue * 0.06"
+      },
+      "forecast": "total_revenue * 0.075",
+      "currency": "USD",
+      "scale": 1000000000,
+      "mechanism": "反映 424B4 披露的专用算力集群与机房直投加速趋势（预测期占营收 7.5%）。"
+    },
+    "da_expense": {
+      "id": "da_expense",
+      "label": "折旧与摊销加回（D&A）",
+      "period_expressions": {
+        "2025A": "total_revenue * 0.07",
+        "2026E": "bs_noncash_assets_pf * 0.065"
+      },
+      "forecast": "lag(ppe_and_rou_net, 1) * 0.22",
+      "currency": "USD",
+      "scale": 1000000000
+    },
+    "operating_ar_and_other": {
+      "id": "operating_ar_and_other",
+      "label": "【资产负债表】应收账款、预付及其他经营资产",
+      "period_expressions": {
+        "2025A": "bs_noncash_assets_pf * 0.14",
+        "2026E": "bs_noncash_assets_pf * 0.60"
+      },
+      "forecast": "total_revenue * 0.20",
+      "currency": "USD",
+      "scale": 1000000000,
+      "mechanism": "2026E 与 PP&E 之和精确等于 424B4 备考非现金资产 $22.48B；预测期随云市场账期按营收 20% 联动。"
+    },
+    "ppe_and_rou_net": {
+      "id": "ppe_and_rou_net",
+      "label": "【资产负债表】固定资产与使用权资产净值（PP&E + ROU）",
+      "period_expressions": {
+        "2025A": "bs_noncash_assets_pf * 0.10",
+        "2026E": "bs_noncash_assets_pf * 0.40"
+      },
+      "forecast": "lag(ppe_and_rou_net, 1) + capex - da_expense",
+      "currency": "USD",
+      "scale": 1000000000
+    },
+    "convertible_notes_debt": {
+      "id": "convertible_notes_debt",
+      "label": "【资产负债表】剩余可转债负债",
+      "period_expressions": {
+        "2025A": "bs_conv_notes_pf * 0.27",
+        "2026E": "bs_conv_notes_pf"
+      },
+      "forecast": "bs_conv_notes_pf",
+      "currency": "USD",
+      "scale": 1000000000
+    },
+    "operating_liabilities": {
+      "id": "operating_liabilities",
+      "label": "【资产负债表】经营性负债（递延收入 RPO / 应付算力 / 已起租租赁）",
+      "period_expressions": {
+        "2025A": "bs_op_liabilities_pf * 0.26",
+        "2026E": "bs_op_liabilities_pf"
+      },
+      "forecast": "total_revenue * 0.16 + (serving_compute_cogs + rd_expense) * 0.14",
+      "currency": "USD",
+      "scale": 1000000000,
+      "mechanism": "客户预付/递延收入与应付算力账款随业务和算力采购同步增长，形成经营现金流缓冲。"
+    },
+    "working_capital_cash_change": {
+      "id": "working_capital_cash_change",
+      "label": "【现金流量表】营运资本净现金流入/（流出）",
+      "period_expressions": {
+        "2025A": "cfo_9m_26 * 0.15",
+        "2026E": "cfo_9m_26 * 0.45"
+      },
+      "forecast": "(operating_liabilities - lag(operating_liabilities, 1)) - (operating_ar_and_other - lag(operating_ar_and_other, 1))",
+      "currency": "USD",
+      "scale": 1000000000
+    },
+    "operating_cash_flow": {
+      "id": "operating_cash_flow",
+      "label": "【现金流量表】经营活动现金流净额（CFO）",
+      "period_expressions": {
+        "2026E": "cfo_9m_26 * 1.48"
+      },
+      "expression": "net_income + sbc_expense + da_expense + working_capital_cash_change",
+      "currency": "USD",
+      "scale": 1000000000
+    },
+    "free_cash_flow": {
+      "id": "free_cash_flow",
+      "label": "【现金流量表】自由现金流（FCF = CFO - CapEx）",
+      "expression": "operating_cash_flow - capex",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "primary"
+    },
+    "cash_and_st_investments": {
+      "id": "cash_and_st_investments",
+      "label": "【资产负债表】期末现金及短期投资",
+      "period_expressions": {
+        "2025A": "bs_cash_pf_gs * 0.16",
+        "2026E": "bs_cash_pf_gs"
+      },
+      "forecast": "lag(cash_and_st_investments, 1) + free_cash_flow",
+      "currency": "USD",
+      "scale": 1000000000,
+      "mechanism": "2026E 精确锚定含绿鞋备考现金 $244.55B，2027E–2030E 由上期期末现金逐年滚加当期自由现金流。"
+    },
+    "total_assets": {
+      "id": "total_assets",
+      "label": "【资产负债表】总资产",
+      "expression": "cash_and_st_investments + operating_ar_and_other + ppe_and_rou_net",
+      "currency": "USD",
+      "scale": 1000000000
+    },
+    "total_liabilities": {
+      "id": "total_liabilities",
+      "label": "【资产负债表】总负债",
+      "expression": "convertible_notes_debt + operating_liabilities",
+      "currency": "USD",
+      "scale": 1000000000
+    },
+    "shareholders_equity": {
+      "id": "shareholders_equity",
+      "label": "【资产负债表】股东权益",
+      "period_expressions": {
+        "2025A": "total_assets - total_liabilities",
+        "2026E": "bs_equity_pf_gs"
+      },
+      "forecast": "lag(shareholders_equity, 1) + net_income + sbc_expense",
+      "currency": "USD",
+      "scale": 1000000000
+    },
+    "ending_net_cash": {
+      "id": "ending_net_cash",
+      "label": "【资产负债表】期末净现金（现金减可转债）",
+      "expression": "cash_and_st_investments - convertible_notes_debt",
+      "currency": "USD",
+      "scale": 1000000000
+    },
+    "implied_ev_to_revenue": {
+      "id": "implied_ev_to_revenue",
+      "label": "现价 ($111.78) 隐含前瞻 EV / 营收倍数（对照 10x–15x 锚）",
+      "expression": "(dec02_close_price * post_greenshoe_shares - pro_forma_net_cash_gs) / total_revenue",
+      "unit": "multiple",
+      "scale": 1,
+      "belief_refs": [
+        "b_val_switching_cost_v2"
+      ]
+    },
+    "pv_fcf_cum": {
+      "id": "pv_fcf_cum",
+      "label": "2027E–2030E 累计折现自由现金流（WACC 12%）",
+      "expression": "cum_sum(where(period_idx >= 3, free_cash_flow / (1.12 ** (period_idx - 2)), total_revenue * 0))",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    "dcf_full_share_price_series": {
+      "id": "dcf_full_share_price_series",
+      "label": "完整三表 DCF 每股内在价值（2027–2030 FCF 折现 + 2030E 终值 + 净现金）",
+      "expression": "(pv_fcf_cum + max(total_revenue * 0, operating_income) * 0.79 * exit_nopat_multiple_2030 / 1.5735 + pro_forma_net_cash_gs) / post_greenshoe_shares",
+      "unit": "USD/share",
+      "scale": 1
+    },
+    "c_end_2028e_s": {
+      "id": "c_end_2028e_s",
+      "label": "2028E C 端同步项",
+      "kind": "scalar",
+      "expression": "(oct_arr_26 * 0.154321) * (1 + c_end_sub_growth) * (1 + c_end_sub_growth * 0.72)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    "b_coding_2028e_s": {
+      "id": "b_coding_2028e_s",
+      "label": "2028E B 端代码同步项",
+      "kind": "scalar",
+      "expression": "(oct_arr_26 * 0.512346) * (1 + b_coding_density_growth) * (1 + b_coding_density_growth * 0.72) * ((1 - effective_api_price_cut) ** 2)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    "b_noncoding_2028e_s": {
+      "id": "b_noncoding_2028e_s",
+      "label": "2028E B 端非代码同步项",
+      "kind": "scalar",
+      "expression": "(oct_arr_26 * 0.333333) * (1 + b_noncoding_workflow_growth) * (1 + b_noncoding_workflow_growth * 0.72) * ((1 - effective_api_price_cut) ** 2)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    "rev_2028e_s": {
+      "id": "rev_2028e_s",
+      "label": "2028E 精确同步营收",
+      "kind": "scalar",
+      "expression": "c_end_2028e_s + b_coding_2028e_s + b_noncoding_2028e_s",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    "op_income_2028e_s": {
+      "id": "op_income_2028e_s",
+      "label": "2028E 精确同步经营利润",
+      "kind": "scalar",
+      "expression": "rev_2028e_s - ((b_coding_2028e_s + b_noncoding_2028e_s) * 0.135 + c_end_2028e_s * 0.175 * seat_compute_intensity) * ((1 - unit_inference_efficiency_gain) / (1 - effective_api_price_cut)) - (rd_q3_26 * 4.2) * ((1 + rd_annual_growth_rate) ** 2) - ((b_coding_2028e_s + b_noncoding_2028e_s) * 0.45 * 0.15 + rev_2028e_s * 0.085)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    "c_end_2030e_anchor": {
+      "id": "c_end_2030e_anchor",
+      "label": "2030E C 端营收同步项",
+      "kind": "scalar",
+      "expression": "c_end_2028e_s * (1 + c_end_sub_growth * 0.48) * (1 + c_end_sub_growth * 0.30)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    "b_coding_2030e_anchor": {
+      "id": "b_coding_2030e_anchor",
+      "label": "2030E B 端代码营收同步项",
+      "kind": "scalar",
+      "expression": "b_coding_2028e_s * (1 + b_coding_density_growth * 0.48) * (1 + b_coding_density_growth * 0.30) * ((1 - effective_api_price_cut) ** 2)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    "b_noncoding_2030e_anchor": {
+      "id": "b_noncoding_2030e_anchor",
+      "label": "2030E B 端非代码营收同步项",
+      "kind": "scalar",
+      "expression": "b_noncoding_2028e_s * (1 + b_noncoding_workflow_growth * 0.48) * (1 + b_noncoding_workflow_growth * 0.30) * ((1 - effective_api_price_cut) ** 2)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    "rev_2030e_anchor": {
+      "id": "rev_2030e_anchor",
+      "label": "2030E 精确同步营收（与三表 2030E 精确一致）",
+      "kind": "scalar",
+      "expression": "c_end_2030e_anchor + b_coding_2030e_anchor + b_noncoding_2030e_anchor",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    "compute_and_rd_2030e": {
+      "id": "compute_and_rd_2030e",
+      "label": "2030E 总客户服务推理成本与前沿研发支出",
+      "kind": "scalar",
+      "expression": "((b_coding_2030e_anchor + b_noncoding_2030e_anchor) * 0.135 + c_end_2030e_anchor * 0.175 * seat_compute_intensity) * ((1 - unit_inference_efficiency_gain) / (1 - effective_api_price_cut)) + (rd_q3_26 * 4.2) * ((1 + rd_annual_growth_rate) ** 4)",
+      "currency": "USD",
+      "scale": 1000000000
+    },
+    "op_income_2030e_anchor": {
+      "id": "op_income_2030e_anchor",
+      "label": "2030E 核心经营利润（与三表 2030E 精确一致）",
+      "kind": "scalar",
+      "expression": "rev_2030e_anchor - compute_and_rd_2030e - ((b_coding_2030e_anchor + b_noncoding_2030e_anchor) * 0.45 * 0.15 + rev_2030e_anchor * 0.085)",
+      "currency": "USD",
+      "scale": 1000000000
+    },
+    "interim_fcf_pv_anchor": {
+      "id": "interim_fcf_pv_anchor",
+      "label": "2027E–2030E 期间自由现金流折现（基于 2028E 与 2030E 三表同步）",
+      "kind": "scalar",
+      "expression": "((op_income_2028e_s * 0.62 + op_income_2030e_anchor * 0.38) * 0.79 + (bs_cash_pf_gs * 0.038 - bs_conv_notes_pf * 0.015) * 0.79) * 3.0373",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    "implied_share_price": {
+      "id": "implied_share_price",
+      "label": "可见基本盘每股内在价值（三表 DCF，对照 12/02 收盘 $111.78 / IPO $83）",
+      "kind": "scalar",
+      "expression": "(max(rev_2030e_anchor * 0, op_income_2030e_anchor) * 0.79 * exit_nopat_multiple_2030 / 1.5735 + interim_fcf_pv_anchor + pro_forma_net_cash_gs) / post_greenshoe_shares",
+      "unit": "USD/share",
+      "scale": 1,
+      "chart_role": "valuation",
+      "belief_refs": [
+        "b_val_switching_cost_v2",
+        "b_incremental_market_option"
+      ],
+      "mechanism": "以 2030E 稳态税后经营利润终值 12% 折现叠加 2027–2030 期间自由现金流折现与 $134.8B 含绿鞋净现金、按 13.367B 基本股本摊算；与现价 $111.78 之差即反映市场对未见增量市场的隐含期权定价。"
+    },
+    "implied_option_gap_per_share": {
+      "id": "implied_option_gap_per_share",
+      "label": "现价 ($111.78) 相对可见基本盘的隐含期权溢价 /（折价）",
+      "kind": "scalar",
+      "expression": "dec02_close_price - implied_share_price",
+      "unit": "USD/share",
+      "scale": 1,
+      "belief_refs": [
+        "b_incremental_market_option"
+      ],
+      "mechanism": "正值表示现价需要“未见增量市场”或超基准情景兑现才能回本；负值表示仅靠可见三块基本盘即有安全边际。"
+    },
+    "qual_unseen_incremental_tam": {
+      "id": "qual_unseen_incremental_tam",
+      "label": "未见增量新市场期权（谁能靠 AI 挣到原本不存在的增量新钱？）",
+      "kind": "qualitative",
+      "affects": [
+        "b_noncoding_workflow_revenue",
+        "implied_share_price",
+        "implied_option_gap_per_share"
+      ],
+      "mechanism": "大增量市场必须创造新价值（新药/新材料/新科学发现或尚未想象到的 AI 原生业态），不能靠“玩的逻辑”或“变相替代”；当前不硬编伪精确数字污染三表，通过现价与基本盘之差显性衡量市场隐含期权费。",
+      "open_question": "当前 $111.78 股价里，市场究竟为你认为还想不到的 AI 原生增量市场定了多少每股期权费？",
+      "belief_refs": [
+        "b_incremental_market_option"
+      ]
+    },
+    "qual_901b_commitment_floor": {
+      "id": "qual_901b_commitment_floor",
+      "label": "$900.9B 算力与数据中心承诺排期（未来 12 月 $70.7B / 2030 前 $451.6B）",
+      "kind": "qualitative",
+      "affects": [
+        "unit_inference_efficiency_gain",
+        "serving_compute_cogs",
+        "rd_expense",
+        "free_cash_flow"
+      ],
+      "mechanism": "Form 424B4 P.140 锁定 2030 年底前 $451.6B 不可撤销算力与租赁承诺且跨云不互抵；若高付费低迁移用户因模型领先空窗流失，刚性承诺底线将直接击穿利润与现金流。",
+      "open_question": "把 $451.6B 合约底线正式写进三表后，Bull / Base / Bear 三个情景下的现金流与每股价值分化有多剧烈？",
+      "belief_refs": [
+        "b_commitment_wall_and_friction"
+      ]
+    },
+    "qual_short_term_burst_spillover": {
+      "id": "qual_short_term_burst_spillover",
+      "label": "短期突发算力高价溢价（2026Q3 达 $5.0B）",
+      "kind": "qualitative",
+      "affects": [
+        "serving_compute_cogs",
+        "operating_income"
+      ],
+      "mechanism": "月度 ARR 暴冲超过预留集群交付节奏时，管理层为不限流高价扫货现货算力，导致单季 GAAP 经营利润大幅波动。",
+      "open_question": "随着 IPO 资金与新签约集群投产，2027E–2028E 残余短期突发算力溢价能否快速压回低位？",
+      "belief_refs": [
+        "b_commitment_wall_and_friction"
+      ]
+    }
+  },
+  "views": [
+    {
+      "id": "revenue_by_payer_engine",
+      "title": "三大真实付费主体营收轨迹（$B，2025A–2030E）",
+      "chart_type": "bar",
+      "outputs": [
+        "c_end_sub_revenue",
+        "b_coding_revenue",
+        "b_noncoding_workflow_revenue"
+      ]
+    },
+    {
+      "id": "revenue_ebit_fcf_trajectory",
+      "title": "总营收、核心经营利润（EBIT）与自由现金流（FCF）三表轨迹（$B）",
+      "chart_type": "bar",
+      "outputs": [
+        "total_revenue",
+        "operating_income",
+        "free_cash_flow"
+      ]
+    },
+    {
+      "id": "op_income_2028_waterfall",
+      "title": "2028E 经营利润桥（营收减推理成本、研发门槛与云渠道/GTM）",
+      "chart_type": "waterfall",
+      "node_id": "operating_income",
+      "period_id": "2028E"
+    },
+    {
+      "id": "share_price_sensitivity_2d",
+      "title": "每股内在价值敏感性（非代码企业用量增速 × 有效单价年降幅）",
+      "chart_type": "sensitivity_heatmap",
+      "node_id": "implied_share_price",
+      "x": {
+        "assumption_id": "b_noncoding_workflow_growth",
+        "values": [
+          55.0,
+          85.0,
+          115.0,
+          140.0,
+          160.0
+        ]
+      },
+      "y": {
+        "assumption_id": "effective_api_price_cut",
+        "values": [
+          8.0,
+          12.0,
+          15.0,
+          20.0,
+          24.0
+        ]
+      }
+    }
+  ],
+  "outputs": {
+    "period_idx": {
+      "label": "期数索引",
+      "kind": "series",
+      "unit": "1",
+      "currency": null,
+      "scale": 1,
+      "chart_role": "hidden",
+      "value": {
+        "2025A": 1,
+        "2026E": 2,
+        "2027E": 3,
+        "2028E": 4,
+        "2029E": 5,
+        "2030E": 6
+      }
+    },
+    "growth_fade": {
+      "label": "成长成熟度衰减因子（2028E=0.72 / 2029E=0.48 / 2030E=0.30）",
+      "kind": "series",
+      "unit": "1",
+      "currency": null,
+      "scale": 1,
+      "chart_role": "hidden",
+      "value": {
+        "2025A": 1,
+        "2026E": 1,
+        "2027E": 1,
+        "2028E": 0.72,
+        "2029E": 0.48,
+        "2030E": 0.3
+      }
+    },
+    "c_end_sub_revenue": {
+      "label": "① C 端个人自费订阅营收（Pro / Max / Ultra）",
+      "kind": "series",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": null,
+      "value": {
+        "2025A": 0.61542,
+        "2026E": 8.498755468,
+        "2027E": 16.87500135,
+        "2028E": 21.1275016902,
+        "2029E": 24.6769219741536,
+        "2030E": 27.26799878143973
+      }
+    },
+    "b_coding_revenue": {
+      "label": "② B 端代码研发与开发者生态营收（Claude Code / IDE / 工程 API）",
+      "kind": "series",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": null,
+      "value": {
+        "2025A": 2.58575,
+        "2026E": 27.495904348,
+        "2027E": 56.44003536,
+        "2028E": 68.698811040192,
+        "2029E": 75.2114583268022,
+        "2030E": 75.4370927017826
+      }
+    },
+    "b_noncoding_workflow_revenue": {
+      "label": "③ B 端非代码企业工作流与生态营收（金融/法务/医药/运营/Cowork）",
+      "kind": "series",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": null,
+      "value": {
+        "2025A": 1.38383,
+        "2026E": 17.497340184,
+        "2027E": 49.3424506575,
+        "2028E": 76.6682998316235,
+        "2029E": 101.14082113787772,
+        "2030E": 115.6292437658787
+      }
+    },
+    "total_revenue": {
+      "label": "总确认营收（利润表顶线）",
+      "kind": "series",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "primary",
+      "value": {
+        "2025A": 4.585,
+        "2026E": 53.492,
+        "2027E": 122.6574873675,
+        "2028E": 166.4946125620155,
+        "2029E": 201.02920143883352,
+        "2030E": 218.33433524910103
+      }
+    },
+    "serving_compute_cogs": {
+      "label": "客户服务推理成本（Note 8 COGS）",
+      "kind": "series",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": null,
+      "value": {
+        "2025A": 2.773,
+        "2026E": 7.71585,
+        "2027E": 16.220998958304705,
+        "2028E": 21.91017217955449,
+        "2029E": 26.40418218179242,
+        "2030E": 28.705505104424986
+      }
+    },
+    "serving_gross_margin_pct": {
+      "label": "客户服务推理毛利率（%）",
+      "kind": "series",
+      "unit": "%",
+      "currency": null,
+      "scale": 1,
+      "chart_role": null,
+      "value": {
+        "2025A": 39.520174482006546,
+        "2026E": 85.57569356165408,
+        "2027E": 86.77536992935116,
+        "2028E": 86.84031162185897,
+        "2029E": 86.86549914499544,
+        "2030E": 86.85250074310372
+      }
+    },
+    "rd_expense": {
+      "label": "前沿模型研发与训练算力（R&D 刚性门槛）",
+      "kind": "series",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": null,
+      "value": {
+        "2025A": 6.338,
+        "2026E": 29.30894,
+        "2027E": 47.87496,
+        "2028E": 57.449952,
+        "2029E": 68.9399424,
+        "2030E": 82.72793088
+      }
+    },
+    "sm_ga_expense": {
+      "label": "云市场通道分成、销售与核心管理费用（S&M + G&A）",
+      "kind": "series",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": null,
+      "value": {
+        "2025A": 2.034,
+        "2026E": 11.70525,
+        "2027E": 17.56620423241875,
+        "2028E": 23.964322051618865,
+        "2029E": 28.991260986166743,
+        "2030E": 31.455396207740726
+      }
+    },
+    "operating_income": {
+      "label": "核心经营利润 /（亏损）（EBIT）",
+      "kind": "series",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "primary",
+      "value": {
+        "2025A": -6.56,
+        "2026E": 4.76196,
+        "2027E": 40.99532417677654,
+        "2028E": 63.17016633084214,
+        "2029E": 76.69381587087436,
+        "2030E": 75.44550305693532
+      }
+    },
+    "operating_margin_pct": {
+      "label": "核心经营利润率（%，对照路演 35% 长期目标）",
+      "kind": "series",
+      "unit": "%",
+      "currency": null,
+      "scale": 1,
+      "chart_role": null,
+      "value": {
+        "2025A": -143.0752453653217,
+        "2026E": 8.902190981829058,
+        "2027E": 33.42260228594809,
+        "2028E": 37.941267503363015,
+        "2029E": 38.150584751842494,
+        "2030E": 34.555033669284484
+      }
+    },
+    "net_interest_income": {
+      "label": "账面现金理财利息净收益（扣可转债票息）",
+      "kind": "series",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": null,
+      "value": {
+        "2025A": 0.489104,
+        "2026E": 3.66828,
+        "2027E": 7.646846,
+        "2028E": 9.303650237365888,
+        "2029E": 11.661049352391084,
+        "2030E": 14.51791331177561
+      }
+    },
+    "tax_expense": {
+      "label": "所得税费用（盈利期 21% 有效税率）",
+      "kind": "series",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": null,
+      "value": {
+        "2025A": 0,
+        "2026E": 0,
+        "2027E": 10.214855737123074,
+        "2028E": 15.219501479323688,
+        "2029E": 18.554521696885743,
+        "2030E": 18.8923174374293
+      }
+    },
+    "net_income": {
+      "label": "核心净利润（剔除历史可转债公允价值重估噪音）",
+      "kind": "series",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": null,
+      "value": {
+        "2025A": -6.070896,
+        "2026E": 8.43024,
+        "2027E": 38.42731443965347,
+        "2028E": 57.25431508888435,
+        "2029E": 69.8003435263797,
+        "2030E": 71.07109893128164
+      }
+    },
+    "sbc_expense": {
+      "label": "非现金股权激励加回（SBC）",
+      "kind": "series",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": null,
+      "value": {
+        "2025A": 1.2,
+        "2026E": 4.785,
+        "2027E": 11.039173863075,
+        "2028E": 13.31956900496124,
+        "2029E": 14.072044100718347,
+        "2030E": 13.100060114946062
+      }
+    },
+    "capex": {
+      "label": "自有算力硬件与数据中心资本开支（CapEx）",
+      "kind": "series",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": null,
+      "value": {
+        "2025A": 0.7336,
+        "2026E": 3.20952,
+        "2027E": 9.1993115525625,
+        "2028E": 12.487095942151162,
+        "2029E": 15.077190107912514,
+        "2030E": 16.37507514368258
+      }
+    },
+    "da_expense": {
+      "label": "折旧与摊销加回（D&A）",
+      "kind": "series",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": null,
+      "value": {
+        "2025A": 0.32095,
+        "2026E": 1.460875,
+        "2027E": 1.9778,
+        "2028E": 3.56653254156375,
+        "2029E": 5.529056489692981,
+        "2030E": 7.6296458857012786
+      }
+    },
+    "operating_ar_and_other": {
+      "label": "【资产负债表】应收账款、预付及其他经营资产",
+      "kind": "series",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": null,
+      "value": {
+        "2025A": 3.1465,
+        "2026E": 13.485,
+        "2027E": 24.5314974735,
+        "2028E": 33.2989225124031,
+        "2029E": 40.205840287766705,
+        "2030E": 43.666867049820205
+      }
+    },
+    "ppe_and_rou_net": {
+      "label": "【资产负债表】固定资产与使用权资产净值（PP&E + ROU）",
+      "kind": "series",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": null,
+      "value": {
+        "2025A": 2.2475,
+        "2026E": 8.99,
+        "2027E": 16.2115115525625,
+        "2028E": 25.132074953149914,
+        "2029E": 34.68020857136945,
+        "2030E": 43.42563782935075
+      }
+    },
+    "convertible_notes_debt": {
+      "label": "【资产负债表】剩余可转债负债",
+      "kind": "series",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": null,
+      "value": {
+        "2025A": 29.63034,
+        "2026E": 109.742,
+        "2027E": 109.742,
+        "2028E": 109.742,
+        "2029E": 109.742,
+        "2030E": 109.742
+      }
+    },
+    "operating_liabilities": {
+      "label": "【资产负债表】经营性负债（递延收入 RPO / 应付算力 / 已起租租赁）",
+      "kind": "series",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": null,
+      "value": {
+        "2025A": 4.21122,
+        "2026E": 16.197,
+        "2027E": 28.598632232962657,
+        "2028E": 37.749555395060106,
+        "2029E": 45.512849671664306,
+        "2030E": 50.534174677675665
+      }
+    },
+    "working_capital_cash_change": {
+      "label": "【现金流量表】营运资本净现金流入/（流出）",
+      "kind": "series",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": null,
+      "value": {
+        "2025A": 0.98535,
+        "2026E": 2.95605,
+        "2027E": 1.3551347594626588,
+        "2028E": 0.3834981231943499,
+        "2029E": 0.8563765012405892,
+        "2030E": 1.5602982439578583
+      }
+    },
+    "operating_cash_flow": {
+      "label": "【现金流量表】经营活动现金流净额（CFO）",
+      "kind": "series",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": null,
+      "value": {
+        "2025A": -3.564596,
+        "2026E": 9.72212,
+        "2027E": 52.79942306219113,
+        "2028E": 74.52391475860368,
+        "2029E": 90.25782061803162,
+        "2030E": 93.36110317588684
+      }
+    },
+    "free_cash_flow": {
+      "label": "【现金流量表】自由现金流（FCF = CFO - CapEx）",
+      "kind": "series",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "primary",
+      "value": {
+        "2025A": -4.298196,
+        "2026E": 6.5126,
+        "2027E": 43.600111509628626,
+        "2028E": 62.036818816452524,
+        "2029E": 75.1806305101191,
+        "2030E": 76.98602803220426
+      }
+    },
+    "cash_and_st_investments": {
+      "label": "【资产负债表】期末现金及短期投资",
+      "kind": "series",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": null,
+      "value": {
+        "2025A": 39.12832,
+        "2026E": 244.552,
+        "2027E": 288.15211150962864,
+        "2028E": 350.18893032608116,
+        "2029E": 425.36956083620026,
+        "2030E": 502.35558886840454
+      }
+    },
+    "total_assets": {
+      "label": "【资产负债表】总资产",
+      "kind": "series",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": null,
+      "value": {
+        "2025A": 44.52232,
+        "2026E": 267.027,
+        "2027E": 328.89512053569115,
+        "2028E": 408.61992779163415,
+        "2029E": 500.25560969533643,
+        "2030E": 589.4480937475755
+      }
+    },
+    "total_liabilities": {
+      "label": "【资产负债表】总负债",
+      "kind": "series",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": null,
+      "value": {
+        "2025A": 33.84156,
+        "2026E": 125.939,
+        "2027E": 138.34063223296266,
+        "2028E": 147.49155539506012,
+        "2029E": 155.2548496716643,
+        "2030E": 160.27617467767567
+      }
+    },
+    "shareholders_equity": {
+      "label": "【资产负债表】股东权益",
+      "kind": "series",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": null,
+      "value": {
+        "2025A": 10.68076,
+        "2026E": 141.088,
+        "2027E": 190.55448830272846,
+        "2028E": 261.12837239657404,
+        "2029E": 345.0007600236721,
+        "2030E": 429.1719190698998
+      }
+    },
+    "ending_net_cash": {
+      "label": "【资产负债表】期末净现金（现金减可转债）",
+      "kind": "series",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": null,
+      "value": {
+        "2025A": 9.49798,
+        "2026E": 134.81,
+        "2027E": 178.41011150962862,
+        "2028E": 240.44693032608114,
+        "2029E": 315.62756083620025,
+        "2030E": 392.6135888684045
+      }
+    },
+    "implied_ev_to_revenue": {
+      "label": "现价 ($111.78) 隐含前瞻 EV / 营收倍数（对照 10x–15x 锚）",
+      "kind": "series",
+      "unit": "multiple",
+      "currency": null,
+      "scale": 1,
+      "chart_role": null,
+      "value": {
+        "2025A": 296.47835550708834,
+        "2026E": 25.412272115456517,
+        "2027E": 11.082513503045895,
+        "2028E": 8.164548024000906,
+        "2029E": 6.761969158065853,
+        "2030E": 6.226016894910701
+      }
+    },
+    "pv_fcf_cum": {
+      "label": "2027E–2030E 累计折现自由现金流（WACC 12%）",
+      "kind": "series",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden",
+      "value": {
+        "2025A": 0,
+        "2026E": 0,
+        "2027E": 38.928670990739846,
+        "2028E": 88.38404313395773,
+        "2029E": 141.89613094921881,
+        "2030E": 190.82214354826573
+      }
+    },
+    "dcf_full_share_price_series": {
+      "label": "完整三表 DCF 每股内在价值（2027–2030 FCF 折现 + 2030E 终值 + 净现金）",
+      "kind": "series",
+      "unit": "USD/share",
+      "currency": "USD",
+      "scale": 1,
+      "chart_role": null,
+      "value": {
+        "2025A": 10.085284656242987,
+        "2026E": 14.377913908467868,
+        "2027E": 49.95247558521085,
+        "2028E": 73.64161357700736,
+        "2029E": 89.83569328058537,
+        "2030E": 92.37062099004066
+      }
+    },
+    "c_end_2028e_s": {
+      "label": "2028E C 端同步项",
+      "kind": "scalar",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden",
+      "value": 21.1275016902
+    },
+    "b_coding_2028e_s": {
+      "label": "2028E B 端代码同步项",
+      "kind": "scalar",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden",
+      "value": 68.698811040192
+    },
+    "b_noncoding_2028e_s": {
+      "label": "2028E B 端非代码同步项",
+      "kind": "scalar",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden",
+      "value": 76.6682998316235
+    },
+    "rev_2028e_s": {
+      "label": "2028E 精确同步营收",
+      "kind": "scalar",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden",
+      "value": 166.4946125620155
+    },
+    "op_income_2028e_s": {
+      "label": "2028E 精确同步经营利润",
+      "kind": "scalar",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden",
+      "value": 63.17016633084214
+    },
+    "c_end_2030e_anchor": {
+      "label": "2030E C 端营收同步项",
+      "kind": "scalar",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden",
+      "value": 27.26799878143973
+    },
+    "b_coding_2030e_anchor": {
+      "label": "2030E B 端代码营收同步项",
+      "kind": "scalar",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden",
+      "value": 75.4370927017826
+    },
+    "b_noncoding_2030e_anchor": {
+      "label": "2030E B 端非代码营收同步项",
+      "kind": "scalar",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden",
+      "value": 115.6292437658787
+    },
+    "rev_2030e_anchor": {
+      "label": "2030E 精确同步营收（与三表 2030E 精确一致）",
+      "kind": "scalar",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden",
+      "value": 218.33433524910103
+    },
+    "compute_and_rd_2030e": {
+      "label": "2030E 总客户服务推理成本与前沿研发支出",
+      "kind": "scalar",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": null,
+      "value": 111.43343598442499
+    },
+    "op_income_2030e_anchor": {
+      "label": "2030E 核心经营利润（与三表 2030E 精确一致）",
+      "kind": "scalar",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": null,
+      "value": 75.44550305693532
+    },
+    "interim_fcf_pv_anchor": {
+      "label": "2027E–2030E 期间自由现金流折现（基于 2028E 与 2030E 三表同步）",
+      "kind": "scalar",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden",
+      "value": 181.1157049739453
+    },
+    "implied_share_price": {
+      "label": "可见基本盘每股内在价值（三表 DCF，对照 12/02 收盘 $111.78 / IPO $83）",
+      "kind": "scalar",
+      "unit": "USD/share",
+      "currency": "USD",
+      "scale": 1,
+      "chart_role": "valuation",
+      "value": 91.64447162411558
+    },
+    "implied_option_gap_per_share": {
+      "label": "现价 ($111.78) 相对可见基本盘的隐含期权溢价 /（折价）",
+      "kind": "scalar",
+      "unit": "USD/share",
+      "currency": "USD",
+      "scale": 1,
+      "chart_role": null,
+      "value": 20.135528375884412
+    },
+    "qual_unseen_incremental_tam": {
+      "label": "未见增量新市场期权（谁能靠 AI 挣到原本不存在的增量新钱？）",
+      "kind": "qualitative",
+      "unit": null,
+      "currency": null,
+      "scale": 1,
+      "chart_role": null,
+      "value": null
+    },
+    "qual_901b_commitment_floor": {
+      "label": "$900.9B 算力与数据中心承诺排期（未来 12 月 $70.7B / 2030 前 $451.6B）",
+      "kind": "qualitative",
+      "unit": null,
+      "currency": null,
+      "scale": 1,
+      "chart_role": null,
+      "value": null
+    },
+    "qual_short_term_burst_spillover": {
+      "label": "短期突发算力高价溢价（2026Q3 达 $5.0B）",
+      "kind": "qualitative",
+      "unit": null,
+      "currency": null,
+      "scale": 1,
+      "chart_role": null,
+      "value": null
+    }
+  },
+  "diagnostics": [],
+  "sensitivity": null,
+  "waterfall": {},
+  "schema_version": "studio-snapshot/1",
+  "snapshot_id": "dec2026_three_statement_v1",
+  "pinned_at": "2026-12-03T04:07:28.727362+00:00"
+}

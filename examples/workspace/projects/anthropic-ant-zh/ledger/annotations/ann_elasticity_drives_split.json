@@ -1,0 +1,13 @@
+{
+  "annotation_id": "ann_elasticity_drives_split",
+  "target_uri": "rs://anthropic-ant-zh/model/operating_cash_valuation#effective_api_price_cut",
+  "target_label": "前沿模型有效单价年降幅（价格弹性另一侧）",
+  "quote": "巨量增长来自于谁、付多少钱，是降本替代和增本扩张并存的价格弹性问题",
+  "body": "不能按渠道（AWS/Direct）或拍一个总增速来建模，也不能把 C 端细分价格弹性搞得太碎失真。必须抓住真正决定公司价值的几条主干：实质拆开个人付费、代码研发、非代码企业工作流和我们之前忽略的增量新市场，并用完整三表勾稽检验假设是不是真实反映了整家公司。",
+  "intent": "question",
+  "status": "active",
+  "addressed_by_thread": null,
+  "response_summary": null,
+  "created_at": "2026-12-03T03:34:00+00:00",
+  "updated_at": "2026-12-03T03:34:00+00:00"
+}

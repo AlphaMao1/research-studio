@@ -1,14 +1,15 @@
 {
   "scenario_id": "commitment_overhang",
-  "title": "Bear Case: Price Compression & $901B Commitment Overhang",
-  "summary": "Rival model parity pushes annual price cuts to 22% while enterprise usage growth slows to 48%, testing fixed R&D and cloud commitment deleveraging.",
+  "title": "Bear Case: Narrowing Lead + Low-Switching Churn + Price War",
+  "summary": "A frontier capability gap triggers effortless migration among high-paying coding/API users while routine non-coding tasks bleed to cheap/open models, driving 19%/yr price deflation; even throttling R&D growth to 14% cannot avoid severe cash erosion once the $451.6B commitment floor binds.",
   "overrides": {
-    "usage_growth_2027": 62.0,
-    "seat_growth_2027": 65.0,
-    "annual_price_cut": 20.0,
+    "c_end_sub_growth": 22.0,
+    "b_coding_density_growth": 48.0,
+    "b_noncoding_workflow_growth": 82.0,
+    "effective_api_price_cut": 19.0,
     "seat_compute_intensity": 1.35,
     "unit_inference_efficiency_gain": 16.0,
-    "rd_annual_growth_rate": 23.0,
+    "rd_annual_growth_rate": 14.0,
     "exit_nopat_multiple_2030": 18.0
   }
 }

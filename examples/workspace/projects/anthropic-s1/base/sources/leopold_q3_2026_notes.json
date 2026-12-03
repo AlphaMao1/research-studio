@@ -1,0 +1,21 @@
+{
+  "source_id": "leopold_q3_2026_notes",
+  "title": "Situational Awareness LP — Q3 2026 Investor Letter (Letter 5) & Personal Reading Notes",
+  "type": "note",
+  "url": null,
+  "library_sha256": null,
+  "library_path": null,
+  "published_at": "2026-11-30",
+  "anchors": [
+    {
+      "anchor_id": "sec2_rsi_and_internal_compute",
+      "label": "§2.3–§2.4 Internal 1/3 compute consumption, 45x code output & analyst skepticism",
+      "quote": "Leopold estimates Anthropic allocates ~1/3 of global Claude compute to internal R&D, cites 45x daily code output per engineer vs. 2024 (19:1 AI-to-human hours), and extrapolates 50%→95% R&D automation in 2027. Personal note: reserving 1/3 compute isn't an ROI proof—it's a survival option bet for a lab expected to keep sprinting; AI bubble skeptics never doubted code-line counts—they question sustained scaling on the real value curve."
+    },
+    {
+      "anchor_id": "sec3_trillion_math_and_elasticity",
+      "label": "§3.3–§3.4 Aggressive $600B–$780B 2027 ARR projection, whale math & price-elasticity critique",
+      "quote": "Leopold projects $600B–$780B year-end 2027 ARR (vs. Street $120B–$200B), assuming tens of thousands of enterprises paying $20M+/yr out of white-collar payroll. Core personal critique: revenue must be stripped down to real economic payers (C-end individuals vs. B-end enterprises), not just AWS cloud channels; for enterprises, cost substitution and competitive expansion coexist as a complex price-elasticity problem, while routine low-accountability white-collar jobs resist headcount cuts yet invite cheap-model pricing pressure."
+    }
+  ]
+}

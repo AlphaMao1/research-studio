@@ -1,0 +1,15 @@
+{
+  "scenario_id": "enterprise_breakthrough",
+  "title": "乐观情景：守住前沿代差 + 非代码红皇后扩张（对标华尔街 $150+ 多头）",
+  "summary": "Anthropic 守住模型领先半衰期，Claude Code 与 Cowork 在金融、法务、医药与大型工程组织触发红皇后军备竞赛，非代码用量弹性全面跑赢 12%/年价格通缩，推理效率与规模效应全面兑现 35%+ 经营利润率。",
+  "overrides": {
+    "c_end_sub_growth": 42.0,
+    "b_coding_density_growth": 75.0,
+    "b_noncoding_workflow_growth": 145.0,
+    "effective_api_price_cut": 12.0,
+    "seat_compute_intensity": 1.1,
+    "unit_inference_efficiency_gain": 26.0,
+    "rd_annual_growth_rate": 24.0,
+    "exit_nopat_multiple_2030": 26.0
+  }
+}

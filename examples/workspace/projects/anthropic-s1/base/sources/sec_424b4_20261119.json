@@ -9,34 +9,37 @@
   "anchors": [
     {
       "anchor_id": "quarterly_trajectory",
-      "label": "Unaudited Quarterly Operations: 2025Q1-2026Q3 Revenue & Q3 Short-Term Compute Spike (P.142, P.164)",
+      "label": "Q1 2025–Q3 2026 quarterly trajectory & Q3 $5.0B burst compute (P.142, P.164)",
       "pdf_page": {
         "printed": 164
       },
-      "quote": "Quarterly revenue scaled from $376M (Q1 2025), $787M (Q2 2025), $1,382M (Q3 2025), and $2,040M (Q4 2025) to $4,731M (Q1 2026), $11,555M (Q2 2026), and $16,956M (Q3 2026; 9M 2026 total $33,242M, +1,206% YoY). GAAP operating income swung from +$974M in Q2 2026 to -$567M in Q3 2026 primarily due to $5.0 billion spent on short-term burst compute commitments (pushing total Q3 compute to $9,863M / 58.2% of revenue) plus $2,086M in non-cash donation matching."
+      "quote": "Quarterly revenue surged from $376M (Q1'25), $787M (Q2'25), $1,382M (Q3'25), and $2,040M (Q4'25) to $4,731M (Q1'26), $11,555M (Q2'26), and $16,956M (Q3'26) — $33,242M for 9M 2026 (+1,206% YoY). GAAP operating income swung from +$974M in Q2 to -$567M in Q3, driven by $5.0B in expensive short-term burst compute (natural compute expense $9,863M in Q3, 58.2% of revenue) and a $2,086M non-cash employee donation match."
     },
     {
-      "anchor_id": "rev_disagg_and_rpo",
-      "label": "9M & Implied Q3 Consumption vs. Subscription Disaggregation, Oct ARR & RPO",
-      "quote": "For 9M 2026, consumption-based revenue was $26,306M and subscription-based revenue was $6,936M ($33,242M total; subtracting H1's $13,064M consumption and $3,222M subscription implies Q3 consumption of $13,242M and Q3 subscription of $3,714M). Remaining performance obligations (RPO) reached $13.8B at September 30, 2026, and October 31, 2026 annualized run-rate revenue reached ~$81B (>11,900 customers >$100K TTM; ~250 customers >$10M TTM; >$6.6M TTM revenue per employee)."
+      "anchor_id": "rev_disagg_and_customers",
+      "label": "Usage vs. subscription split, cloud marketplace share, customer pyramid & Oct $81B ARR",
+      "quote": "9M 2026 revenue split $26,306M usage-based (79.1%) and $6,936M subscriptions (20.9%); implied Q3 usage $13,242M and Q3 subscriptions $3,714M (exceeding all of H1's $3,222M). 44%–48% of revenue is recognized gross via cloud marketplaces (AWS Bedrock / GCP Vertex / Azure). As of Sep 30, RPO reached $13.8B; Oct 31 ARR hit ~$81B. Over 11,900 TTM >$100K customers (74%–76% of revenue), >1,900 >$1M, ~250 >$10M; Top 5 customers represent ~25% of revenue; enterprise NRR ~900%."
     },
     {
       "anchor_id": "note8_functional_9m",
-      "label": "Note 8 Supplemental Functional Operating Expenses — 85.5% Serving Gross Margin",
-      "quote": "Grouped by function for 9M 2026 ($34,502M total OpEx, -$1,260M GAAP operating loss): Cost of revenue was $4,812M (predominantly customer-serving compute: $2,380M H1 + $2,432M Q3, implying 85.52% 9M and 85.66% Q3 customer-serving gross margin), Research & Development $19,240M ($9,741M H1 + $9,499M Q3), Sales & Marketing $6,619M, and General & Administrative $3,831M. Non-GAAP Adjusted Operating Income reached +$4.1B for 9M 2026 (+$2,463M / 14.5% margin in Q3)."
+      "label": "Note 8 functional expenses — 85.7% customer-serving GM & $19.24B 9M R&D",
+      "quote": "9M 2026 total functional expenses $34,502M (GAAP operating loss -$1,260M): Cost of Revenue $4,812M (H1 $2,380M + Q3 $2,432M, implying 85.52% 9M / 85.66% Q3 serving gross margin), R&D $19,240M (H1 $9,741M + Q3 $9,499M), S&M $6,619M (including cloud marketplace revenue share), G&A $3,831M. 9M SBC was $3.3B; Non-GAAP Adjusted Operating Income reached +$4.1B for 9M (+$2,463M in Q3, 14.5% margin)."
     },
     {
-      "anchor_id": "cash_bridge_and_pro_forma",
-      "label": "9M Operating Cash Flow (+$6.57B) & Pro Forma As Adjusted Cash ($232.35B, P.20, P.131)",
+      "anchor_id": "three_statement_pro_forma_bs",
+      "label": "9M operating cash flow (+$6.57B) & Sep 30 pro forma balance sheet (P.20, P.131)",
       "pdf_page": {
         "printed": 131
       },
-      "quote": "9M 2026 GAAP net loss of -$104,039M included -$94,324M change in fair value of convertible notes/SAFEs and -$10,277M other financial instruments; net cash provided by operating activities was +$6,569M. On a pro forma as adjusted basis at September 30, 2026 (reflecting $104.8B net proceeds from primary Class A IPO and $26.0B Class N private placement at $83.00/sh, net of RSU tax withholding), cash and short-term investments totaled $232,351M against $109,742M convertible notes payable ($122,609M pro forma net cash), across 13,219,642,276 total issued Class A/N/T/F shares (12,372,801,316 shares outstanding)."
+      "quote": "9M 2026 GAAP net loss of -$104,039M includes -$94,324M convertible note/SAFE fair-value markups and -$10,277M other instrument revaluations, while operating cash flow was +$6,569M. Sep 30 actual total assets $154,320M (cash & ST investments $131,845M, non-cash assets $22,475M), total liabilities $146,683M ($130,502M convertible notes + $16,181M operating liabilities incl. ~$2.0B deferred revenue), preferred stock $157,510M, deficit -$149,873M. Pro forma as adjusted for preferred conversion, $81.34B base IPO, and $26.0B Class N placement (net of RSU tax withholding): cash $232,351M, total assets $254,826M, remaining convertible notes $109,742M, operating liabilities $16,197M, stockholders' equity +$128,887M (13,219,642,276 basic shares pre-greenshoe)."
     },
     {
       "anchor_id": "commitments_901b",
-      "label": "Aggregate Compute & Infrastructure Commitments ($900.9B Total; $451.6B Through 2030)",
-      "quote": "As of and subsequent to September 30, 2026, aggregate committed spend across purchase commitments and commenced/uncommenced leases reached approximately $900.9 billion (up from $265.6B at June 30, 2026), substantially all related to compute and infrastructure: ~$70.7 billion due in the 12 months following September 30, 2026, ~$451.6 billion expected before December 31, 2030, and ~$449.3 billion across 2031-2045."
+      "label": "$900.9B multi-year compute & infrastructure commitments ($70.7B NTM, $451.6B pre-2031, P.140)",
+      "pdf_page": {
+        "printed": 140
+      },
+      "quote": "As of Sep 30, 2026 and subsequent events, purchase commitments plus commenced/uncommenced data-center and equipment leases jumped to ~$900.9B (up from $265.6B at Jun 30), almost entirely compute and infrastructure: ~$70.7B due within 12 months, ~$451.6B due before Dec 31, 2030, and ~$449.3B in 2031–2045, with zero cross-provider netting across AWS, Google, and Broadcom."
     }
   ]
 }

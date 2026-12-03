@@ -1,0 +1,504 @@
+{
+  "run_id": "55195211-bb6e-455a-8252-d4f140572618",
+  "project_id": "prj_anthropic_s1",
+  "model_id": "human_option_pricing",
+  "scenario_id": "base",
+  "timestamp": "2026-12-03T06:55:16.770740+00:00",
+  "calendar": {},
+  "narrative": {
+    "title": "My Option Pricing: Strong Lead 10% / Base 70% / Lose Lead 20% + Incremental TAM 50%",
+    "summary": "Reflects my real odds on low switching costs and frontier rivalry (10% Bull / 70% Base / 20% Bear) plus 50% hit odds on a $125B 2030E pure incremental market, yielding $97.21/share fair value—clearly below Dec 2's $111.78 close."
+  },
+  "input_hashes": {
+    "models/human_option_pricing/model.json": "569806ffde8b254f4ee1caa6e8c656a3e6932b54c8874499782e1f91899d3dfc",
+    "research/tables/regime_valuation_anchors.csv": "889c8594caf4d368ad968fbf805b897799b956d6b50042e79a43b4511fbee5fc",
+    "models/human_option_pricing/scenarios/base.json": "2e21ccdf4238e9dd177a1b419f10bc50abf41683551be0af5d11bd04f955cc79"
+  },
+  "data_versions": {
+    "research/tables/regime_valuation_anchors.csv": "model1_bridge_20261203"
+  },
+  "assumptions": {
+    "p_frontier_lead_bull": 10,
+    "p_lead_loss_bear": 20,
+    "p_unseen_tam_hit": 50,
+    "unseen_tam_2030_rev_b": 125
+  },
+  "assumption_specs": {
+    "p_frontier_lead_bull": {
+      "id": "p_frontier_lead_bull",
+      "label": "[Option 1 · Strong Lead] Odds of Widening Frontier Gap & Non-Coding Breakout",
+      "default_value": 10.0,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "judgment",
+      "rationale": "Human analyst odds: 10%. With OpenAI and Google chasing closely in a low-switching-cost market, sustaining a decisive lead that scales 2030E revenue to $340B is a low-probability bull tail.",
+      "falsifier": "Three consecutive quarters beating all peers on complex non-coding benchmarks and net enterprise retention would warrant raising to 25%–35%.",
+      "range_hint": {
+        "min": 0.0,
+        "max": 50.0,
+        "step": 5.0
+      },
+      "belief_refs": [
+        "b_val_switching_cost_v2",
+        "b_human_option_pricing_decision"
+      ],
+      "mechanism": "Weights Model 1's floor-adjusted Bull regime anchor ($183.26/share)."
+    },
+    "p_lead_loss_bear": {
+      "id": "p_lead_loss_bear",
+      "label": "[Option 1 · Lose Lead] Odds of Capability Gap, Churn & Hitting $451.6B Floor",
+      "default_value": 20.0,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "judgment",
+      "rationale": "Human analyst odds: 20%. High-paying users can switch from Codex to Antigravity effortlessly; if leadership slips into the irrevocable commitment wall, valuation drops to $12.30/share. Remaining 70% automatically allocates to Moderate Base ($86.64/share).",
+      "falsifier": "If the Jan 2027 pretraining restart trails rivals or Top-5 accounts begin migrating, lift Bear odds immediately to 35%+.",
+      "range_hint": {
+        "min": 5.0,
+        "max": 45.0,
+        "step": 5.0
+      },
+      "belief_refs": [
+        "b_val_switching_cost_v2",
+        "b_commitment_wall_and_friction",
+        "b_human_option_pricing_decision"
+      ],
+      "mechanism": "Weights Bear anchor ($12.30/share) and caps Option 2 capture via conditional survival factor (1 - Bear odds)."
+    },
+    "p_unseen_tam_hit": {
+      "id": "p_unseen_tam_hit",
+      "label": "[Option 2 · Pure Incremental TAM] Odds an AI-Native Net-New-Money Market Emerges by 2030",
+      "default_value": 50.0,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "judgment",
+      "rationale": "Human analyst odds: 50%. Even though specific categories cannot be itemized today (like Uber/TikTok in 2007), frontier AI has even odds of spawning a net-new value-creating market by 2030 where downstream participants earn genuinely new money.",
+      "falsifier": "If top AI spend over the next 6–8 quarters stays confined to coding efficiency and support substitution, cut odds to 20%–30%.",
+      "range_hint": {
+        "min": 10.0,
+        "max": 85.0,
+        "step": 5.0
+      },
+      "belief_refs": [
+        "b_incremental_market_option",
+        "b_human_option_pricing_decision"
+      ],
+      "mechanism": "Multiplies by conditional lead survival (1 - p_lead_loss_bear) to derive effective incremental TAM capture odds."
+    },
+    "unseen_tam_2030_rev_b": {
+      "id": "unseen_tam_2030_rev_b",
+      "label": "[Option 2 · Benchmark Scale] Anthropic 2030E Incremental Revenue Pool if Hit ($B)",
+      "default_value": 125.0,
+      "currency": "USD",
+      "scale": 1000000000,
+      "stance_kind": "working_assumption",
+      "rationale": "Midpoint of the $100B–$150B historical platform-scale benchmark (adding half another Base Anthropic on top of 2030E $218B); each $100B discounts to $31.55/share at 35% steady margin × 24x NOPAT.",
+      "range_hint": {
+        "min": 50.0,
+        "max": 250.0,
+        "step": 5.0
+      },
+      "source_refs": [
+        "ipo_roadshow_vtt#long_term_target"
+      ],
+      "belief_refs": [
+        "b_incremental_market_option"
+      ],
+      "mechanism": "Replaces blind gut guesses with a historically anchored, slider-testable benchmark scale."
+    }
+  },
+  "overrides": {},
+  "scenario_overrides": {},
+  "formulas": {
+    "p_moderate_base": {
+      "id": "p_moderate_base",
+      "label": "Moderate Base Regime Odds (1 - Bull - Bear)",
+      "kind": "scalar",
+      "expression": "1 - p_frontier_lead_bull - p_lead_loss_bear",
+      "unit": "%",
+      "scale": 1
+    },
+    "bull_regime_anchor": {
+      "id": "bull_regime_anchor",
+      "label": "Bull Regime Anchor (Model 1 Floor-Adjusted)",
+      "kind": "scalar",
+      "expression": "bull_v2_price",
+      "unit": "USD/share",
+      "scale": 1,
+      "chart_role": "hidden"
+    },
+    "base_regime_anchor": {
+      "id": "base_regime_anchor",
+      "label": "Base Regime Anchor (Model 1 Floor-Adjusted)",
+      "kind": "scalar",
+      "expression": "base_v2_price",
+      "unit": "USD/share",
+      "scale": 1,
+      "chart_role": "hidden"
+    },
+    "bear_regime_anchor": {
+      "id": "bear_regime_anchor",
+      "label": "Bear Regime Anchor (Model 1 Commitment Cliff)",
+      "kind": "scalar",
+      "expression": "bear_v2_price",
+      "unit": "USD/share",
+      "scale": 1,
+      "chart_role": "hidden"
+    },
+    "market_spot_price": {
+      "id": "market_spot_price",
+      "label": "Current Market Reference Price (Dec 2 Close)",
+      "kind": "scalar",
+      "expression": "spot_price_dec02",
+      "unit": "USD/share",
+      "scale": 1
+    },
+    "visible_core_expected_v1": {
+      "id": "visible_core_expected_v1",
+      "label": "Visible Core EV (v1 Unconstrained Reference)",
+      "kind": "scalar",
+      "expression": "p_frontier_lead_bull * bull_v1_price + p_moderate_base * base_v1_price + p_lead_loss_bear * bear_v1_price",
+      "unit": "USD/share",
+      "scale": 1,
+      "chart_role": "hidden"
+    },
+    "visible_core_expected_value": {
+      "id": "visible_core_expected_value",
+      "label": "① Visible Core Expected Value (w/ $451.6B Commitment Floor)",
+      "kind": "scalar",
+      "expression": "p_frontier_lead_bull * bull_v2_price + p_moderate_base * base_v2_price + p_lead_loss_bear * bear_v2_price",
+      "unit": "USD/share",
+      "scale": 1,
+      "chart_role": "primary",
+      "belief_refs": [
+        "b_val_switching_cost_v2",
+        "b_commitment_wall_and_friction"
+      ],
+      "mechanism": "Probability-weighted average of Model 1's floor-adjusted regime anchors ($183.26 / $86.64 / $12.30)."
+    },
+    "commitment_wall_expected_drag": {
+      "id": "commitment_wall_expected_drag",
+      "label": "Expected Value Drag From $451.6B Commitment Floor",
+      "kind": "scalar",
+      "expression": "visible_core_expected_value - visible_core_expected_v1",
+      "unit": "USD/share",
+      "scale": 1,
+      "belief_refs": [
+        "b_commitment_wall_and_friction"
+      ],
+      "mechanism": "Quantifies expected per-share value destroyed by the irrevocable compute floor at 20% lead-loss odds (-$7.78/share)."
+    },
+    "effective_unseen_tam_prob": {
+      "id": "effective_unseen_tam_prob",
+      "label": "Effective Incremental Market Capture Odds (Hit × Keep Lead)",
+      "kind": "scalar",
+      "expression": "p_unseen_tam_hit * (1 - p_lead_loss_bear)",
+      "unit": "%",
+      "scale": 1,
+      "mechanism": "Enforces logical consistency: if Anthropic loses its lead (20% Bear), it cannot capture a newly emerging AI-native market."
+    },
+    "unseen_tam_option_value": {
+      "id": "unseen_tam_option_value",
+      "label": "② AI Pure Incremental Market Option Value",
+      "kind": "scalar",
+      "expression": "effective_unseen_tam_prob * (unseen_tam_2030_rev_b / tam_unit_scale) * tam_pv_per_100b",
+      "unit": "USD/share",
+      "scale": 1,
+      "chart_role": "primary",
+      "belief_refs": [
+        "b_incremental_market_option"
+      ],
+      "mechanism": "Prices the un-modelable incremental TAM transparently outside Model 1's 3-statement tables."
+    },
+    "total_option_adjusted_fair_value": {
+      "id": "total_option_adjusted_fair_value",
+      "label": "Option-Adjusted Fair Value / Share (Direct Buy/Hold Decision Line)",
+      "kind": "scalar",
+      "expression": "visible_core_expected_value + unseen_tam_option_value",
+      "unit": "USD/share",
+      "scale": 1,
+      "chart_role": "valuation",
+      "belief_refs": [
+        "b_human_option_pricing_decision"
+      ],
+      "mechanism": "Already incorporates the 20% left-tail cliff and $451.6B compute floor—no redundant safety margin layered on top; positive EV below this line, negative EV above."
+    },
+    "price_vs_fair_value_gap": {
+      "id": "price_vs_fair_value_gap",
+      "label": "Spot Premium / (Discount) vs. Option-Adjusted Fair Value",
+      "kind": "scalar",
+      "expression": "spot_price_dec02 - total_option_adjusted_fair_value",
+      "unit": "USD/share",
+      "scale": 1,
+      "belief_refs": [
+        "b_human_option_pricing_decision"
+      ]
+    },
+    "expected_return_vs_spot": {
+      "id": "expected_return_vs_spot",
+      "label": "Expected Return vs. Dec 2 Close ($111.78)",
+      "kind": "scalar",
+      "expression": "(total_option_adjusted_fair_value - spot_price_dec02) / spot_price_dec02",
+      "unit": "%",
+      "scale": 1,
+      "belief_refs": [
+        "b_human_option_pricing_decision"
+      ]
+    },
+    "implied_market_unseen_rev_2030e": {
+      "id": "implied_market_unseen_rev_2030e",
+      "label": "[Reverse Bar] 2030E Pure Incremental Revenue Required to Break Even at $111.78 ($B)",
+      "kind": "scalar",
+      "expression": "max(tam_unit_scale * 0, (spot_price_dec02 - visible_core_expected_value) / (effective_unseen_tam_prob * tam_pv_per_100b) * tam_unit_scale)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "belief_refs": [
+        "b_incremental_market_option",
+        "b_human_option_pricing_decision"
+      ],
+      "mechanism": "Turns gut guessing into an objective exam: how many $B of unseen 2030E revenue the market price forces you to underwrite."
+    },
+    "implied_market_unseen_hit_prob": {
+      "id": "implied_market_unseen_hit_prob",
+      "label": "[Reverse Bar] Market-Implied Incremental Hit Odds at $125B Scale",
+      "kind": "scalar",
+      "expression": "(spot_price_dec02 - visible_core_expected_value) / ((1 - p_lead_loss_bear) * (unseen_tam_2030_rev_b / tam_unit_scale) * tam_pv_per_100b)",
+      "unit": "%",
+      "scale": 1,
+      "belief_refs": [
+        "b_incremental_market_option"
+      ]
+    },
+    "qual_option1_formation": {
+      "id": "qual_option1_formation",
+      "label": "Option 1 Formation: 3-Statement Diff Cliff ($183 / $87 / $12) × Low Switching Costs",
+      "kind": "qualitative",
+      "affects": [
+        "p_frontier_lead_bull",
+        "p_lead_loss_bear",
+        "visible_core_expected_value"
+      ],
+      "mechanism": "Regime Cliff Test: effortless user switching (Codex → Antigravity) colliding with $451.6B fixed floors splits outcomes into an extreme $183/$87/$12 cliff—impossible to model as a linear slider, requiring independent regime odds.",
+      "open_question": "After Jan 2027 pretraining resumes, which leading indicators let us update 10%/70%/20% two quarters ahead of earnings?",
+      "belief_refs": [
+        "b_val_switching_cost_v2",
+        "b_commitment_wall_and_friction"
+      ]
+    },
+    "qual_option2_formation": {
+      "id": "qual_option2_formation",
+      "label": "Option 2 Formation: Spot-Core Gap Test + Anti-Fake-Precision Rule",
+      "kind": "qualitative",
+      "affects": [
+        "p_unseen_tam_hit",
+        "unseen_tam_2030_rev_b",
+        "unseen_tam_option_value"
+      ],
+      "mechanism": "Gap & Anti-Fake-Precision Test: excludes toys and disguised substitution; true incremental markets require net-new money. Because reliable sub-lines don't exist yet, we keep Model 1 clean and price probability × benchmark scale + reverse bar here.",
+      "open_question": "If net-new-money AI categories emerge first, will they come from pharma/materials supply, long-tail monetization, or a new interface?",
+      "belief_refs": [
+        "b_incremental_market_option"
+      ]
+    }
+  },
+  "views": [
+    {
+      "id": "option_value_bridge",
+      "title": "Human Option-Adjusted Fair Value Stack (Core EV + Incremental Option = $97.21 vs. $111.78 Spot)",
+      "chart_type": "bar",
+      "outputs": [
+        "visible_core_expected_value",
+        "unseen_tam_option_value",
+        "total_option_adjusted_fair_value",
+        "market_spot_price"
+      ]
+    },
+    {
+      "id": "option_pricing_heatmap_2d",
+      "title": "Option-Adjusted Fair Value Sensitivity (Incremental Hit Odds × Lead-Loss Risk)",
+      "chart_type": "sensitivity_heatmap",
+      "node_id": "total_option_adjusted_fair_value",
+      "x": {
+        "assumption_id": "p_unseen_tam_hit",
+        "values": [
+          20.0,
+          35.0,
+          50.0,
+          65.0,
+          80.0
+        ]
+      },
+      "y": {
+        "assumption_id": "p_lead_loss_bear",
+        "values": [
+          10.0,
+          15.0,
+          20.0,
+          25.0,
+          30.0
+        ]
+      }
+    }
+  ],
+  "outputs": {
+    "p_moderate_base": {
+      "label": "Moderate Base Regime Odds (1 - Bull - Bear)",
+      "kind": "scalar",
+      "unit": "%",
+      "currency": null,
+      "scale": 1,
+      "chart_role": null,
+      "value": 70
+    },
+    "bull_regime_anchor": {
+      "label": "Bull Regime Anchor (Model 1 Floor-Adjusted)",
+      "kind": "scalar",
+      "unit": "USD/share",
+      "currency": "USD",
+      "scale": 1,
+      "chart_role": "hidden",
+      "value": 183.26
+    },
+    "base_regime_anchor": {
+      "label": "Base Regime Anchor (Model 1 Floor-Adjusted)",
+      "kind": "scalar",
+      "unit": "USD/share",
+      "currency": "USD",
+      "scale": 1,
+      "chart_role": "hidden",
+      "value": 86.64
+    },
+    "bear_regime_anchor": {
+      "label": "Bear Regime Anchor (Model 1 Commitment Cliff)",
+      "kind": "scalar",
+      "unit": "USD/share",
+      "currency": "USD",
+      "scale": 1,
+      "chart_role": "hidden",
+      "value": 12.3
+    },
+    "market_spot_price": {
+      "label": "Current Market Reference Price (Dec 2 Close)",
+      "kind": "scalar",
+      "unit": "USD/share",
+      "currency": "USD",
+      "scale": 1,
+      "chart_role": null,
+      "value": 111.78
+    },
+    "visible_core_expected_v1": {
+      "label": "Visible Core EV (v1 Unconstrained Reference)",
+      "kind": "scalar",
+      "unit": "USD/share",
+      "currency": "USD",
+      "scale": 1,
+      "chart_role": "hidden",
+      "value": 89.21
+    },
+    "visible_core_expected_value": {
+      "label": "① Visible Core Expected Value (w/ $451.6B Commitment Floor)",
+      "kind": "scalar",
+      "unit": "USD/share",
+      "currency": "USD",
+      "scale": 1,
+      "chart_role": "primary",
+      "value": 81.434
+    },
+    "commitment_wall_expected_drag": {
+      "label": "Expected Value Drag From $451.6B Commitment Floor",
+      "kind": "scalar",
+      "unit": "USD/share",
+      "currency": "USD",
+      "scale": 1,
+      "chart_role": null,
+      "value": -7.776
+    },
+    "effective_unseen_tam_prob": {
+      "label": "Effective Incremental Market Capture Odds (Hit × Keep Lead)",
+      "kind": "scalar",
+      "unit": "%",
+      "currency": null,
+      "scale": 1,
+      "chart_role": null,
+      "value": 40
+    },
+    "unseen_tam_option_value": {
+      "label": "② AI Pure Incremental Market Option Value",
+      "kind": "scalar",
+      "unit": "USD/share",
+      "currency": "USD",
+      "scale": 1,
+      "chart_role": "primary",
+      "value": 15.775
+    },
+    "total_option_adjusted_fair_value": {
+      "label": "Option-Adjusted Fair Value / Share (Direct Buy/Hold Decision Line)",
+      "kind": "scalar",
+      "unit": "USD/share",
+      "currency": "USD",
+      "scale": 1,
+      "chart_role": "valuation",
+      "value": 97.209
+    },
+    "price_vs_fair_value_gap": {
+      "label": "Spot Premium / (Discount) vs. Option-Adjusted Fair Value",
+      "kind": "scalar",
+      "unit": "USD/share",
+      "currency": "USD",
+      "scale": 1,
+      "chart_role": null,
+      "value": 14.571
+    },
+    "expected_return_vs_spot": {
+      "label": "Expected Return vs. Dec 2 Close ($111.78)",
+      "kind": "scalar",
+      "unit": "%",
+      "currency": null,
+      "scale": 1,
+      "chart_role": null,
+      "value": -13.035426731078905
+    },
+    "implied_market_unseen_rev_2030e": {
+      "label": "[Reverse Bar] 2030E Pure Incremental Revenue Required to Break Even at $111.78 ($B)",
+      "kind": "scalar",
+      "unit": "currency",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": null,
+      "value": 240.45958795562598
+    },
+    "implied_market_unseen_hit_prob": {
+      "label": "[Reverse Bar] Market-Implied Incremental Hit Odds at $125B Scale",
+      "kind": "scalar",
+      "unit": "%",
+      "currency": null,
+      "scale": 1,
+      "chart_role": null,
+      "value": 96.18383518225039
+    },
+    "qual_option1_formation": {
+      "label": "Option 1 Formation: 3-Statement Diff Cliff ($183 / $87 / $12) × Low Switching Costs",
+      "kind": "qualitative",
+      "unit": null,
+      "currency": null,
+      "scale": 1,
+      "chart_role": null,
+      "value": null
+    },
+    "qual_option2_formation": {
+      "label": "Option 2 Formation: Spot-Core Gap Test + Anti-Fake-Precision Rule",
+      "kind": "qualitative",
+      "unit": null,
+      "currency": null,
+      "scale": 1,
+      "chart_role": null,
+      "value": null
+    }
+  },
+  "diagnostics": [],
+  "sensitivity": null,
+  "waterfall": {},
+  "schema_version": "studio-snapshot/1",
+  "snapshot_id": "user_option_decision_v1",
+  "pinned_at": "2026-12-03T06:55:16.779324+00:00"
+}

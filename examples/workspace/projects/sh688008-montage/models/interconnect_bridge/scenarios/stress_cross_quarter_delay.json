@@ -1,9 +1,0 @@
-{
-  "scenario_id": "stress_cross_quarter_delay",
-  "title": "压力测试：年末海外客户签收跨季顺延 8%",
-  "summary": "检验管理层访谈中的关键分歧：若年末 8% 订单因海外仓配签收节点顺延至次年 Q1，对当年表观利润冲击可控，不改中长期价值。",
-  "overrides": {
-    "q4_signoff_slip_pct": 8.0,
-    "target_pe_2026": 32.0
-  }
-}

@@ -1,0 +1,31 @@
+{
+  "source_id": "post_ipo_market_20261202",
+  "title": "NASDAQ: ANT Market Activity Through Dec 2, 2026 — Greenshoe, MSCI Inclusion & Product/R&D Updates",
+  "type": "report",
+  "url": "https://www.nasdaq.com/market-activity/stocks/ant",
+  "library_sha256": null,
+  "library_path": null,
+  "published_at": "2026-12-02",
+  "anchors": [
+    {
+      "anchor_id": "price_and_msci_20261202",
+      "label": "Post-IPO V-shaped rally ($83 IPO → $75.61 intraday break → $111.78 Dec 2 close) & MSCI inclusion",
+      "quote": "ANT debuted on Nov 19 at $83.00 (Day 1 close $97.17), broke issue to $75.61 intraday on Nov 24 (close $81.91), and closed $82.79 on Nov 25. Post-Thanksgiving MSCI Global Standard Index fast-track inclusion (effective close Nov 30) sparked a sharp rally: Nov 27 close $91.88 (+11.0%), Nov 30 close $106.45 (+15.9%, 378.7M volume), Dec 1 close $110.76, and Dec 2 close $111.78 (+34.7% vs. IPO, +35.0% vs. Nov 25). Nasdaq-100 inclusion is projected for Dec 21."
+    },
+    {
+      "anchor_id": "greenshoe_exercised",
+      "label": "Full 147M-share greenshoe exercised (+$12.20B proceeds; basic issued shares 13.367B)",
+      "quote": "On Nov 20, underwriters fully exercised the 147,000,000 Class A share overallotment option at $83.00, adding ~$12.20B and bringing combined IPO + $26.0B Class N placement gross proceeds to ~$119.5B. Post-greenshoe basic issued shares rise from 13.220B to ~13.367B (~15.5B fully diluted incl. RSUs/options/converts), lifting pro forma cash to ~$244.55B and net cash (less $109.74B converts) to ~$134.81B ($10.09/sh basic)."
+    },
+    {
+      "anchor_id": "pricing_and_tiers_2026",
+      "label": "Claude 5.5 API rates & subscription/enterprise billing (Enterprise $20 seat + metered API)",
+      "quote": "Claude Opus 5.5 launched Sep 22, 2026 at $4/$20 per MTok (~20% cut vs. Opus 5; $0.20/MTok prompt cache reads; ~40% lower customer cost on typical tasks); Sonnet 5.5 $2/$10, Haiku 5.5 $0.10/$0.50, Fable 5.2 $8/$40. Tiers: Pro $20/mo, Max $100/mo, Ultra $200/mo; Team Standard $20–$25 / Premium $100–$125; Enterprise charges only a $20/seat/mo platform fee with all actual token consumption metered at standard API rates."
+    },
+    {
+      "anchor_id": "pretraining_pause_and_form4",
+      "label": "Late-Nov updates: Dario delays next frontier pretraining 6 weeks & CFO Form 4 sale",
+      "quote": "On Nov 30 / Dec 1, CEO Dario Amodei published 'We Must Pace the Frontier, Part 2', delaying the next frontier pretraining run by at least 6 weeks (from Nov to Jan 2027), pulling >100 researchers into weight security and alignment, and disclosing a Claude-discovered post-quantum crypto vulnerability. Separately, a Nov 27 Form 4 showed CFO Krishna Rao exercised and sold 830,000 Class A shares (>$75M)."
+    }
+  ]
+}

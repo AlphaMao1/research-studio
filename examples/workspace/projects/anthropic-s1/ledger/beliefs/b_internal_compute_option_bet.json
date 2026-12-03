@@ -1,0 +1,25 @@
+{
+  "belief_id": "b_internal_compute_option_bet",
+  "title": "1/3 Internal Compute Spend Is a Survival Option Bet, Not ROI Math; 45x Code ≠ Value Scaling",
+  "kind": "my_call",
+  "statement": "Leopold's leap—that reserving 1/3 of global compute for internal R&D proves Recursive Self-Improvement beats selling compute externally—has no logical necessity. Any lab priced for hyper-evolution has to spend internally just to survive; it doesn't even run a near-term ROI calculation. Similarly, 45x daily code output per engineer is an activity metric. AI bubble skeptics never disputed code-line counts—they question how hard it is to sustain scaling along the actual economic value curve.",
+  "reasoning": "Because low-switching-cost power users defect the moment a lab falls behind, heavy internal R&D compute ($19.24B in 9M 2026) is an unavoidable fixed toll. Dario's late-Nov 6-week pretraining pause makes empirical cadence verification even more critical than linear RSI extrapolation.",
+  "falsifier": "The next frontier model (restarting Jan 2027) re-opens a wide commercial gap on non-coding real-world deliverables without diminishing pricing power per training dollar.",
+  "conviction": "high",
+  "evidence_status": "partial",
+  "source_refs": [
+    "leopold_q3_2026_notes#sec2_rsi_and_internal_compute",
+    "post_ipo_market_20261202#pretraining_pause_and_form4",
+    "sec_424b4_20261119#note8_functional_9m"
+  ],
+  "linked_targets": [
+    "rs://anthropic-s1/doc/ant_fundamental_thesis",
+    "rs://anthropic-s1/model/operating_cash_valuation#rd_annual_growth_rate",
+    "rs://anthropic-s1/model/operating_cash_valuation#rd_expense"
+  ],
+  "supersedes": null,
+  "revision_note": null,
+  "origin_thread_id": null,
+  "created_at": "2026-11-30T03:33:00+00:00",
+  "updated_at": "2026-12-03T03:27:00+00:00"
+}

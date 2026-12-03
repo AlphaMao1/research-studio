@@ -1,0 +1,26 @@
+{
+  "belief_id": "b_human_option_pricing_decision",
+  "title": "最终期权定价与投资决策：本人定价公允值 $97.21，高于此价不追高，低于 $97 进入正期望买点",
+  "kind": "my_call",
+  "statement": "核心期权的定价权必须由人来拍板：对“Anthropic 保持领先”我给 强领先 10% / 温和 70% / 不再领先 20%（含 $451.6B 合约底线后可见盘期望值 $81.43/股），对“AI 创造纯增量新市场”我给 50% 成功概率（条件于仍在领先梯队 80% × $125B 2030E 标尺，期权价值 +$15.78/股）。两项相加，我自己的综合公允价值是 $97.21/股——既然 20% 断档左尾和算力承诺墙都已充分折价计入，就没有必要再画蛇添足扣一层“安全边际”，$97.21 本身就是清晰的买卖分界线。当前 12 月 2 日 $111.78 现价高出公允值 +$14.57（期望回报 -13.0%，隐含要求 $240.5B 纯增量营收或 96% 成功率），结论是当下观望不追高，等回落至 $97 以下（正期望区间）或等 Q4/Q1 非代码破圈与下代模型代差确认后再上调概率。",
+  "reasoning": "将“严谨闭环的三表基本盘（Model 1）”与“人类自主期权定价层（Model 2）”分离后，决策完全由本人的概率赋值导出，避免了 AI 越界替人决策，也杜绝了重复扣减安全边际的逻辑冗余。",
+  "falsifier": "若 2026Q4/2027Q1 财报验证非代码大客户放量带动 2027E 营收预期上修至 $140B+ 且下代模型拉开明显代差（促使强领先概率由 10% 升至 25%+、断档降至 10%），则公允价值上移至 $125+，观望结论失效需转向右侧配置。",
+  "conviction": "high",
+  "evidence_status": "verified",
+  "source_refs": [
+    "post_ipo_market_20261202#price_and_msci_20261202",
+    "sec_424b4_20261119#commitments_901b",
+    "post_ipo_market_20261202#pretraining_pause_and_form4"
+  ],
+  "linked_targets": [
+    "rs://anthropic-ant-zh/doc/ant_fundamental_thesis",
+    "rs://anthropic-ant-zh/model/human_option_pricing#total_option_adjusted_fair_value",
+    "rs://anthropic-ant-zh/model/human_option_pricing#implied_market_unseen_rev_2030e",
+    "rs://anthropic-ant-zh/model/human_option_pricing#price_vs_fair_value_gap"
+  ],
+  "supersedes": null,
+  "revision_note": null,
+  "origin_thread_id": null,
+  "created_at": "2026-12-03T05:35:00+00:00",
+  "updated_at": "2026-12-03T05:40:00+00:00"
+}

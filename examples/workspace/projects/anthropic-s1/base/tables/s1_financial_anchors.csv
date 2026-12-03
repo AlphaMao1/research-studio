@@ -1,34 +1,42 @@
 metric_id,metric_label,period_label,measure_kind,value_usd_b,ratio_pct,per_share_usd,shares_b,source_note
-rev_q1_26,Q1 2026 Recognised Revenue,2026Q1,Q_flow,4.731,,,,"Form 424B4 P.164 Unaudited Quarterly Results"
-rev_q2_26,Q2 2026 Recognised Revenue,2026Q2,Q_flow,11.555,,,,"Form 424B4 P.164 Unaudited Quarterly Results (+144% QoQ)"
-rev_q3_26,Q3 2026 Recognised Revenue,2026Q3,Q_flow,16.956,,,,"Form 424B4 P.164 Unaudited Quarterly Results (+47% QoQ)"
-usage_rev_q3_26,Q3 2026 Consumption-Based Revenue (API & Cloud),2026Q3,Q_flow,13.242,,,,"9M $26.306B less H1 $13.064B (Form 424B4 Note)"
-sub_rev_q3_26,Q3 2026 Subscription Revenue (Claude Code / Cowork / Seats),2026Q3,Q_flow,3.714,,,,"9M $6.936B less H1 $3.222B — Q3 alone exceeded full H1"
-cor_q3_26,Q3 2026 Cost of Revenue (Customer-Serving Compute),2026Q3,Q_flow,2.432,,,,"9M $4.812B less H1 $2.380B (Note 8 Functional Expenses)"
-serving_gm_q3_26,Q3 2026 Customer-Serving Gross Margin,2026Q3,ratio,,85.66,,,"($16.956B - $2.432B) / $16.956B"
-rd_q3_26,Q3 2026 Research & Development (Training & Research),2026Q3,Q_flow,9.499,,,,"9M $19.240B less H1 $9.741B (Note 8 Functional Expenses)"
-natural_compute_q3_26,Q3 2026 Total Compute by Nature (Incl. $5.0B Short-Term Burst),2026Q3,Q_flow,9.863,,,,"Form 424B4 P.164 (58.2% of Q3 revenue; do not double-count with Note 8)"
-op_inc_q2_26,Q2 2026 GAAP Operating Income,2026Q2,Q_flow,0.974,,,,"Form 424B4 P.164 positive GAAP operating quarter"
-op_inc_q3_26,Q3 2026 GAAP Operating Income / (Loss),2026Q3,Q_flow,-0.567,,,,"Swung negative on $5.0B burst compute + $2.086B donation match"
-adj_op_inc_q3_26,Q3 2026 Non-GAAP Adjusted Operating Income,2026Q3,Q_flow,2.463,14.53,,,"Excludes SBC ($1.1B) and non-cash charitable match"
-rev_9m_26,9M 2026 Total Recognised Revenue,2026M9,YTD_flow,33.242,,,,"+1,206% YoY vs. $2.545B in 9M 2025"
-cfo_9m_26,9M 2026 Net Cash Provided by Operating Activities,2026M9,YTD_flow,6.569,,,,"Reconciles -$104.039B GAAP net loss (+$94.324B note/SAFE fair-value mark)"
-oct_arr_26,Oct 31 2026 Annualized Run-Rate Revenue (ARR),2026-10,run_rate,81.000,,,,"28-day consumption x 13 + monthly subscriptions x 12"
-pro_forma_cash,Pro Forma As Adjusted Cash & Short-Term Investments,2026-09-30,point_balance,232.351,,,,"Form 424B4 P.131 ($131.845B actual + $104.8B net IPO & Class N proceeds)"
-pro_forma_debt,Pro Forma Convertible Notes Payable,2026-09-30,point_balance,109.742,,,,"Form 424B4 P.131 remaining convertible notes post-IPO conversion"
-pro_forma_net_cash,Pro Forma Net Cash ($232.351B Cash - $109.742B Notes),2026-09-30,point_balance,122.609,,,,"Net balance-sheet liquidity buffer post-offering"
-commitments_total,Total Compute & Infrastructure Commitments (2026-2045),2026-09-30,commitment,900.900,,,,"Form 424B4 P.140 ($70.7B NTM; $451.6B before Dec 31 2030)"
-commitments_ntm,Next-12-Month Compute Purchase Commitments Due,2026-09-30,commitment,70.700,,,,"Due within 12 months following Sept 30 2026"
-ipo_offer_price,IPO & Concurrent Placement Offer Price,2026-11-18,point_price,,,83.00,,"Form FWP Nov 18 2026"
-nov25_close_price,Nasdaq: ANT Latest Closing Price,2026-11-25,point_price,,,82.79,,"5th trading session close (Nov 24 low $75.61 / close $81.91)"
-post_ipo_issued_shares,Post-IPO Total Issued Shares (Class A + N + T + F),2026-11-20,share_count,,,,13.220,"Form 424B4 P.20 (13,219,642,276 issued; 12.373B outstanding)"
-usage_rev_25,FY 2025 Consumption-Based Revenue,2025A,FY_flow,3.796,,,,"Form 424B4 Note Revenue Disaggregation"
-sub_rev_25,FY 2025 Subscription-Based Revenue,2025A,FY_flow,0.789,,,,"Form 424B4 Note Revenue Disaggregation ($4.585B total)"
-cor_25,FY 2025 Cost of Revenue (Customer-Serving),2025A,FY_flow,2.773,,,,"Form 424B4 Note 8 Functional Expenses"
-rd_25,FY 2025 Research & Development,2025A,FY_flow,6.338,,,,"Form 424B4 Note 8 Functional Expenses"
-sm_ga_25,FY 2025 S&M and G&A (Excl. One-Off Bartz Settlement),2025A,FY_flow,2.034,,,,"Form 424B4 Note 8 ($911M S&M + $1,123M G&A)"
-usage_rev_9m_26,9M 2026 Consumption-Based Revenue,2026M9,YTD_flow,26.306,,,,"Form 424B4 Note Revenue Disaggregation"
-sub_rev_9m_26,9M 2026 Subscription-Based Revenue,2026M9,YTD_flow,6.936,,,,"Form 424B4 Note Revenue Disaggregation"
-cor_9m_26,9M 2026 Cost of Revenue (Customer-Serving),2026M9,YTD_flow,4.812,,,,"Form 424B4 Note 8 (85.52% 9M serving gross margin)"
-rd_9m_26,9M 2026 Research & Development,2026M9,YTD_flow,19.240,,,,"Form 424B4 Note 8 Functional Expenses"
-sm_ga_9m_26,9M 2026 S&M and G&A (Excl. $2.086B Non-Cash Donation Match),2026M9,YTD_flow,8.364,,,,"Note 8 ($6.619B S&M + $3.831B G&A - $2.086B non-cash match)"
+rev_q1_26,Q1 2026 Recognized Revenue,2026Q1,Q_flow,4.731,,,,Form 424B4 P.164 unaudited quarterly
+rev_q2_26,Q2 2026 Recognized Revenue,2026Q2,Q_flow,11.555,,,,Form 424B4 P.164 (+144% QoQ)
+rev_q3_26,Q3 2026 Recognized Revenue,2026Q3,Q_flow,16.956,,,,Form 424B4 P.164 (+47% QoQ)
+usage_rev_q3_26,Q3 2026 Usage-Based Revenue (API & Cloud),2026Q3,Q_flow,13.242,,,,9M $26.306B less H1 $13.064B (78.1% of Q3)
+sub_rev_q3_26,Q3 2026 Subscription Revenue (Pro/Max/Team),2026Q3,Q_flow,3.714,,,,9M $6.936B less H1 $3.222B (single Q > H1)
+cor_q3_26,Q3 2026 Cost of Revenue (Note 8),2026Q3,Q_flow,2.432,,,,9M $4.812B less H1 $2.380B
+serving_gm_q3_26,Q3 2026 Customer-Serving Gross Margin,2026Q3,ratio,,85.66,,,($16.956B - $2.432B) / $16.956B
+rd_q3_26,Q3 2026 Frontier R&D & Training Compute (Note 8),2026Q3,Q_flow,9.499,,,,9M $19.240B less H1 $9.741B
+natural_compute_q3_26,Q3 2026 Natural Compute Expense (incl. $5.0B Burst),2026Q3,Q_flow,9.863,,,,Form 424B4 P.164 (58.2% of Q3 rev; do not double-count with Note 8)
+op_inc_q2_26,Q2 2026 GAAP Operating Income,2026Q2,Q_flow,0.974,,,,Form 424B4 P.164 first profitable quarter
+op_inc_q3_26,Q3 2026 GAAP Operating Income / (Loss),2026Q3,Q_flow,-0.567,,,,Dragged by $5.0B burst compute & $2.086B non-cash donation match
+adj_op_inc_q3_26,Q3 2026 Non-GAAP Adjusted Operating Income,2026Q3,Q_flow,2.463,14.53,,,Excludes SBC and non-cash donation match
+rev_9m_26,9M 2026 Total Recognized Revenue,2026M9,YTD_flow,33.242,,,,"+1,206% YoY (vs. $2.545B in 9M 2025)"
+sbc_9m_26,9M 2026 Stock-Based Compensation (SBC),2026M9,YTD_flow,3.300,,,,Form 424B4 cash flow statement & note (FY25 $1.2B)
+cfo_9m_26,9M 2026 Operating Cash Flow (CFO),2026M9,YTD_flow,6.569,,,,Reconciles -$104.039B GAAP net loss (incl. -$94.324B convert FV)
+oct_arr_26,"Oct 31, 2026 Run-Rate Revenue (ARR)",2026-10,run_rate,81.000,,,,28-day usage x 13 + monthly subs x 12 (~2.3x TTM revenue)
+bs_cash_pf_greenshoe,Pro Forma Cash & ST Investments (Post-Greenshoe),2026-11-20,point_balance,244.552,,,,424B4 pro forma $232.351B + 147M greenshoe $12.201B
+bs_noncash_assets_pf,Pro Forma Non-Cash Assets (AR / PP&E / ROU),2026-09-30,point_balance,22.475,,,,424B4 total assets $154.320B less actual cash $131.845B
+bs_total_assets_pf_gs,Pro Forma Total Assets (Post-Greenshoe),2026-11-20,point_balance,267.027,,,,Cash $244.552B + non-cash assets $22.475B (3-statement opening anchor)
+bs_conv_notes_pf,Pro Forma Remaining Convertible Notes,2026-09-30,point_balance,109.742,,,,Form 424B4 P.131 remaining notes post-IPO partial conversion
+bs_op_liabilities_pf,Pro Forma Operating Liabilities (Deferred Rev/AP/Leases),2026-09-30,point_balance,16.197,,,,Total liabilities $125.939B less converts $109.742B (~$2.0B deferred rev)
+bs_equity_pf_gs,Pro Forma Stockholders' Equity (Post-Greenshoe),2026-11-20,point_balance,141.088,,,,424B4 pro forma equity $128.887B + greenshoe $12.201B (exact BS balance)
+pro_forma_net_cash_gs,Pro Forma Net Cash (Post-Greenshoe),2026-11-20,point_balance,134.810,,,,Cash $244.552B less converts $109.742B ($10.09/sh basic)
+commitments_total,Total Multi-Year Compute & Lease Commitments (2026–2045),2026-09-30,commitment,900.900,,,,Form 424B4 P.140 (up from $265.6B Jun 30; zero cross-cloud netting)
+commitments_pre2031,"Compute Commitments Due Before Dec 31, 2030",2026-09-30,commitment,451.600,,,,Form 424B4 P.140 (~50% of total commitments)
+commitments_ntm,Next-12-Month Compute Commitments,2026-09-30,commitment,70.700,,,,"Due within 12 months from Sep 30, 2026"
+ipo_offer_price,IPO & Strategic Placement Offer Price,2026-11-18,point_price,,,83.00,,Form FWP 2026-11-18
+nov25_close_price,Pre-Thanksgiving Close (Broken-IPO Debate Low),2026-11-25,point_price,,,82.79,,Intraday break to $75.61 on Nov 24
+dec02_close_price,"NASDAQ: ANT Latest Close (Dec 2, 2026)",2026-12-02,point_price,,,111.78,,Post-MSCI inclusion rally (+34.7% vs. $83 IPO)
+post_greenshoe_shares,Post-Greenshoe Basic Issued Shares (Class A+N+T+F),2026-11-20,share_count,,,,13.367,424B4 base 13.220B + 147M greenshoe (~15.5B fully diluted)
+usage_rev_25,FY2025 Usage-Based Revenue,2025A,FY_flow,3.796,,,,Form 424B4 revenue disaggregation note
+sub_rev_25,FY2025 Subscription Revenue,2025A,FY_flow,0.789,,,,Form 424B4 revenue disaggregation note ($4.585B FY25 total)
+cor_25,FY2025 Cost of Revenue (Note 8),2025A,FY_flow,2.773,,,,Form 424B4 Note 8
+rd_25,FY2025 R&D Expense (Note 8),2025A,FY_flow,6.338,,,,Form 424B4 Note 8
+sm_ga_25,FY2025 S&M + Core G&A (ex-Litigation Settlement),2025A,FY_flow,2.034,,,,"Form 424B4 Note 8 ($911M S&M + $1,123M G&A)"
+sbc_25,FY2025 Stock-Based Compensation (SBC),2025A,FY_flow,1.200,,,,Form 424B4 statement of cash flows & equity note
+usage_rev_9m_26,9M 2026 Usage-Based Revenue,2026M9,YTD_flow,26.306,,,,Form 424B4 revenue disaggregation note
+sub_rev_9m_26,9M 2026 Subscription Revenue,2026M9,YTD_flow,6.936,,,,Form 424B4 revenue disaggregation note
+cor_9m_26,9M 2026 Cost of Revenue (Note 8),2026M9,YTD_flow,4.812,,,,Form 424B4 Note 8 (85.52% 9M serving gross margin)
+rd_9m_26,9M 2026 R&D Expense (Note 8),2026M9,YTD_flow,19.240,,,,Form 424B4 Note 8
+sm_ga_9m_26,9M 2026 S&M + Core G&A (ex-$2.086B Non-Cash Donation),2026M9,YTD_flow,8.364,,,,Note 8 ($6.619B S&M + $3.831B G&A - $2.086B non-cash match)

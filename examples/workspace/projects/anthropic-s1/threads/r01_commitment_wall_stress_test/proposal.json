@@ -1,22 +1,22 @@
 {
   "round_id": "r01_commitment_wall_stress_test",
-  "summary": "Quantify Form 424B4's $451.6B pre-2031 compute commitment floor and residual burst surcharge inside the Post-IPO Valuation Model, red-team subscription loop intensity, and resolve the margin note on commitments.",
+  "summary": "Wire Form 424B4's $451.6B pre-2031 irrevocable compute floor and 4.5% residual burst surcharge into the 3-statement model, red-team low-switching-cost churn risk on coding/API concentration, and address the commitment-floor margin annotation.",
   "base_etags": {
-    "models/operating_cash_valuation/model.json": "8e256ee23c864437360a12a34cfde1488d4494c10862fd8705a369646c2a4d07",
-    "ledger/beliefs/b_claude_code_dual_engine.json": "1d5ddb6c82ecf7ec9e5851a940a55873323a0f88a47c4d06941a507f1fba9e21",
-    "ledger/annotations/ann_commitment_floor.json": "f91c6aa4b292303452de4cba5001dd5a40ba8541f16dd37ab0921e1957438073"
+    "models/operating_cash_valuation/model.json": "06b8d753de9d0ccc9a7108948310da2798b70df52aa398c66600d62dc1b6fafe",
+    "ledger/beliefs/b_price_elasticity_user_split.json": "913fba40ae26e67c6fc4d19d7320e90fe579a18f9121ca8b486de394d5103db8",
+    "ledger/annotations/ann_commitment_floor.json": "de5739fa01d305db394574796c2b7dde4250eabca082c591c935ecbae523c1dd"
   },
   "items": [
     {
       "item_id": "it_model_commitment_floor",
       "op": "propose_model_revision",
-      "title": "Bind 2027-2030 Compute + R&D to Form 424B4's $451.6B Contractual Commitment Floor",
-      "summary": "Promotes the qualitative $900.9B Commitment Schedule node into an explicit Contractual Compute Floor ($98B in 2030E) plus a 4.5% residual burst compute surcharge, enforcing max(organic compute + R&D, contractual floor).",
+      "title": "Bind 2027E–2030E Compute & Infra Spend to Form 424B4's $451.6B Hard Floor",
+      "summary": "Promotes the qualitative commitment wall into an explicit $132B (2030E) contractual floor and idle compute charge, preserving exact 3-statement closure while exposing the Bull (-1.1%) / Base (-5.5%) / Bear (-62.4%) cliff.",
       "payload": {
         "model_id": "operating_cash_valuation",
         "model": {
           "model_id": "operating_cash_valuation",
-          "title": "Anthropic (NASDAQ: ANT) Engine v2: Explicit $451.6B Pre-2031 Commitment Floor",
+          "title": "Anthropic (NASDAQ: ANT) 3-Statement Model v2: Wiring the $451.6B Pre-2031 Compute Floor",
           "calendar": {
             "period_ids": [
               "2025A",
@@ -70,35 +70,19 @@
               }
             },
             {
-              "id": "usage_9m_26",
+              "id": "sbc_2025a",
               "table_ref": "s1_financial_anchors",
               "value_column": "value_usd_b",
               "filters": {
-                "metric_id": "usage_rev_9m_26"
+                "metric_id": "sbc_25"
               }
             },
             {
-              "id": "sub_9m_26",
+              "id": "rev_9m_26",
               "table_ref": "s1_financial_anchors",
               "value_column": "value_usd_b",
               "filters": {
-                "metric_id": "sub_rev_9m_26"
-              }
-            },
-            {
-              "id": "usage_q3_26",
-              "table_ref": "s1_financial_anchors",
-              "value_column": "value_usd_b",
-              "filters": {
-                "metric_id": "usage_rev_q3_26"
-              }
-            },
-            {
-              "id": "sub_q3_26",
-              "table_ref": "s1_financial_anchors",
-              "value_column": "value_usd_b",
-              "filters": {
-                "metric_id": "sub_rev_q3_26"
+                "metric_id": "rev_9m_26"
               }
             },
             {
@@ -134,202 +118,313 @@
               }
             },
             {
-              "id": "pro_forma_net_cash",
+              "id": "sbc_9m_26",
               "table_ref": "s1_financial_anchors",
               "value_column": "value_usd_b",
               "filters": {
-                "metric_id": "pro_forma_net_cash"
+                "metric_id": "sbc_9m_26"
               }
             },
             {
-              "id": "post_ipo_shares",
+              "id": "cfo_9m_26",
+              "table_ref": "s1_financial_anchors",
+              "value_column": "value_usd_b",
+              "filters": {
+                "metric_id": "cfo_9m_26"
+              }
+            },
+            {
+              "id": "oct_arr_26",
+              "table_ref": "s1_financial_anchors",
+              "value_column": "value_usd_b",
+              "filters": {
+                "metric_id": "oct_arr_26"
+              }
+            },
+            {
+              "id": "bs_cash_pf_gs",
+              "table_ref": "s1_financial_anchors",
+              "value_column": "value_usd_b",
+              "filters": {
+                "metric_id": "bs_cash_pf_greenshoe"
+              }
+            },
+            {
+              "id": "bs_noncash_assets_pf",
+              "table_ref": "s1_financial_anchors",
+              "value_column": "value_usd_b",
+              "filters": {
+                "metric_id": "bs_noncash_assets_pf"
+              }
+            },
+            {
+              "id": "bs_conv_notes_pf",
+              "table_ref": "s1_financial_anchors",
+              "value_column": "value_usd_b",
+              "filters": {
+                "metric_id": "bs_conv_notes_pf"
+              }
+            },
+            {
+              "id": "bs_op_liabilities_pf",
+              "table_ref": "s1_financial_anchors",
+              "value_column": "value_usd_b",
+              "filters": {
+                "metric_id": "bs_op_liabilities_pf"
+              }
+            },
+            {
+              "id": "bs_equity_pf_gs",
+              "table_ref": "s1_financial_anchors",
+              "value_column": "value_usd_b",
+              "filters": {
+                "metric_id": "bs_equity_pf_gs"
+              }
+            },
+            {
+              "id": "pro_forma_net_cash_gs",
+              "table_ref": "s1_financial_anchors",
+              "value_column": "value_usd_b",
+              "filters": {
+                "metric_id": "pro_forma_net_cash_gs"
+              }
+            },
+            {
+              "id": "dec02_close_price",
+              "table_ref": "s1_financial_anchors",
+              "value_column": "per_share_usd",
+              "filters": {
+                "metric_id": "dec02_close_price"
+              }
+            },
+            {
+              "id": "post_greenshoe_shares",
               "table_ref": "s1_financial_anchors",
               "value_column": "shares_b",
               "filters": {
-                "metric_id": "post_ipo_issued_shares"
+                "metric_id": "post_greenshoe_shares"
               }
             }
           ],
           "assumptions": [
             {
-              "id": "usage_growth_2027",
-              "label": "2027E Enterprise Usage Task Growth (Fading Through 2030E)",
-              "default_value": 92.0,
+              "id": "c_end_sub_growth",
+              "label": "C-End Personal Subscription Initial Growth (w/ Ceiling Fade)",
+              "default_value": 35.0,
               "unit": "%",
               "scale": 1,
               "stance_kind": "judgment",
-              "rationale": "Anchored to >11,900 $100K+ accounts and Oct $81B ARR run-rate, assuming early 900% NRR normalizes steadily across 2027E-2030E.",
-              "falsifier": "Enterprise API volume expansion falls below 45% in 2027E as pilot rollouts saturate.",
+              "rationale": "Individuals will not pay $500+/mo out of pocket just to work slightly better; mass users cap at $20/mo while only power soloists (creators, investors, researchers) pay $100–$200/mo, placing a ~$20B–$28B natural ceiling on C-end without fragmenting sub-tiers.",
+              "falsifier": "C-end self-paid subscriptions exceed $35B+ annualized, or non-technical employees upgrade en masse to $100+ personal tiers.",
               "range_hint": {
-                "min": 40.0,
-                "max": 125.0,
+                "min": 10.0,
+                "max": 60.0,
                 "step": 5.0
               },
               "source_refs": [
-                "sec_424b4_20261119#rev_disagg_and_rpo"
+                "post_ipo_market_20261202#pricing_and_tiers_2026",
+                "leopold_q3_2026_notes#sec3_trillion_math_and_elasticity"
               ],
               "belief_refs": [
-                "b_claude_code_dual_engine"
+                "b_price_elasticity_user_split"
               ],
-              "mechanism": "Drives metered API & cloud marketplace consumption volume before annual price compression."
+              "mechanism": "Applies maturing fade to the ~$12.5B Oct 2026 self-paid run-rate to capture natural consumer wallet limits."
             },
             {
-              "id": "annual_price_cut",
-              "label": "Annual Effective API Price Compression",
-              "default_value": 14.0,
+              "id": "b_coding_density_growth",
+              "label": "B-End Coding Per-Engineer Agent Compute Density Growth (Pre-Price-Cut)",
+              "default_value": 60.0,
+              "unit": "%",
+              "scale": 1,
+              "stance_kind": "judgment",
+              "rationale": "Global professional developer AI adoption is already 84%–90%, saturating seat acquisition; growth shifts to per-engineer concurrent agent density ($100/mo → $400–$600/mo), yet local/GitHub repos make switching trivial if Anthropic loses its model lead.",
+              "falsifier": "Rivals match coding performance and trigger developer defection, cutting 2027E coding volume growth below 25%.",
+              "range_hint": {
+                "min": 20.0,
+                "max": 100.0,
+                "step": 5.0
+              },
+              "source_refs": [
+                "sec_424b4_20261119#rev_disagg_and_customers",
+                "ipo_roadshow_vtt#opus_pricing_neutrality"
+              ],
+              "belief_refs": [
+                "b_price_elasticity_user_split",
+                "b_val_switching_cost_v2"
+              ],
+              "mechanism": "Compounds the ~$41.5B Oct coding run-rate and multiplies by (1 - effective price cut) to capture net coding elasticity."
+            },
+            {
+              "id": "b_noncoding_workflow_growth",
+              "label": "B-End Non-Coding Enterprise Workflow Volume Growth (Pre-Price-Cut)",
+              "default_value": 115.0,
+              "unit": "%",
+              "scale": 1,
+              "stance_kind": "judgment",
+              "rationale": "Finance, legal, pharma, and ops are the only arena large enough to clear $150B–$250B ARR (Enterprise charges a $20 seat fee with all tokens metered at API rates); hinges on whether team compression and competitive expansion overcome 12–18m org friction.",
+              "falsifier": "Enterprise procurement stalls in compliance and org friction, leaving 2027E non-coding volume growth below 55%.",
+              "range_hint": {
+                "min": 45.0,
+                "max": 165.0,
+                "step": 5.0
+              },
+              "source_refs": [
+                "sec_424b4_20261119#rev_disagg_and_customers",
+                "post_ipo_market_20261202#pricing_and_tiers_2026"
+              ],
+              "belief_refs": [
+                "b_price_elasticity_user_split",
+                "b_commitment_wall_and_friction"
+              ],
+              "mechanism": "Compounds the ~$27.0B Oct non-coding run-rate and pairs with effective price cuts to determine net enterprise expansion."
+            },
+            {
+              "id": "effective_api_price_cut",
+              "label": "Effective Frontier API Price Deflation (Elasticity Offset)",
+              "default_value": 15.0,
               "unit": "%",
               "scale": 1,
               "stance_kind": "working_assumption",
-              "rationale": "Reflects recurring per-token efficiency pass-through and competitive pricing across frontier tiers.",
-              "falsifier": "Commodity price wars force >25%/yr effective realization cuts on core enterprise workloads.",
+              "rationale": "Captures Opus 5.5's ~20% list cut, $0.20/MTok prompt caching, ~40% task-token savings, plus routine white-collar tasks routing to Haiku ($0.10) or open-weight distilled models.",
+              "falsifier": "Commoditized price wars push annual realized enterprise unit-price deflation past 25%.",
               "range_hint": {
-                "min": 5.0,
+                "min": 6.0,
                 "max": 28.0,
                 "step": 1.0
               },
               "source_refs": [
-                "sec_424b4_20261119#quarterly_trajectory"
-              ],
-              "mechanism": "Offsets raw token volume growth to determine net metered usage revenue."
-            },
-            {
-              "id": "seat_growth_2027",
-              "label": "2027E Subscription Seat Growth (Claude Code & Cowork)",
-              "default_value": 92.0,
-              "unit": "%",
-              "scale": 1,
-              "stance_kind": "judgment",
-              "rationale": "Q3 2026 subscription revenue ($3.71B) alone exceeded all of H1 ($3.22B) as Claude Code and Cowork expanded into non-engineering teams.",
-              "falsifier": "Seat expansion decelerates below 40% due to IDE competition.",
-              "range_hint": {
-                "min": 35.0,
-                "max": 135.0,
-                "step": 5.0
-              },
-              "source_refs": [
-                "sec_424b4_20261119#rev_disagg_and_rpo"
+                "post_ipo_market_20261202#pricing_and_tiers_2026",
+                "ipo_roadshow_vtt#opus_pricing_neutrality"
               ],
               "belief_refs": [
-                "b_claude_code_dual_engine"
+                "b_price_elasticity_user_split",
+                "b_commitment_wall_and_friction"
               ],
-              "mechanism": "Compounds recurring subscription revenue across Pro, Team, and Enterprise seats."
+              "mechanism": "Directly multiplies B-end volume via (1 + volume growth) * (1 - price cut), quantifying net price elasticity."
             },
             {
               "id": "seat_compute_intensity",
-              "label": "Subscription Seat Agentic Compute Intensity",
+              "label": "Fixed-Seat Subscription Background Agent Compute Intensity",
               "default_value": 1.15,
               "unit": "multiple",
               "scale": 1,
               "stance_kind": "working_assumption",
-              "rationale": "Autonomous Claude Code and Cowork background runs consume more serving tokens per fixed-fee seat than chat turns.",
-              "falsifier": "Unthrottled agentic loops push per-seat compute intensity above 1.7x.",
+              "rationale": "Multi-step background loops in Claude Code and Cowork burn far more inference compute per flat-rate seat than chat, compressing subscription gross margins unless rate-limited or tiered up.",
+              "falsifier": "Heavy agent loops push fixed-seat compute intensity past 1.6x without proportional tier upgrades.",
               "range_hint": {
                 "min": 0.85,
-                "max": 1.8,
+                "max": 1.75,
                 "step": 0.05
-              },
-              "belief_refs": [
-                "b_claude_code_dual_engine"
-              ],
-              "mechanism": "Increases customer-serving compute COGS on fixed-price subscription revenue."
-            },
-            {
-              "id": "unit_inference_efficiency_gain",
-              "label": "Annual Unit Inference Efficiency Gain (Caching & Multi-Chip)",
-              "default_value": 22.0,
-              "unit": "%",
-              "scale": 1,
-              "stance_kind": "working_assumption",
-              "rationale": "Prompt caching, kernel optimization, and multi-chip scheduling across AWS Trainium, TPUs, and GPUs lower serving cost per equivalent task.",
-              "falsifier": "12-18m advance cloud minimums ($900.9B commitments) prevent efficiency gains from reducing cash compute spend if demand slows.",
-              "range_hint": {
-                "min": 8.0,
-                "max": 35.0,
-                "step": 1.0
-              },
-              "source_refs": [
-                "sec_424b4_20261119#note8_functional_9m",
-                "sec_424b4_20261119#commitments_901b"
-              ],
-              "belief_refs": [
-                "b_901b_commitment_wall"
-              ],
-              "mechanism": "Compresses variable serving compute cost per dollar of work, subject to contractual partner minimums."
-            },
-            {
-              "id": "rd_annual_growth_rate",
-              "label": "Annual Frontier R&D & Training Compute Growth",
-              "default_value": 24.0,
-              "unit": "%",
-              "scale": 1,
-              "stance_kind": "working_assumption",
-              "rationale": "9M 2026 R&D reached $19.24B (~$29B full-year pace); sustaining frontier leadership requires continued multi-cluster training scale.",
-              "falsifier": "Escalating pre-training arms races keep R&D growing >38%/yr without commensurate enterprise pricing power.",
-              "range_hint": {
-                "min": 10.0,
-                "max": 40.0,
-                "step": 2.0
               },
               "source_refs": [
                 "sec_424b4_20261119#note8_functional_9m"
               ],
               "belief_refs": [
-                "b_broken_ipo_83_debate"
+                "b_price_elasticity_user_split"
               ],
-              "mechanism": "Primary fixed-scale investment hurdle determining long-term operating leverage."
+              "mechanism": "Scales inference serving COGS attributable to flat-rate personal subscription revenue."
+            },
+            {
+              "id": "unit_inference_efficiency_gain",
+              "label": "Annual Unit Inference Cost Efficiency (Caching & Multi-Chip)",
+              "default_value": 22.0,
+              "unit": "%",
+              "scale": 1,
+              "stance_kind": "working_assumption",
+              "rationale": "Prompt caching, kernel optimization, and AWS Trainium / TPU / GPU orchestration continuously lower per-task serving cost, backing management's '40% customer price cut, margin-neutral' claim.",
+              "falsifier": "Irrevocable $900.9B cloud contracts prevent unit-cost improvements from translating into lower cash spend.",
+              "range_hint": {
+                "min": 10.0,
+                "max": 34.0,
+                "step": 1.0
+              },
+              "source_refs": [
+                "sec_424b4_20261119#note8_functional_9m",
+                "ipo_roadshow_vtt#opus_pricing_neutrality"
+              ],
+              "belief_refs": [
+                "b_commitment_wall_and_friction"
+              ],
+              "mechanism": "Creates the margin spread against effective price cuts, determining whether serving gross margin holds ~85%."
+            },
+            {
+              "id": "rd_annual_growth_rate",
+              "label": "Frontier R&D & Training Compute Growth (Off ~$40B Q3–Q4 Run-Rate)",
+              "default_value": 20.0,
+              "unit": "%",
+              "scale": 1,
+              "stance_kind": "judgment",
+              "rationale": "Q3 2026 R&D already reached $9.50B (~$40B exit run-rate) with ~1/3 of global compute consumed internally; given low switching costs, R&D is a rigid survival option toll to protect the frontier lead (20%/yr → ~$83B by 2030E).",
+              "falsifier": "Frontier training arms race locks R&D growth above 32%/yr, blocking convergence to management's 35% margin target.",
+              "range_hint": {
+                "min": 10.0,
+                "max": 34.0,
+                "step": 2.0
+              },
+              "source_refs": [
+                "sec_424b4_20261119#note8_functional_9m",
+                "leopold_q3_2026_notes#sec2_rsi_and_internal_compute",
+                "post_ipo_market_20261202#pretraining_pause_and_form4"
+              ],
+              "belief_refs": [
+                "b_internal_compute_option_bet",
+                "b_val_switching_cost_v2"
+              ],
+              "mechanism": "Largest fixed P&L hurdle, governing operating leverage and long-term margin ceiling."
             },
             {
               "id": "exit_nopat_multiple_2030",
-              "label": "2030E Forward NOPAT Multiple (Discounted at 12%)",
+              "label": "2030E Steady-State NOPAT Exit Multiple",
               "default_value": 24.0,
               "unit": "multiple",
               "scale": 1,
               "stance_kind": "judgment",
-              "rationale": "Reflects a 24x forward NOPAT multiple on 2030E operating earnings as Anthropic compounds toward steady-state 2035E cash generation, discounted back at 12% before adding $122.6B pro forma net cash.",
+              "rationale": "Retention tracks model-lead half-life rather than SaaS lock-in; discounting 24x 2030E NOPAT plus 2027E–2030E FCF and $134.8B post-greenshoe net cash stress-tests $111.78 spot against the 10x–15x ARR intuition.",
+              "falsifier": "Model commoditization compresses frontier lab valuations to 14x–16x NOPAT (~4x–6x ARR).",
               "range_hint": {
-                "min": 15.0,
+                "min": 14.0,
                 "max": 30.0,
-                "step": 0.5
+                "step": 1.0
               },
               "source_refs": [
-                "sec_424b4_20261119#cash_bridge_and_pro_forma",
-                "post_ipo_market_20261125#week1_price_action"
+                "post_ipo_market_20261202#price_and_msci_20261202",
+                "ipo_roadshow_vtt#long_term_target"
               ],
               "belief_refs": [
-                "b_broken_ipo_83_debate"
+                "b_val_switching_cost_v2"
               ],
-              "mechanism": "Converts 2030E after-tax operating earnings into present enterprise value."
+              "mechanism": "Converts steady-state 2030E earnings power into enterprise value, cross-checking implied option premium at spot."
             },
             {
               "id": "committed_2030_compute_floor",
-              "label": "2030E Non-Cancellable Compute & R&D Floor ($B)",
-              "default_value": 98.0,
+              "label": "2030E Irrevocable Annual Compute & Infra Floor ($B; Aligns w/ 424B4 $451.6B Pre-2031)",
+              "default_value": 132.0,
               "currency": "USD",
               "scale": 1000000000,
               "stance_kind": "fact_bound",
-              "rationale": "Anchored to Form 424B4 P.140 ($451.6B committed before Dec 31, 2030; $70.7B NTM stepping up toward ~$98B-$115B/yr by 2030E across AWS, Google, and Broadcom).",
-              "falsifier": "Partner contracts permit penalty-free deferral beyond 2030.",
+              "rationale": "Anchors exactly to Form 424B4 P.140 ($451.6B due before end-2030: Q4'26 ~$20B + 2027E $81.8B + 2028E $100.3B + 2029E $117.5B + 2030E $132.0B = $451.6B), spanning serving compute, training R&D, and hardware/DC CapEx with zero cross-cloud netting.",
+              "falsifier": "Cloud and silicon partners allow penalty-free deferrals past 2030 or cross-cloud capacity portability.",
               "range_hint": {
-                "min": 70.0,
-                "max": 135.0,
-                "step": 2.0
+                "min": 95.0,
+                "max": 155.0,
+                "step": 5.0
               },
               "source_refs": [
                 "sec_424b4_20261119#commitments_901b"
               ],
               "belief_refs": [
-                "b_901b_commitment_wall"
+                "b_commitment_wall_and_friction"
               ],
-              "mechanism": "Minimum annual cash/accrual floor when pre-booked partner capacity exceeds organic serving + R&D demand."
+              "mechanism": "When organic serving COGS + R&D + CapEx falls short of the annual floor, the gap becomes a rigid idle compute loss hitting EBIT, CFO, FCF, and cash."
             },
             {
               "id": "burst_spillover_surcharge_pct",
-              "label": "Residual Short-Term Burst Compute Surcharge",
+              "label": "Residual Short-Term Burst Compute Surcharge (Normalizing Off Q3 $5.0B Spike)",
               "default_value": 4.5,
               "unit": "%",
               "scale": 1,
               "stance_kind": "working_assumption",
-              "rationale": "Captures residual short-term burst premium (down from Q3's $5.0B spike as reserved clusters come online).",
+              "rationale": "Captures residual spot-compute premiums when enterprise demand spikes ahead of reserved cluster delivery.",
               "range_hint": {
                 "min": 0.0,
                 "max": 12.0,
@@ -339,15 +434,15 @@
                 "sec_424b4_20261119#quarterly_trajectory"
               ],
               "belief_refs": [
-                "b_note8_and_burst_v2"
+                "b_commitment_wall_and_friction"
               ],
-              "mechanism": "Incremental serving COGS surcharge during rapid enterprise onboarding."
+              "mechanism": "Applies a direct surcharge multiplier onto forecast customer-serving inference COGS."
             }
           ],
           "nodes": [
             {
               "id": "period_idx",
-              "label": "Period Step",
+              "label": "Period Index",
               "expression": "cum_sum(1)",
               "unit": "1",
               "scale": 1,
@@ -355,199 +450,630 @@
             },
             {
               "id": "growth_fade",
-              "label": "Maturity Fade Factor",
-              "expression": "clamp(1.66 - 0.22 * period_idx, 0.36, 1.0)",
+              "label": "Maturity Growth Fade Factor (2028E=0.72 / 2029E=0.48 / 2030E=0.30)",
+              "period_expressions": {
+                "2025A": "1.0",
+                "2026E": "1.0",
+                "2027E": "1.0",
+                "2028E": "0.72",
+                "2029E": "0.48",
+                "2030E": "0.30"
+              },
               "unit": "1",
               "scale": 1,
               "chart_role": "hidden"
             },
             {
-              "id": "usage_revenue",
-              "label": "Consumption-Based Revenue (API & Cloud)",
+              "id": "c_end_sub_revenue",
+              "label": "① C-End Personal Subscription Revenue (Pro / Max / Ultra)",
               "period_expressions": {
-                "2025A": "usage_2025a",
-                "2026E": "usage_9m_26 + usage_q3_26 * 1.18"
+                "2025A": "sub_2025a * 0.78",
+                "2026E": "(rev_9m_26 + oct_arr_26 * 0.25) * 0.158879",
+                "2027E": "(oct_arr_26 * 0.154321) * (1 + c_end_sub_growth)"
               },
-              "forecast": "lag(usage_revenue, 1) * (1 + usage_growth_2027 * growth_fade) * (1 - annual_price_cut)",
+              "forecast": "lag(c_end_sub_revenue, 1) * (1 + c_end_sub_growth * growth_fade)",
               "currency": "USD",
-              "scale": 1000000000
+              "scale": 1000000000,
+              "belief_refs": [
+                "b_price_elasticity_user_split"
+              ],
+              "mechanism": "Anchored at ~$8.5B 2026E (~$12.5B Oct run-rate), reflecting natural ceilings across $20 mass and $100–$200 power-user tiers."
             },
             {
-              "id": "subscription_revenue",
-              "label": "Subscription Revenue (Claude Code & Cowork Seats)",
+              "id": "b_coding_revenue",
+              "label": "② B-End Coding & Developer Ecosystem Revenue (Claude Code / IDE / API)",
               "period_expressions": {
-                "2025A": "sub_2025a",
-                "2026E": "sub_9m_26 + sub_q3_26 * 1.24"
+                "2025A": "usage_2025a * 0.65 + sub_2025a * 0.15",
+                "2026E": "(rev_9m_26 + oct_arr_26 * 0.25) * 0.514019",
+                "2027E": "(oct_arr_26 * 0.512346) * (1 + b_coding_density_growth) * (1 - effective_api_price_cut)"
               },
-              "forecast": "lag(subscription_revenue, 1) * (1 + seat_growth_2027 * growth_fade)",
+              "forecast": "lag(b_coding_revenue, 1) * (1 + b_coding_density_growth * growth_fade) * (1 - effective_api_price_cut)",
               "currency": "USD",
-              "scale": 1000000000
+              "scale": 1000000000,
+              "belief_refs": [
+                "b_price_elasticity_user_split",
+                "b_val_switching_cost_v2"
+              ],
+              "mechanism": "Anchored at ~$27.5B 2026E (~$41.5B Oct run-rate); post-seat saturation depends on per-developer agent density and low-switching retention."
+            },
+            {
+              "id": "b_noncoding_workflow_revenue",
+              "label": "③ B-End Non-Coding Enterprise Workflow Revenue (Finance/Legal/Pharma/Ops)",
+              "period_expressions": {
+                "2025A": "usage_2025a * 0.35 + sub_2025a * 0.07",
+                "2026E": "(rev_9m_26 + oct_arr_26 * 0.25) * 0.327102",
+                "2027E": "(oct_arr_26 * 0.333333) * (1 + b_noncoding_workflow_growth) * (1 - effective_api_price_cut)"
+              },
+              "forecast": "lag(b_noncoding_workflow_revenue, 1) * (1 + b_noncoding_workflow_growth * growth_fade) * (1 - effective_api_price_cut)",
+              "currency": "USD",
+              "scale": 1000000000,
+              "belief_refs": [
+                "b_price_elasticity_user_split",
+                "b_commitment_wall_and_friction"
+              ],
+              "mechanism": "Anchored at ~$17.5B 2026E (~$27.0B Oct run-rate); balances team compression and competitive expansion against org friction."
             },
             {
               "id": "total_revenue",
-              "label": "Total Recognised Revenue",
-              "expression": "usage_revenue + subscription_revenue",
+              "label": "Total Recognized Revenue (P&L Top Line)",
+              "expression": "c_end_sub_revenue + b_coding_revenue + b_noncoding_workflow_revenue",
               "currency": "USD",
               "scale": 1000000000,
               "chart_role": "primary"
             },
             {
               "id": "serving_compute_cogs",
-              "label": "Customer-Serving Cost of Revenue (Note 8)",
+              "label": "Customer-Serving Inference Compute COGS (Note 8)",
               "period_expressions": {
                 "2025A": "cor_2025a",
-                "2026E": "cor_9m_26 + (usage_q3_26 * 1.18 + sub_q3_26 * 1.24) * 0.145"
+                "2026E": "cor_9m_26 + (oct_arr_26 * 0.25) * 0.1434"
               },
-              "forecast": "(usage_revenue * 0.135 + subscription_revenue * 0.165 * seat_compute_intensity) * ((1 - unit_inference_efficiency_gain) / (1 - annual_price_cut)) * (1 + burst_spillover_surcharge_pct)",
+              "forecast": "((b_coding_revenue + b_noncoding_workflow_revenue) * 0.135 + c_end_sub_revenue * 0.175 * seat_compute_intensity) * ((1 - unit_inference_efficiency_gain) / (1 - effective_api_price_cut)) * (1 + burst_spillover_surcharge_pct)",
               "currency": "USD",
               "scale": 1000000000,
-              "belief_refs": [
-                "b_note8_and_burst_v2"
-              ]
+              "mechanism": "Distinguishes metered API from flat-rate seat agent compute intensity, driven by efficiency gains vs. effective price cuts."
+            },
+            {
+              "id": "serving_gross_margin_pct",
+              "label": "Customer-Serving Gross Margin (%)",
+              "expression": "(total_revenue - serving_compute_cogs) / total_revenue",
+              "unit": "%",
+              "scale": 1
             },
             {
               "id": "rd_expense",
-              "label": "Frontier R&D & Training Compute",
+              "label": "Frontier Model R&D & Training Compute (Rigid Survival Toll)",
               "period_expressions": {
                 "2025A": "rd_2025a",
-                "2026E": "rd_9m_26 + rd_q3_26 * 1.06"
+                "2026E": "rd_9m_26 + rd_q3_26 * 1.06",
+                "2027E": "(rd_q3_26 * 4.2) * (1 + rd_annual_growth_rate)"
               },
-              "forecast": "max(lag(rd_expense, 1) * (1 + rd_annual_growth_rate), contractual_compute_floor - serving_compute_cogs)",
+              "forecast": "lag(rd_expense, 1) * (1 + rd_annual_growth_rate)",
               "currency": "USD",
-              "scale": 1000000000
+              "scale": 1000000000,
+              "belief_refs": [
+                "b_internal_compute_option_bet"
+              ],
+              "mechanism": "2027E anchors on the ~$40B Q3–Q4 exit R&D run-rate (incl. 1/3 internal compute), avoiding distortion from Q1'26's low base."
             },
             {
               "id": "sm_ga_expense",
-              "label": "Sales, Channel Fees & Core G&A",
+              "label": "Cloud Marketplace Rev-Share, S&M & Core G&A",
               "period_expressions": {
                 "2025A": "sm_ga_2025a",
-                "2026E": "sm_ga_9m_26 + (usage_q3_26 * 1.18 + sub_q3_26 * 1.24) * 0.16"
+                "2026E": "sm_ga_9m_26 + (oct_arr_26 * 0.25) * 0.165"
               },
-              "forecast": "usage_revenue * 0.48 * 0.15 + total_revenue * 0.085",
+              "forecast": "(b_coding_revenue + b_noncoding_workflow_revenue) * 0.45 * 0.15 + total_revenue * 0.085",
               "currency": "USD",
-              "scale": 1000000000
+              "scale": 1000000000,
+              "mechanism": "45% of B-end revenue routes gross through AWS/GCP/Azure at ~15% channel share, plus 8.5% sales & core G&A."
+            },
+            {
+              "id": "contractual_compute_floor",
+              "label": "Annual Contractual Compute & Infra Floor (424B4 $451.6B Pre-2031 Schedule)",
+              "period_expressions": {
+                "2025A": "cor_2025a + rd_2025a",
+                "2026E": "cor_9m_26 + rd_9m_26 + rd_q3_26 * 1.25",
+                "2027E": "committed_2030_compute_floor * 0.62",
+                "2028E": "committed_2030_compute_floor * 0.76",
+                "2029E": "committed_2030_compute_floor * 0.89",
+                "2030E": "committed_2030_compute_floor"
+              },
+              "currency": "USD",
+              "scale": 1000000000,
+              "belief_refs": [
+                "b_commitment_wall_and_friction"
+              ],
+              "mechanism": "Ramps per Form 424B4 P.140 from $70.7B NTM to $132B in 2030E (2027–2030 $431.6B + Q4'26 $20B = $451.6B)."
+            },
+            {
+              "id": "unutilized_commitment_charge",
+              "label": "Idle Compute Commitment Charge (Floor Exceeding Organic COGS + R&D + CapEx)",
+              "period_expressions": {
+                "2025A": "total_revenue * 0",
+                "2026E": "total_revenue * 0"
+              },
+              "forecast": "max(total_revenue * 0, contractual_compute_floor - serving_compute_cogs - rd_expense - capex)",
+              "currency": "USD",
+              "scale": 1000000000,
+              "belief_refs": [
+                "b_commitment_wall_and_friction"
+              ],
+              "mechanism": "Zero under Bull growth; converts immediately into a hard EBIT and cash drain whenever churn or slowdown leaves contracted capacity idle."
             },
             {
               "id": "operating_income",
-              "label": "Core Operating Income / (Loss)",
-              "expression": "total_revenue - serving_compute_cogs - rd_expense - sm_ga_expense",
+              "label": "Core Operating Income / (Loss) (EBIT)",
+              "expression": "total_revenue - serving_compute_cogs - rd_expense - sm_ga_expense - unutilized_commitment_charge",
               "currency": "USD",
               "scale": 1000000000,
               "chart_role": "primary"
             },
             {
               "id": "operating_margin_pct",
-              "label": "Core Operating Margin (%)",
+              "label": "Core Operating Margin (% vs. 35% Roadshow Target)",
               "expression": "operating_income / total_revenue",
               "unit": "%",
               "scale": 1
             },
             {
-              "id": "rev_2030e_anchor",
-              "label": "2030E Modeled Revenue Run-Rate",
+              "id": "net_interest_income",
+              "label": "Net Interest Income on Cash Reserve (Net of Convert Coupon)",
+              "period_expressions": {
+                "2025A": "bs_cash_pf_gs * 0.002",
+                "2026E": "bs_cash_pf_gs * 0.015"
+              },
+              "forecast": "lag(cash_and_st_investments, 1) * 0.038 - convertible_notes_debt * 0.015",
+              "currency": "USD",
+              "scale": 1000000000,
+              "mechanism": "Earns 3.8% on beginning cash less ~1.5% cash coupon on $109.7B converts, capturing real interest on the $244.5B reserve."
+            },
+            {
+              "id": "tax_expense",
+              "label": "Income Tax Expense (21% Effective Rate When Profitable)",
+              "period_expressions": {
+                "2025A": "total_revenue * 0",
+                "2026E": "total_revenue * 0"
+              },
+              "forecast": "max(total_revenue * 0, operating_income + net_interest_income) * 0.21",
+              "currency": "USD",
+              "scale": 1000000000
+            },
+            {
+              "id": "net_income",
+              "label": "Core Net Income (Excl. Legacy Convert Fair-Value Noise)",
+              "expression": "operating_income + net_interest_income - tax_expense",
+              "currency": "USD",
+              "scale": 1000000000
+            },
+            {
+              "id": "sbc_expense",
+              "label": "Non-Cash Stock-Based Compensation Add-Back (SBC)",
+              "period_expressions": {
+                "2025A": "sbc_2025a",
+                "2026E": "sbc_9m_26 * 1.45"
+              },
+              "forecast": "total_revenue * clamp(0.10 - 0.01 * (period_idx - 2), 0.06, 0.09)",
+              "currency": "USD",
+              "scale": 1000000000,
+              "mechanism": "Tapers from ~9.9% of 9M'26 revenue toward 6% by 2030E; added back to CFO and credited to stockholders' equity."
+            },
+            {
+              "id": "capex",
+              "label": "Owned Compute Hardware & Data Center CapEx",
+              "period_expressions": {
+                "2025A": "total_revenue * 0.16",
+                "2026E": "total_revenue * 0.06"
+              },
+              "forecast": "total_revenue * 0.075",
+              "currency": "USD",
+              "scale": 1000000000,
+              "mechanism": "Reflects accelerating direct investment in dedicated compute clusters and data centers (7.5% of forecast revenue)."
+            },
+            {
+              "id": "da_expense",
+              "label": "Depreciation & Amortization Add-Back (D&A)",
+              "period_expressions": {
+                "2025A": "total_revenue * 0.07",
+                "2026E": "bs_noncash_assets_pf * 0.065"
+              },
+              "forecast": "lag(ppe_and_rou_net, 1) * 0.22",
+              "currency": "USD",
+              "scale": 1000000000
+            },
+            {
+              "id": "operating_ar_and_other",
+              "label": "[Balance Sheet] Accounts Receivable, Prepaids & Other Operating Assets",
+              "period_expressions": {
+                "2025A": "bs_noncash_assets_pf * 0.14",
+                "2026E": "bs_noncash_assets_pf * 0.60"
+              },
+              "forecast": "total_revenue * 0.20",
+              "currency": "USD",
+              "scale": 1000000000,
+              "mechanism": "2026E plus PP&E reconciles exactly to 424B4 pro forma non-cash assets ($22.48B); scales at 20% of revenue on cloud billing cycles."
+            },
+            {
+              "id": "ppe_and_rou_net",
+              "label": "[Balance Sheet] Net PP&E and Right-of-Use Assets",
+              "period_expressions": {
+                "2025A": "bs_noncash_assets_pf * 0.10",
+                "2026E": "bs_noncash_assets_pf * 0.40"
+              },
+              "forecast": "lag(ppe_and_rou_net, 1) + capex - da_expense",
+              "currency": "USD",
+              "scale": 1000000000
+            },
+            {
+              "id": "convertible_notes_debt",
+              "label": "[Balance Sheet] Remaining Convertible Notes Debt",
+              "period_expressions": {
+                "2025A": "bs_conv_notes_pf * 0.27",
+                "2026E": "bs_conv_notes_pf"
+              },
+              "forecast": "bs_conv_notes_pf",
+              "currency": "USD",
+              "scale": 1000000000
+            },
+            {
+              "id": "operating_liabilities",
+              "label": "[Balance Sheet] Operating Liabilities (Deferred Rev RPO / Compute AP / Leases)",
+              "period_expressions": {
+                "2025A": "bs_op_liabilities_pf * 0.26",
+                "2026E": "bs_op_liabilities_pf"
+              },
+              "forecast": "total_revenue * 0.16 + (serving_compute_cogs + rd_expense) * 0.14",
+              "currency": "USD",
+              "scale": 1000000000,
+              "mechanism": "Customer prepayments/RPO and compute payables scale with revenue and spend, providing an operating cash flow buffer."
+            },
+            {
+              "id": "working_capital_cash_change",
+              "label": "[Cash Flow] Net Working Capital Cash Inflow / (Outflow)",
+              "period_expressions": {
+                "2025A": "cfo_9m_26 * 0.15",
+                "2026E": "cfo_9m_26 * 0.45"
+              },
+              "forecast": "(operating_liabilities - lag(operating_liabilities, 1)) - (operating_ar_and_other - lag(operating_ar_and_other, 1))",
+              "currency": "USD",
+              "scale": 1000000000
+            },
+            {
+              "id": "operating_cash_flow",
+              "label": "[Cash Flow] Operating Cash Flow (CFO)",
+              "period_expressions": {
+                "2026E": "cfo_9m_26 * 1.48"
+              },
+              "expression": "net_income + sbc_expense + da_expense + working_capital_cash_change",
+              "currency": "USD",
+              "scale": 1000000000
+            },
+            {
+              "id": "free_cash_flow",
+              "label": "[Cash Flow] Free Cash Flow (FCF = CFO - CapEx)",
+              "expression": "operating_cash_flow - capex",
+              "currency": "USD",
+              "scale": 1000000000,
+              "chart_role": "primary"
+            },
+            {
+              "id": "cash_and_st_investments",
+              "label": "[Balance Sheet] Ending Cash & Short-Term Investments",
+              "period_expressions": {
+                "2025A": "bs_cash_pf_gs * 0.16",
+                "2026E": "bs_cash_pf_gs"
+              },
+              "forecast": "lag(cash_and_st_investments, 1) + free_cash_flow",
+              "currency": "USD",
+              "scale": 1000000000,
+              "mechanism": "2026E anchors exactly on $244.55B post-greenshoe pro forma cash; 2027E–2030E rolls forward by annual FCF."
+            },
+            {
+              "id": "total_assets",
+              "label": "[Balance Sheet] Total Assets",
+              "expression": "cash_and_st_investments + operating_ar_and_other + ppe_and_rou_net",
+              "currency": "USD",
+              "scale": 1000000000
+            },
+            {
+              "id": "total_liabilities",
+              "label": "[Balance Sheet] Total Liabilities",
+              "expression": "convertible_notes_debt + operating_liabilities",
+              "currency": "USD",
+              "scale": 1000000000
+            },
+            {
+              "id": "shareholders_equity",
+              "label": "[Balance Sheet] Stockholders' Equity",
+              "period_expressions": {
+                "2025A": "total_assets - total_liabilities",
+                "2026E": "bs_equity_pf_gs"
+              },
+              "forecast": "lag(shareholders_equity, 1) + net_income + sbc_expense",
+              "currency": "USD",
+              "scale": 1000000000
+            },
+            {
+              "id": "ending_net_cash",
+              "label": "[Balance Sheet] Ending Net Cash (Cash Less Convertibles)",
+              "expression": "cash_and_st_investments - convertible_notes_debt",
+              "currency": "USD",
+              "scale": 1000000000
+            },
+            {
+              "id": "implied_ev_to_revenue",
+              "label": "Implied Forward EV / Revenue at $111.78 Spot (vs. 10x–15x Anchor)",
+              "expression": "(dec02_close_price * post_greenshoe_shares - pro_forma_net_cash_gs) / total_revenue",
+              "unit": "multiple",
+              "scale": 1,
+              "belief_refs": [
+                "b_val_switching_cost_v2"
+              ]
+            },
+            {
+              "id": "pv_fcf_cum",
+              "label": "2027E–2030E Cumulative PV of Free Cash Flow (12% WACC)",
+              "expression": "cum_sum(where(period_idx >= 3, free_cash_flow / (1.12 ** (period_idx - 2)), total_revenue * 0))",
+              "currency": "USD",
+              "scale": 1000000000,
+              "chart_role": "hidden"
+            },
+            {
+              "id": "dcf_full_share_price_series",
+              "label": "Full 3-Statement DCF Intrinsic Value / Share (PV FCF + 2030E TV + Net Cash)",
+              "expression": "(pv_fcf_cum + max(total_revenue * 0, operating_income) * 0.79 * exit_nopat_multiple_2030 / 1.5735 + pro_forma_net_cash_gs) / post_greenshoe_shares",
+              "unit": "USD/share",
+              "scale": 1
+            },
+            {
+              "id": "c_end_2028e_s",
+              "label": "2028E C-End Sync",
               "kind": "scalar",
-              "expression": "(usage_9m_26 + usage_q3_26 * 1.18) * ((1 + usage_growth_2027 * 0.65) * (1 - annual_price_cut)) ** 4 + (sub_9m_26 + sub_q3_26 * 1.24) * (1 + seat_growth_2027 * 0.65) ** 4",
+              "expression": "(oct_arr_26 * 0.154321) * (1 + c_end_sub_growth) * (1 + c_end_sub_growth * 0.72)",
+              "currency": "USD",
+              "scale": 1000000000,
+              "chart_role": "hidden"
+            },
+            {
+              "id": "b_coding_2028e_s",
+              "label": "2028E B-Coding Sync",
+              "kind": "scalar",
+              "expression": "(oct_arr_26 * 0.512346) * (1 + b_coding_density_growth) * (1 + b_coding_density_growth * 0.72) * ((1 - effective_api_price_cut) ** 2)",
+              "currency": "USD",
+              "scale": 1000000000,
+              "chart_role": "hidden"
+            },
+            {
+              "id": "b_noncoding_2028e_s",
+              "label": "2028E B-NonCoding Sync",
+              "kind": "scalar",
+              "expression": "(oct_arr_26 * 0.333333) * (1 + b_noncoding_workflow_growth) * (1 + b_noncoding_workflow_growth * 0.72) * ((1 - effective_api_price_cut) ** 2)",
+              "currency": "USD",
+              "scale": 1000000000,
+              "chart_role": "hidden"
+            },
+            {
+              "id": "rev_2028e_s",
+              "label": "2028E Synced Revenue",
+              "kind": "scalar",
+              "expression": "c_end_2028e_s + b_coding_2028e_s + b_noncoding_2028e_s",
+              "currency": "USD",
+              "scale": 1000000000,
+              "chart_role": "hidden"
+            },
+            {
+              "id": "cogs_2028e_s",
+              "label": "2028E Serving COGS Sync",
+              "kind": "scalar",
+              "expression": "((b_coding_2028e_s + b_noncoding_2028e_s) * 0.135 + c_end_2028e_s * 0.175 * seat_compute_intensity) * ((1 - unit_inference_efficiency_gain) / (1 - effective_api_price_cut)) * (1 + burst_spillover_surcharge_pct)",
+              "currency": "USD",
+              "scale": 1000000000,
+              "chart_role": "hidden"
+            },
+            {
+              "id": "idle_2028e_s",
+              "label": "2028E Idle Commitment Charge Sync",
+              "kind": "scalar",
+              "expression": "max(rev_2028e_s * 0, committed_2030_compute_floor * 0.76 - cogs_2028e_s - (rd_q3_26 * 4.2) * ((1 + rd_annual_growth_rate) ** 2) - rev_2028e_s * 0.075)",
+              "currency": "USD",
+              "scale": 1000000000,
+              "chart_role": "hidden"
+            },
+            {
+              "id": "op_income_2028e_s",
+              "label": "2028E Synced EBIT",
+              "kind": "scalar",
+              "expression": "rev_2028e_s - cogs_2028e_s - (rd_q3_26 * 4.2) * ((1 + rd_annual_growth_rate) ** 2) - ((b_coding_2028e_s + b_noncoding_2028e_s) * 0.45 * 0.15 + rev_2028e_s * 0.085) - idle_2028e_s",
+              "currency": "USD",
+              "scale": 1000000000,
+              "chart_role": "hidden"
+            },
+            {
+              "id": "c_end_2030e_anchor",
+              "label": "2030E C-End Sync",
+              "kind": "scalar",
+              "expression": "c_end_2028e_s * (1 + c_end_sub_growth * 0.48) * (1 + c_end_sub_growth * 0.30)",
+              "currency": "USD",
+              "scale": 1000000000,
+              "chart_role": "hidden"
+            },
+            {
+              "id": "b_coding_2030e_anchor",
+              "label": "2030E B-Coding Sync",
+              "kind": "scalar",
+              "expression": "b_coding_2028e_s * (1 + b_coding_density_growth * 0.48) * (1 + b_coding_density_growth * 0.30) * ((1 - effective_api_price_cut) ** 2)",
+              "currency": "USD",
+              "scale": 1000000000,
+              "chart_role": "hidden"
+            },
+            {
+              "id": "b_noncoding_2030e_anchor",
+              "label": "2030E B-NonCoding Sync",
+              "kind": "scalar",
+              "expression": "b_noncoding_2028e_s * (1 + b_noncoding_workflow_growth * 0.48) * (1 + b_noncoding_workflow_growth * 0.30) * ((1 - effective_api_price_cut) ** 2)",
+              "currency": "USD",
+              "scale": 1000000000,
+              "chart_role": "hidden"
+            },
+            {
+              "id": "rev_2030e_anchor",
+              "label": "2030E Synced Revenue (Exact Parity w/ 3-Statement 2030E)",
+              "kind": "scalar",
+              "expression": "c_end_2030e_anchor + b_coding_2030e_anchor + b_noncoding_2030e_anchor",
+              "currency": "USD",
+              "scale": 1000000000,
+              "chart_role": "hidden"
+            },
+            {
+              "id": "cogs_2030e_s",
+              "label": "2030E Serving COGS Sync",
+              "kind": "scalar",
+              "expression": "((b_coding_2030e_anchor + b_noncoding_2030e_anchor) * 0.135 + c_end_2030e_anchor * 0.175 * seat_compute_intensity) * ((1 - unit_inference_efficiency_gain) / (1 - effective_api_price_cut)) * (1 + burst_spillover_surcharge_pct)",
+              "currency": "USD",
+              "scale": 1000000000,
+              "chart_role": "hidden"
+            },
+            {
+              "id": "idle_2030e_s",
+              "label": "2030E Idle Commitment Charge Sync",
+              "kind": "scalar",
+              "expression": "max(rev_2030e_anchor * 0, committed_2030_compute_floor - cogs_2030e_s - (rd_q3_26 * 4.2) * ((1 + rd_annual_growth_rate) ** 4) - rev_2030e_anchor * 0.075)",
               "currency": "USD",
               "scale": 1000000000,
               "chart_role": "hidden"
             },
             {
               "id": "compute_and_rd_2030e",
-              "label": "2030E Total Serving Compute & Frontier R&D",
+              "label": "2030E Total Serving Compute, Frontier R&D & Idle Charge",
               "kind": "scalar",
-              "expression": "max(rev_2030e_anchor * 0.145 * seat_compute_intensity * ((1 - unit_inference_efficiency_gain) / (1 - annual_price_cut)) * (1 + burst_spillover_surcharge_pct) + (rd_9m_26 + rd_q3_26 * 1.06) * (1 + rd_annual_growth_rate) ** 4, committed_2030_compute_floor)",
+              "expression": "cogs_2030e_s + (rd_q3_26 * 4.2) * ((1 + rd_annual_growth_rate) ** 4) + idle_2030e_s",
               "currency": "USD",
               "scale": 1000000000
             },
             {
               "id": "op_income_2030e_anchor",
-              "label": "2030E Modeled Operating Profit",
+              "label": "2030E Core EBIT (Exact Parity w/ 3-Statement 2030E)",
               "kind": "scalar",
-              "expression": "rev_2030e_anchor * 0.875 - compute_and_rd_2030e",
+              "expression": "rev_2030e_anchor - compute_and_rd_2030e - ((b_coding_2030e_anchor + b_noncoding_2030e_anchor) * 0.45 * 0.15 + rev_2030e_anchor * 0.085)",
               "currency": "USD",
               "scale": 1000000000
             },
             {
-              "id": "implied_share_price",
-              "label": "Implied Intrinsic Value per Share (vs. $83.00 IPO / $82.79 Close)",
+              "id": "interim_fcf_pv_anchor",
+              "label": "2027E–2030E Interim FCF PV (Synced w/ 2028E & 2030E)",
               "kind": "scalar",
-              "expression": "(max(0, op_income_2030e_anchor) * 0.79 * exit_nopat_multiple_2030 / 1.5735 + pro_forma_net_cash) / post_ipo_shares",
+              "expression": "((op_income_2028e_s * 0.62 + op_income_2030e_anchor * 0.38) * 0.79 + (bs_cash_pf_gs * 0.038 - bs_conv_notes_pf * 0.015) * 0.79) * 3.0373",
+              "currency": "USD",
+              "scale": 1000000000,
+              "chart_role": "hidden"
+            },
+            {
+              "id": "implied_share_price",
+              "label": "Visible Core Intrinsic Value / Share (3-Statement DCF vs. $111.78 Close / $83 IPO)",
+              "kind": "scalar",
+              "expression": "(max(rev_2030e_anchor * 0, op_income_2030e_anchor) * 0.79 * exit_nopat_multiple_2030 / 1.5735 + interim_fcf_pv_anchor + pro_forma_net_cash_gs) / post_greenshoe_shares",
               "unit": "USD/share",
               "scale": 1,
               "chart_role": "valuation",
               "belief_refs": [
-                "b_broken_ipo_83_debate"
+                "b_val_switching_cost_v2",
+                "b_incremental_market_option"
+              ],
+              "mechanism": "Discounts 2030E NOPAT terminal value at 12% WACC plus 2027–2030 FCF PV and $134.8B net cash across 13.367B basic shares; gap vs. $111.78 isolates market-implied unseen TAM option value."
+            },
+            {
+              "id": "implied_option_gap_per_share",
+              "label": "Market-Implied Option Premium / (Discount) vs. Visible Core ($111.78 Spot)",
+              "kind": "scalar",
+              "expression": "dec02_close_price - implied_share_price",
+              "unit": "USD/share",
+              "scale": 1,
+              "belief_refs": [
+                "b_incremental_market_option"
+              ],
+              "mechanism": "Positive values show how much unseen incremental TAM or above-base execution spot price requires just to break even."
+            },
+            {
+              "id": "qual_unseen_incremental_tam",
+              "label": "Unseen Incremental Market Option (Who Earns Net-New Money From AI?)",
+              "kind": "qualitative",
+              "affects": [
+                "b_noncoding_workflow_revenue",
+                "implied_share_price",
+                "implied_option_gap_per_share"
+              ],
+              "mechanism": "True large incremental markets require net-new value creation (new drugs, materials, or unimagined AI-native businesses)—not toys or disguised substitution; kept out of Model 1 line items and priced explicitly in Model 2.",
+              "open_question": "How many dollars per share of unseen AI-native incremental market is $111.78 forcing us to pay upfront?",
+              "belief_refs": [
+                "b_incremental_market_option"
               ]
             },
             {
-              "id": "contractual_compute_floor",
-              "label": "Contractual Annual Compute Floor ($451.6B Schedule)",
-              "period_expressions": {
-                "2025A": "cor_2025a + rd_2025a",
-                "2026E": "cor_9m_26 + rd_9m_26 + rd_q3_26 * 1.25"
-              },
-              "forecast": "committed_2030_compute_floor * (0.58 + 0.07 * period_idx)",
-              "currency": "USD",
-              "scale": 1000000000,
-              "belief_refs": [
-                "b_901b_commitment_wall"
-              ],
-              "mechanism": "Rising annual contractual obligation from $70.7B NTM toward 2030E committed clusters."
-            },
-            {
               "id": "qual_short_term_burst_spillover",
-              "label": "Short-Term Burst Compute Premium ($5.0B in Q3)",
+              "label": "Short-Term Burst Compute Surcharge ($5.0B Spike in Q3 2026)",
               "kind": "qualitative",
               "affects": [
                 "serving_compute_cogs",
                 "operating_income"
               ],
-              "mechanism": "When monthly ARR jumps ($71B Sep -> $81B Oct) outpace reserved cluster delivery, Anthropic buys short-term compute at a steep premium, swinging GAAP operating margins.",
-              "open_question": "How quickly do newly funded IPO/Class N partner clusters retire the $5B/quarter short-term burst premium?",
+              "mechanism": "When monthly ARR surges ahead of reserved cluster delivery, buying spot capacity avoids throttling but swings quarterly GAAP EBIT sharply.",
+              "open_question": "As IPO proceeds fund reserved clusters, how quickly does residual burst compute spillover normalize in 2027E–2028E?",
               "belief_refs": [
-                "b_note8_and_burst_v2"
+                "b_commitment_wall_and_friction"
               ]
             }
           ],
           "views": [
             {
-              "id": "revenue_and_operating_profit",
-              "title": "Total Revenue vs. Core Operating Income Trajectory ($B, 2025A-2030E)",
+              "id": "revenue_by_payer_engine",
+              "title": "Revenue Trajectory by True Economic Payer ($B, 2025A–2030E)",
+              "chart_type": "bar",
+              "outputs": [
+                "c_end_sub_revenue",
+                "b_coding_revenue",
+                "b_noncoding_workflow_revenue"
+              ]
+            },
+            {
+              "id": "revenue_ebit_fcf_trajectory",
+              "title": "3-Statement Trajectory: Revenue, Core EBIT & Free Cash Flow ($B)",
               "chart_type": "bar",
               "outputs": [
                 "total_revenue",
-                "operating_income"
+                "operating_income",
+                "free_cash_flow"
               ]
             },
             {
               "id": "op_income_2028_waterfall",
-              "title": "2028E Operating Profit Bridge (Revenue Less Serving COGS, R&D & GTM)",
+              "title": "2028E EBIT Bridge (Revenue Less Serving COGS, Frontier R&D & Cloud/GTM)",
               "chart_type": "waterfall",
               "node_id": "operating_income",
               "period_id": "2028E"
             },
             {
               "id": "share_price_sensitivity_2d",
-              "title": "Implied $/Share Sensitivity (2027E Usage Growth x Frontier R&D Growth)",
+              "title": "Intrinsic Value / Share Sensitivity (Non-Coding Growth × Effective Price Cut)",
               "chart_type": "sensitivity_heatmap",
               "node_id": "implied_share_price",
               "x": {
-                "assumption_id": "usage_growth_2027",
+                "assumption_id": "b_noncoding_workflow_growth",
                 "values": [
-                  45.0,
-                  65.0,
+                  55.0,
                   85.0,
-                  105.0,
-                  120.0
+                  115.0,
+                  140.0,
+                  160.0
                 ]
               },
               "y": {
-                "assumption_id": "rd_annual_growth_rate",
+                "assumption_id": "effective_api_price_cut",
                 "values": [
-                  14.0,
+                  8.0,
+                  12.0,
+                  15.0,
                   20.0,
-                  24.0,
-                  32.0
+                  24.0
                 ]
               }
             }
@@ -555,11 +1081,25 @@
           "checks": [
             {
               "id": "positive_total_revenue",
-              "expression": "total_revenue > 0"
+              "expression": "total_revenue > total_revenue * 0"
+            },
+            {
+              "id": "balance_sheet_reconciles",
+              "expression": "where(period_idx >= 2, total_assets - total_liabilities - shareholders_equity, total_assets * 0)",
+              "currency": "USD",
+              "scale": 1000000000,
+              "tolerance": 0.05
+            },
+            {
+              "id": "scalar_series_op_income_sync",
+              "expression": "where(period_idx == 6, operating_income - op_income_2030e_anchor, operating_income * 0)",
+              "currency": "USD",
+              "scale": 1000000000,
+              "tolerance": 0.05
             }
           ]
         },
-        "change_summary": "Added a $98B 2030E Non-Cancellable Compute & R&D Floor and a 4.5% Residual Short-Term Burst Compute Surcharge, promoting the qualitative commitment schedule node into a quantified floor."
+        "change_summary": "Adds $132B (2030E) irrevocable annual compute & infra floor (exact $451.6B pre-2031 alignment) and 4.5% residual burst surcharge, flowing unutilized commitment charges across IS, CFS, and BS."
       },
       "status": "pending",
       "decision_at": null,
@@ -567,17 +1107,18 @@
       "applied_promote_id": null
     },
     {
-      "item_id": "it_challenge_seat_loops",
+      "item_id": "it_challenge_low_switching_churn",
       "op": "challenge_belief",
-      "title": "Red-Team: Multi-Agent Cowork Loops Could Push Seat Compute Intensity Above 1.45x",
-      "summary": "Flags background multi-step document and code execution in fixed-fee Enterprise Cowork seats as a gross-margin headwind if token caps are relaxed.",
+      "title": "Red-Team Challenge: Top-5 Accounts (25% of Revenue) & Multi-Model Routing Could Accelerate Churn",
+      "summary": "Combines 424B4 customer concentration with low developer switching costs to flag non-linear coding/API churn during any model-lead gap.",
       "payload": {
-        "belief_id": "b_claude_code_dual_engine",
-        "counter_evidence": "While Q3 subscription revenue ($3.714B) outpaced H1 ($3.222B), autonomous Cowork workflows execute 15-40 tool calls per user prompt — raising per-seat serving tokens 1.4x-1.6x unless tiered usage overages apply.",
+        "belief_id": "b_price_elasticity_user_split",
+        "counter_evidence": "Form 424B4 discloses Top-5 customers account for ~25% of total revenue while major IDEs and enterprise gateways support instant multi-model routing; combined with late-Nov's 6-week pretraining pause, a brief rival lead in H1 2027 could flip coding net elasticity negative and amplify idle compute charges.",
         "source_refs": [
-          "sec_424b4_20261119#rev_disagg_and_rpo"
+          "sec_424b4_20261119#rev_disagg_and_customers",
+          "post_ipo_market_20261202#pretraining_pause_and_form4"
         ],
-        "suggested_statement": "Claude Code and Cowork drive rapid subscription compounding ($3.71B in Q3), but preserving >82% serving gross margin requires enterprise overage tiers as background agentic loops intensify."
+        "suggested_statement": "Across the three payer segments, B-end coding/developer revenue (~51%) carries high customer concentration (Top-5 = 25%) and minimal switching friction—its economic duration is far shorter than enterprise SaaS and must be priced off model-lead half-life rather than 900% trailing NRR."
       },
       "status": "pending",
       "decision_at": null,
@@ -587,11 +1128,11 @@
     {
       "item_id": "it_addr_commitment_ann",
       "op": "address_annotation",
-      "title": "Address Margin Note on the $451.6B Pre-2031 Compute Commitment Floor",
-      "summary": "Links the margin note on pre-2031 compute commitments to the candidate model revision for sandbox diff inspection.",
+      "title": "Address Margin Annotation: Quantified Exact $451.6B Floor Damage Across All Three Regimes",
+      "summary": "Wired the irrevocable compute floor into a sandbox model revision ready for side-by-side Diff inspection and promotion decision.",
       "payload": {
         "annotation_id": "ann_commitment_floor",
-        "response_summary": "Submitted a structural model revision binding 2027E-2030E compute & R&D to an explicit contractual commitment floor calibrated to Form 424B4 (P. 140)."
+        "response_summary": "Submitted Model 1 v2 sandbox revision wiring the $451.6B pre-2031 floor into all three statements: in Bear, cumulative 2027–2030 idle compute losses hit $91.6B, 2030E net cash falls -$77.7B, and intrinsic value drops from $32.67 to $12.30 (-62.4%)."
       },
       "status": "pending",
       "decision_at": null,

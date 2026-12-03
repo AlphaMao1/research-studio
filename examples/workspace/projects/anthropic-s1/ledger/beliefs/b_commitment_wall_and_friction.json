@@ -1,0 +1,26 @@
+{
+  "belief_id": "b_commitment_wall_and_friction",
+  "title": "Org Friction, Pricing-Power Paradox & $900.9B Compute Wall: Any Demand Stumble Hits Cash Hard",
+  "kind": "hunch",
+  "statement": "Most routine white-collar jobs carry little accountability—organizational inertia keeps headcount sticky in the short term, yet the moment a workflow becomes standardized enough to replace headcount, cheap or open-weight models attack frontier pricing power. Amid uncertain price elasticity and low switching costs, Anthropic's $900.9B multi-year compute commitments ($70.7B NTM; $451.6B pre-2031) eliminate Q3's $5.0B burst surcharge during hyper-growth, but turn into a brutal profit and cash-flow vise if non-coding adoption or model leadership stumbles.",
+  "reasoning": "Form 424B4 P.140 shows compute and lease commitments surged from $265.6B to $900.9B in one quarter with zero netting across AWS, Google, and Broadcom; the 3-statement model must link this off-balance-sheet floor directly to earnings and cash.",
+  "falsifier": "2027–2028 contracted compute runs near full utilization, contribution margin net of cloud channel fees holds 70%+, and free cash flow stays consistently positive without tapping IPO cash reserves.",
+  "conviction": "medium",
+  "evidence_status": "contested",
+  "source_refs": [
+    "sec_424b4_20261119#commitments_901b",
+    "sec_424b4_20261119#quarterly_trajectory",
+    "leopold_q3_2026_notes#sec3_trillion_math_and_elasticity"
+  ],
+  "linked_targets": [
+    "rs://anthropic-s1/doc/ant_fundamental_thesis",
+    "rs://anthropic-s1/model/operating_cash_valuation#unit_inference_efficiency_gain",
+    "rs://anthropic-s1/model/operating_cash_valuation#qual_901b_commitment_floor",
+    "rs://anthropic-s1/model/operating_cash_valuation#b_noncoding_workflow_growth"
+  ],
+  "supersedes": null,
+  "revision_note": null,
+  "origin_thread_id": null,
+  "created_at": "2026-12-03T03:28:00+00:00",
+  "updated_at": "2026-12-03T03:28:00+00:00"
+}

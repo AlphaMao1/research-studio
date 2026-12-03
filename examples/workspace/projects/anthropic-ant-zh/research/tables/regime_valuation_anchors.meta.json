@@ -1,0 +1,54 @@
+{
+  "table_id": "regime_valuation_anchors",
+  "title": "模型一（三表勾稽 + $451.6B 算力底线压测）输出的状态锚价桥接表",
+  "source_note": "直接承接 Model 1（operating_cash_valuation v1 与 r01 沙盘 v2）在乐观/基准/悲观三大世界状态下的精确每股估值输出，作为 Model 2 人类期权定价层的可审计输入底表。",
+  "data_version": "model1_bridge_20261203",
+  "source_refs": [
+    "sec_424b4_20261119#commitments_901b",
+    "post_ipo_market_20261202#price_and_msci_20261202",
+    "ipo_roadshow_vtt#long_term_target"
+  ],
+  "columns": [
+    {
+      "col_id": "anchor_id",
+      "label": "锚点标识",
+      "dtype": "str"
+    },
+    {
+      "col_id": "anchor_label",
+      "label": "状态锚点名称",
+      "dtype": "str"
+    },
+    {
+      "col_id": "basis",
+      "label": "来源口径",
+      "dtype": "str"
+    },
+    {
+      "col_id": "value_usd_b",
+      "label": "金额标尺（$B）",
+      "dtype": "decimal",
+      "currency": "USD",
+      "scale": 1000000000
+    },
+    {
+      "col_id": "per_share_usd",
+      "label": "每股价值（$/股）",
+      "dtype": "decimal",
+      "unit": "USD/share",
+      "scale": 1
+    },
+    {
+      "col_id": "ratio_pct",
+      "label": "比率（%）",
+      "dtype": "decimal",
+      "unit": "%",
+      "scale": 1
+    },
+    {
+      "col_id": "source_note",
+      "label": "推导与出处说明",
+      "dtype": "str"
+    }
+  ]
+}

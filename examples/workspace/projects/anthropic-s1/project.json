@@ -1,8 +1,9 @@
 {
+  "schema_version": "studio-project/1",
   "project_id": "prj_anthropic_s1",
   "slug": "anthropic-s1",
-  "title": "Anthropic (NASDAQ: ANT): Post-IPO Valuation at $83 vs. $901B Compute Commitments",
-  "summary": "Live post-IPO coverage following Anthropic's Nov 19, 2026 Nasdaq debut ($83.00 offer, Nov 25 close $82.79): reconciling $33.24B 9M revenue ($16.96B Q3, $81B Oct ARR), 85.7% Note 8 serving gross margin vs. $5.0B Q3 short-term burst compute, +$6.57B 9M operating cash flow, $232.4B pro forma cash, and $900.9B in multi-year compute commitments.",
+  "title": "Anthropic (NASDAQ: ANT): Fundamental Reconstruction — 3-Statement Core × Human Option Pricing",
+  "summary": "Two-layer research architecture: Model 1 anchors on Form 424B4, Dec 2 market pricing ($111.78 / $1.36T basic EV), and the post-greenshoe 3-statement baseline to segment true payers, price elasticity, and stress-test the $451.6B pre-2031 compute floor; Model 2 hands pricing sovereignty over two irreducible options (frontier leadership & AI-native incremental TAM) back to the analyst (10%/70%/20% + 50%), deriving $97.21 fair value and an actionable decision.",
   "primary_entities": [
     {
       "name": "Anthropic, PBC",
@@ -16,23 +17,24 @@
       "role": "compute_and_channel_partner"
     },
     {
-      "name": "NVIDIA",
-      "ticker": "US.NVDA",
-      "role": "strategic_investor_and_compute"
+      "name": "Google Cloud",
+      "ticker": "US.GOOGL",
+      "role": "compute_and_channel_partner"
     }
   ],
   "tags": [
     "NASDAQ: ANT",
     "Form 424B4",
-    "Post-IPO",
-    "$901B Commitments",
-    "Claude Code"
+    "Price Elasticity",
+    "3-Statement Model",
+    "$900.9B Commitments",
+    "Human Option Pricing"
   ],
   "stance": {
-    "status": "Post-IPO Coverage ($82.79 vs. $83 IPO)",
-    "summary": "Constructive near the $83 IPO watermark (~$972B EV net of $122.6B pro forma net cash, ~12x Oct $81B ARR): Q3's -$567M GAAP operating swing came from $5.0B expensive short-term burst compute and $2.09B non-cash donation match, while customer-serving gross margin held at 85.7% and 9M operating cash flow reached +$6.57B.",
-    "falsifier": "Enterprise net expansion decelerates before Anthropic grows into its $900.9B infrastructure commitment wall ($70.7B NTM, $451.6B through 2030), turning reserved cloud floors into cash burn."
+    "status": "Wait / Do Not Chase · Option-Adjusted Fair Value $97.21 (Direct Decision Line vs. Dec 2 Close $111.78)",
+    "summary": "Model 1 closes all three financial statements under the $451.6B contractual compute floor, establishing three regime anchors (Bull $183.26 / Base $86.64 / Bear $12.30). Model 2 applies my own subjective option odds—10%/70%/20% on frontier leadership and 50% on a $125B 2030E pure incremental market conditional on keeping the lead (80%)—yielding $97.21/share fair value (-13.0% expected return; no redundant safety margin layered on top once left-tail risk is priced). At $111.78, the market implies $240.5B of unseen 2030E incremental revenue. Hold off chasing above $97.21; buy below $97 or upgrade odds if Q4/Q1 proves non-coding enterprise breakout and next-gen model lead.",
+    "falsifier": "Q4 2026 / Q1 2027 non-coding enterprise breakout lifts 2027E revenue expectations to $140B+ while the next-generation model re-widens the capability gap (justifying Bull odds >=25% and Bear <=10%), moving fair value to $125+ and invalidating the wait stance."
   },
-  "created_at": "2026-11-19T14:30:00+00:00",
-  "updated_at": "2026-11-26T12:00:00+00:00"
+  "created_at": "2026-12-03T03:35:00+00:00",
+  "updated_at": "2026-12-03T05:35:00+00:00"
 }

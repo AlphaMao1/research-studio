@@ -1,0 +1,21 @@
+{
+  "source_id": "ipo_roadshow_vtt",
+  "title": "Anthropic 官方 IPO 路演视频与长期财务目标口径",
+  "type": "transcript",
+  "url": "https://ipo.anthropic.com/us/#roadshow-video",
+  "library_sha256": null,
+  "library_path": null,
+  "published_at": "2026-11-10",
+  "anchors": [
+    {
+      "anchor_id": "opus_pricing_neutrality",
+      "label": "Opus 5.5 典型任务花费下降约 40% 且利润率中性 [38:34–38:55]",
+      "quote": "Opus 5.5 典型任务客户花费比前代下降约 40%，依托多芯片调度与推理架构优化，这次调价对利润率保持中性，并显著打开高频 Agent 编程工作流用量。"
+    },
+    {
+      "anchor_id": "long_term_target",
+      "label": "管理层长期稳态成本结构与 35%+ 经营利润率目标 [39:35–40:14]",
+      "quote": "长期总算力费用占收入比向 45%–50% 靠拢，销售与渠道费用 7%–10%，人员及其他费用 7%–10%，长期调整后经营利润率超过 35%。"
+    }
+  ]
+}

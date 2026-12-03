@@ -1,0 +1,26 @@
+{
+  "belief_id": "b_commitment_wall_and_friction",
+  "title": "组织摩擦、定价权悖论与 $900.9B 算力承诺：需求一旦慢半拍，刚性底线会反噬现金流",
+  "kind": "hunch",
+  "statement": "大量简单白领工作本身并不担责，组织惯性导致企业短期很难真正撤人，而一旦流程标准化到能撤人，又最容易被廉价或开源模型吃掉定价权。在这种价格弹性不确定性和低迁移成本下，Anthropic 签下的 $900.9B 多年算力承诺（未来 12 个月 $70.7B、2030 年前 $451.6B）在高速扩张期能消除 Q3 那种 $5B 突发溢价，但只要非代码放量或领先优势慢半拍，刚性合约底线就会压穿利润和自由现金流。",
+  "reasoning": "Form 424B4 P.140 显示算力与租赁承诺 3 个月内从 $265.6B 暴涨至 $900.9B 且跨 AWS/Google/Broadcom 不可互抵；三表模型必须把这份表外硬承诺和现金流/资产负债表联动起来做压力测试。",
+  "falsifier": "2027–2028 年算力承诺持续满载运转，扣云渠道分成后贡献毛利率稳守 70%+ 且自由现金流持续转正、不需要动用 IPO 现金补算力窟窿。",
+  "conviction": "medium",
+  "evidence_status": "contested",
+  "source_refs": [
+    "sec_424b4_20261119#commitments_901b",
+    "sec_424b4_20261119#quarterly_trajectory",
+    "leopold_q3_2026_notes#sec3_trillion_math_and_elasticity"
+  ],
+  "linked_targets": [
+    "rs://anthropic-ant-zh/doc/ant_fundamental_thesis",
+    "rs://anthropic-ant-zh/model/operating_cash_valuation#unit_inference_efficiency_gain",
+    "rs://anthropic-ant-zh/model/operating_cash_valuation#qual_901b_commitment_floor",
+    "rs://anthropic-ant-zh/model/operating_cash_valuation#b_noncoding_workflow_growth"
+  ],
+  "supersedes": null,
+  "revision_note": null,
+  "origin_thread_id": null,
+  "created_at": "2026-12-03T03:28:00+00:00",
+  "updated_at": "2026-12-03T03:28:00+00:00"
+}

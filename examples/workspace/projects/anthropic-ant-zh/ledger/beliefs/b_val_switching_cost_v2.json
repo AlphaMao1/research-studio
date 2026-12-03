@@ -1,0 +1,27 @@
+{
+  "belief_id": "b_val_switching_cost_v2",
+  "title": "估值修正：10x ARR 来自 SaaS 逻辑，但 AI 高付费用户切换太容易，核心看模型领先期",
+  "kind": "my_call",
+  "statement": "直接拍 10x–15x ARR 太粗了，必须结合增速预期和续费稳定性看。10x ARR 本来是 SaaS 靠高迁移成本撑出来的估值逻辑，但 AI 用户的忠诚度低得多，特别是高付费用户——项目和代码都在本地和 GitHub 上，就像我从 Codex 切到 Antigravity 其实很简单。所以核心是模型领先性能不能保持，一旦领先断档，留存掉下来撞上刚性算力与研发成本，会同时杀业绩和杀倍数。",
+  "reasoning": "12 月 2 日 ANT 已涨至 $111.78（基本 EV ~$1.36T，约 16.8x 10月 $81B ARR）；按 10x ARR 看现价已计入 2027E 冲上 $136B+ ARR，且 9M R&D 占营收 58% 是维持领先性的刚性支出，必须靠三表勾稽检验远期自由现金流率，不能盲套 SaaS 倍数。",
+  "falsifier": "Anthropic 通过企业权限、数据沉淀或工作流深度绑定把大客户毛留存（GRR）稳在 90%+，即便竞品模型短暂反超也不出现成批迁移。",
+  "conviction": "high",
+  "evidence_status": "partial",
+  "source_refs": [
+    "post_ipo_market_20261202#price_and_msci_20261202",
+    "post_ipo_market_20261202#greenshoe_exercised",
+    "sec_424b4_20261119#note8_functional_9m"
+  ],
+  "linked_targets": [
+    "rs://anthropic-ant-zh/doc/ant_fundamental_thesis",
+    "rs://anthropic-ant-zh/model/operating_cash_valuation#implied_share_price",
+    "rs://anthropic-ant-zh/model/operating_cash_valuation#implied_ev_to_revenue",
+    "rs://anthropic-ant-zh/model/operating_cash_valuation#b_coding_density_growth",
+    "rs://anthropic-ant-zh/model/operating_cash_valuation#exit_nopat_multiple_2030"
+  ],
+  "supersedes": "b_val_10x_arr_v1",
+  "revision_note": "复盘 10x ARR 的 SaaS 估值本源后修正：结合自身从 Codex 切换 Antigravity 的低迁移体验与 12 月 2 日 $111.78 最新估值水位，将估值锚从静态倍数升级为“增速预期 × 模型领先期留存 × 三表稳态现金流”。",
+  "origin_thread_id": null,
+  "created_at": "2026-12-03T03:25:00+00:00",
+  "updated_at": "2026-12-03T03:25:00+00:00"
+}

@@ -1,0 +1,11 @@
+{
+  "scenario_id": "bull_conviction",
+  "title": "高信念多头定价对照：强领先 35% / 温和 55% / 断档 10% + 纯增量 60%",
+  "summary": "展示什么程度的期权信念才能让 $111.78 现价显得便宜：需同时押注强领先概率超 30%、断档风险压至 10% 且纯增量新市场高度兑现。",
+  "overrides": {
+    "p_frontier_lead_bull": 35.0,
+    "p_lead_loss_bear": 10.0,
+    "p_unseen_tam_hit": 60.0,
+    "unseen_tam_2030_rev_b": 150.0
+  }
+}

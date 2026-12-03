@@ -1,0 +1,54 @@
+{
+  "table_id": "regime_valuation_anchors",
+  "title": "Model 1 (3-Statement Core + $451.6B Commitment Floor) Regime Anchor Bridge Table",
+  "source_note": "Bridges exact Bull / Base / Bear per-share outputs from Model 1 (operating_cash_valuation v1 and r01 sandbox v2) as audited inputs into Model 2 (Human Option Pricing & Direct Decision Layer).",
+  "data_version": "model1_bridge_20261203",
+  "source_refs": [
+    "sec_424b4_20261119#commitments_901b",
+    "post_ipo_market_20261202#price_and_msci_20261202",
+    "ipo_roadshow_vtt#long_term_target"
+  ],
+  "columns": [
+    {
+      "col_id": "anchor_id",
+      "label": "Anchor ID",
+      "dtype": "str"
+    },
+    {
+      "col_id": "anchor_label",
+      "label": "Regime Anchor",
+      "dtype": "str"
+    },
+    {
+      "col_id": "basis",
+      "label": "Source Basis",
+      "dtype": "str"
+    },
+    {
+      "col_id": "value_usd_b",
+      "label": "Scale ($B)",
+      "dtype": "decimal",
+      "currency": "USD",
+      "scale": 1000000000
+    },
+    {
+      "col_id": "per_share_usd",
+      "label": "Value ($/share)",
+      "dtype": "decimal",
+      "unit": "USD/share",
+      "scale": 1
+    },
+    {
+      "col_id": "ratio_pct",
+      "label": "Ratio (%)",
+      "dtype": "decimal",
+      "unit": "%",
+      "scale": 1
+    },
+    {
+      "col_id": "source_note",
+      "label": "Derivation & Provenance",
+      "dtype": "str"
+    }
+  ]
+}

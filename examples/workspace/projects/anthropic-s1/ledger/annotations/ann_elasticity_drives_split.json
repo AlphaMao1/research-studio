@@ -1,0 +1,13 @@
+{
+  "annotation_id": "ann_elasticity_drives_split",
+  "target_uri": "rs://anthropic-s1/model/operating_cash_valuation#effective_api_price_cut",
+  "target_label": "Effective Frontier API Price Deflation (Elasticity Offset)",
+  "quote": "Who pays for massive growth—and how much—is a price-elasticity problem where cost substitution and expansion coexist",
+  "body": "Don't model by cloud channel (AWS vs. Direct) or slap on one headline growth rate, and don't over-fragment C-end tiers into false precision. Focus on the real economic trunks that drive company value: separate personal out-of-pocket spend, B-end coding, B-end non-coding workflows, and the incremental market we hadn't priced yet—then check everything through a fully linked 3-statement model.",
+  "intent": "question",
+  "status": "active",
+  "addressed_by_thread": null,
+  "response_summary": null,
+  "created_at": "2026-12-03T03:34:00+00:00",
+  "updated_at": "2026-12-03T03:34:00+00:00"
+}

@@ -1,0 +1,11 @@
+anchor_id,anchor_label,basis,value_usd_b,per_share_usd,ratio_pct,source_note
+bull_v2_price,Bull Regime Anchor (w/ $451.6B Commitment Floor),Model1_v2_Bull,,183.26,,operating_cash_valuation v2 enterprise_breakthrough
+base_v2_price,Base Regime Anchor (w/ $451.6B Commitment Floor),Model1_v2_Base,,86.64,,operating_cash_valuation v2 base
+bear_v2_price,Bear Regime Anchor (w/ $451.6B Commitment Floor),Model1_v2_Bear,,12.30,,operating_cash_valuation v2 commitment_overhang
+bull_v1_price,Bull Unconstrained Anchor (v1 Smooth Compute),Model1_v1_Bull,,185.28,,operating_cash_valuation v1 enterprise_breakthrough
+base_v1_price,Base Unconstrained Anchor (v1 Smooth Compute),Model1_v1_Base,,91.64,,operating_cash_valuation v1 base
+bear_v1_price,Bear Unconstrained Anchor (v1 Smooth Compute),Model1_v1_Bear,,32.67,,operating_cash_valuation v1 commitment_overhang
+spot_price_dec02,"NASDAQ: ANT Latest Close (Dec 2, 2026)",Market_Close,,111.78,,post_ipo_market_20261202#price_and_msci_20261202
+ipo_price,"IPO Offer Price (Nov 18, 2026)",IPO_Offer,,83.00,,sec_424b4_20261119
+tam_pv_per_100b,PV per Share for Each $100B of 2030E Incremental Rev,Valuation_Factor,,31.55,,35% steady EBIT margin x 79% after-tax x 24x NOPAT / 1.5735 disc / 13.367B sh
+tam_unit_scale,Incremental Revenue Unit Scale ($100B Benchmark),Scale_Anchor,100.000,,,Dimensionless normalization base for arbitrary $B incremental TAM pool

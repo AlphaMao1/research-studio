@@ -1,0 +1,73 @@
+{
+  "table_id": "s1_financial_anchors",
+  "title": "Anthropic (NASDAQ: ANT) 终版招股书三表底稿、绿鞋股本与 2026 年 12 月初行情底表",
+  "source_note": "核验自 SEC CIK 0002130357 Form 424B4（2026-11-19）、绿鞋行权披露及截至 2026-12-02 Nasdaq 收盘行情；行级 measure_kind 严守单季流量、累计流量、运行率与时点存量隔离。",
+  "data_version": "sec_424b4_20261202",
+  "source_refs": [
+    "sec_424b4_20261119#quarterly_trajectory",
+    "sec_424b4_20261119#rev_disagg_and_customers",
+    "sec_424b4_20261119#note8_functional_9m",
+    "sec_424b4_20261119#three_statement_pro_forma_bs",
+    "sec_424b4_20261119#commitments_901b",
+    "post_ipo_market_20261202#price_and_msci_20261202",
+    "post_ipo_market_20261202#greenshoe_exercised"
+  ],
+  "row_dimensions": {
+    "measure_kind": "measure_kind"
+  },
+  "columns": [
+    {
+      "col_id": "metric_id",
+      "label": "指标标识",
+      "dtype": "str"
+    },
+    {
+      "col_id": "metric_label",
+      "label": "披露指标名称",
+      "dtype": "str"
+    },
+    {
+      "col_id": "period_label",
+      "label": "期间/时点",
+      "dtype": "str"
+    },
+    {
+      "col_id": "measure_kind",
+      "label": "会计口径",
+      "dtype": "str"
+    },
+    {
+      "col_id": "value_usd_b",
+      "label": "金额（十亿美元）",
+      "dtype": "decimal",
+      "currency": "USD",
+      "scale": 1000000000
+    },
+    {
+      "col_id": "ratio_pct",
+      "label": "比率（%）",
+      "dtype": "decimal",
+      "unit": "%",
+      "scale": 1
+    },
+    {
+      "col_id": "per_share_usd",
+      "label": "每股价格（美元）",
+      "dtype": "decimal",
+      "unit": "USD/share",
+      "scale": 1
+    },
+    {
+      "col_id": "shares_b",
+      "label": "股本（十亿股）",
+      "dtype": "decimal",
+      "unit": "shares",
+      "scale": 1000000000
+    },
+    {
+      "col_id": "source_note",
+      "label": "出处与口径说明",
+      "dtype": "str"
+    }
+  ]
+}

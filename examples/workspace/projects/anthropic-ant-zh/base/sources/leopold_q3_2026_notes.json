@@ -1,0 +1,21 @@
+{
+  "source_id": "leopold_q3_2026_notes",
+  "title": "Leopold Aschenbrenner（态势感知基金）2026Q3 致投资者信（Letter 5）与个人精读笔记",
+  "type": "note",
+  "url": null,
+  "library_sha256": null,
+  "library_path": null,
+  "published_at": "2026-11-30",
+  "anchors": [
+    {
+      "anchor_id": "sec2_rsi_and_internal_compute",
+      "label": "§2.3–§2.4 内部 1/3 算力自耗、45x 代码量与个人质疑笔记",
+      "quote": "Leopold 称 Anthropic 内部研发自耗占全球 Claude 总算力约 1/3、人均日代码量较 2024 年升 45 倍、人机工时比 19:1，并外推 2027 年实现 50%→95% 研发自动化。个人批注：1/3 自耗不是 ROI 推论而是高速进化企业的生存期权豪赌；泡沫论质疑的不是代码行数，而是活动量背后真正价值贡献曲线的持续 Scaling 难度。"
+    },
+    {
+      "anchor_id": "sec3_trillion_math_and_elasticity",
+      "label": "§3.3–§3.4 2027 $600B–$780B ARR 激进预测、鲸鱼客户算账与价格弹性思考",
+      "quote": "Leopold 预测 Anthropic 2027 年底 ARR 达 $600B–$780B（vs 华尔街共识 $120B–$200B），靠全球数万家企业年付 $2,000 万+ 切入白领薪酬盘。个人核心追问：收入必须按真实付费主体（C 端个人 vs B 端公司）穿透而非只看 AWS 渠道；对企业而言降本替代与增本扩张并存，是复杂的价格弹性问题，且普通简单白领工作本身不担责、难撤人但易被廉价模型吃掉定价权。"
+    }
+  ]
+}

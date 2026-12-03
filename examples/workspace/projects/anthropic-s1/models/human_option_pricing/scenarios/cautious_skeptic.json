@@ -1,0 +1,11 @@
+{
+  "scenario_id": "cautious_skeptic",
+  "title": "Tail-Risk Skeptic Benchmark: Strong Lead 5% / Base 65% / Lose Lead 30% + Incremental 25%",
+  "summary": "If lead-loss risk rises to 30% and pure incremental TAM gets only 25% odds on a $100B scale, option-adjusted fair value falls to ~$74.7/share.",
+  "overrides": {
+    "p_frontier_lead_bull": 5.0,
+    "p_lead_loss_bear": 30.0,
+    "p_unseen_tam_hit": 25.0,
+    "unseen_tam_2030_rev_b": 100.0
+  }
+}

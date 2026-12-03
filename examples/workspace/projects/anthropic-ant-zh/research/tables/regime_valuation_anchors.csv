@@ -1,0 +1,11 @@
+anchor_id,anchor_label,basis,value_usd_b,per_share_usd,ratio_pct,source_note
+bull_v2_price,乐观情景状态锚价（含 $451.6B 合约底线）,Model1_v2_Bull,,183.26,,"operating_cash_valuation v2 enterprise_breakthrough"
+base_v2_price,基准情景状态锚价（含 $451.6B 合约底线）,Model1_v2_Base,,86.64,,"operating_cash_valuation v2 base"
+bear_v2_price,悲观情景状态锚价（含 $451.6B 合约底线）,Model1_v2_Bear,,12.30,,"operating_cash_valuation v2 commitment_overhang"
+bull_v1_price,乐观情景无底线锚价（v1 平滑算力）,Model1_v1_Bull,,185.28,,"operating_cash_valuation v1 enterprise_breakthrough"
+base_v1_price,基准情景无底线锚价（v1 平滑算力）,Model1_v1_Base,,91.64,,"operating_cash_valuation v1 base"
+bear_v1_price,悲观情景无底线锚价（v1 平滑算力）,Model1_v1_Bear,,32.67,,"operating_cash_valuation v1 commitment_overhang"
+spot_price_dec02,NASDAQ: ANT 最新收盘价（2026-12-02）,Market_Close,,111.78,,"post_ipo_market_20261202#price_and_msci_20261202"
+ipo_price,IPO 发行价（2026-11-18）,IPO_Offer,,83.00,,"sec_424b4_20261119"
+tam_pv_per_100b,每 $100B 2030E 纯增量营收的每股折现值,Valuation_Factor,,31.55,,"35% 路演稳态 EBIT 率 × 79% 税后 × 24x NOPAT / 1.5735 折现 / 13.367B 股"
+tam_unit_scale,纯增量营收标尺单位（$100B 基准）,Scale_Anchor,100.000,,,"用于无量纲化计算任意 $B 增量池对应的每股折现值"

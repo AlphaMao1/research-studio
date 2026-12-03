@@ -1,0 +1,21 @@
+{
+  "source_id": "ipo_roadshow_vtt",
+  "title": "Anthropic Official IPO Roadshow Video & Long-Term Margin Framework",
+  "type": "transcript",
+  "url": "https://ipo.anthropic.com/us/#roadshow-video",
+  "library_sha256": null,
+  "library_path": null,
+  "published_at": "2026-11-10",
+  "anchors": [
+    {
+      "anchor_id": "opus_pricing_neutrality",
+      "label": "Opus 5.5 cut customer task cost ~40% while remaining margin-neutral [38:34–38:55]",
+      "quote": "Opus 5.5 reduced typical customer task spend by roughly 40% versus the prior generation; backed by multi-chip orchestration and inference optimizations, the price reduction was margin-neutral while sharply expanding high-frequency agentic coding volume."
+    },
+    {
+      "anchor_id": "long_term_target",
+      "label": "Management long-term cost structure & 35%+ operating margin target [39:35–40:14]",
+      "quote": "Long-term total compute expense trends toward 45%–50% of revenue, sales & channel costs 7%–10%, people & other overhead 7%–10%, targeting long-term adjusted operating margins above 35%."
+    }
+  ]
+}

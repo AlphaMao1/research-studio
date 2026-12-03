@@ -1,13 +1,13 @@
 {
   "annotation_id": "ann_commitment_floor",
   "target_uri": "rs://anthropic-s1/model/operating_cash_valuation#unit_inference_efficiency_gain",
-  "target_label": "Annual Unit Inference Efficiency Gain (%)",
-  "quote": "Smooth efficiency curve ignores the $451.6B pre-2031 compute commitment floor",
-  "body": "Form 424B4 P.140 shows $70.7B of compute commitments due in the next 12 months and $451.6B through 2030. Ask our external agent to propose a structural model revision binding total compute + R&D to an explicit contractual commitment floor so we can preview the $/share sandbox diff across Bull, Base, and Bear scenarios.",
+  "target_label": "Annual Unit Inference Cost Efficiency (Caching & Multi-Chip)",
+  "quote": "Two-way squeeze between $451.6B irrevocable pre-2031 compute commitments and low switching costs",
+  "body": "Power users can move from Codex to Antigravity effortlessly, so retention hangs entirely on holding the frontier model lead. Meanwhile Form 424B4 P.140 locks in $70.7B NTM and $451.6B pre-2031 ($900.9B total) with zero cross-cloud netting. If the model lead slips or non-coding expansion lags, we need to see the exact cash-flow and per-share damage from that fixed compute floor.",
   "intent": "challenge",
   "status": "active",
   "addressed_by_thread": null,
   "response_summary": null,
-  "created_at": "2026-11-25T22:00:00+00:00",
-  "updated_at": "2026-11-25T22:00:00+00:00"
+  "created_at": "2026-12-03T03:34:30+00:00",
+  "updated_at": "2026-12-03T03:34:30+00:00"
 }

@@ -1,0 +1,40 @@
+{
+  "schema_version": "studio-project/1",
+  "project_id": "prj_anthropic_ant_zh",
+  "slug": "anthropic-ant-zh",
+  "title": "Anthropic (NASDAQ: ANT) 深度基本面重构：三表基本盘 × 人类期权定价与投资决策",
+  "summary": "采用双模型分层架构：Model 1 基于 Form 424B4 终版招股书、12 月 2 日行情（$111.78 / 基本 EV $1.36T）与绿鞋后三表基准，完成付费主体穿透、价格弹性与 $451.6B 算力底线压测；Model 2 将“保持领先”与“AI 纯增量新市场”两个不可强拆期权的定价权交还人类（10%/70%/20% + 50%），导出 $97.21 公允值与可执行交易决策。",
+  "primary_entities": [
+    {
+      "name": "Anthropic, PBC",
+      "ticker": "US.ANT",
+      "cik": "0002130357",
+      "role": "primary"
+    },
+    {
+      "name": "Amazon Web Services",
+      "ticker": "US.AMZN",
+      "role": "compute_and_channel_partner"
+    },
+    {
+      "name": "Google Cloud",
+      "ticker": "US.GOOGL",
+      "role": "compute_and_channel_partner"
+    }
+  ],
+  "tags": [
+    "NASDAQ: ANT",
+    "Form 424B4",
+    "价格弹性",
+    "三表勾稽",
+    "$900.9B算力承诺",
+    "人类期权定价"
+  ],
+  "stance": {
+    "status": "观望不追高 · 人类期权定价公允值 $97.21（直接买卖分界线 vs 12/02 收盘 $111.78）",
+    "summary": "Model 1 跑通可见三块基本盘与 $451.6B 算力底线后的三大状态锚价（乐观 $183.26 / 基准 $86.64 / 悲观 $12.30）；Model 2 按本人对领先概率（10%/70%/20%）与纯增量新市场（50% × $125B 池，条件于仍在领先梯队 80%）自主定价，综合公允价值 $97.21/股（期望回报 -13.0%，已充分计入左尾不再重复扣安全边际）。现价 $111.78 隐含要求 $240.5B 纯增量 2030E 营收，当下不追高，回落至 $97 以下转正期望或等 Q4/Q1 非代码破圈与下代模型代差确认上调概率。",
+    "falsifier": "若 2026Q4/2027Q1 验证非代码大客户放量带动 2027E 营收上修至 $140B+ 且下代模型拉开明显代差（强领先概率升至 25%+、断档降至 10%），则公允值上移至 $125+，观望结论失效需转向右侧配置。"
+  },
+  "created_at": "2026-12-03T03:35:00+00:00",
+  "updated_at": "2026-12-03T05:35:00+00:00"
+}

@@ -1,0 +1,42 @@
+{
+  "round_id": "r01_commitment_wall_stress_test",
+  "title": "压测 $451.6B（2030前）不可撤销算力底线：低迁移流失与价格通缩下的非对称冲击",
+  "question": "将 Form 424B4 P.140 的 $451.6B（2030前）不可撤销算力与基建承诺接入三表模型后，乐观/基准/悲观三个情景下的闲置算力亏损、资产负债表现金流与每股内在价值分别会受到多大冲击？",
+  "relation_kind": "challenges",
+  "parent_uris": [
+    "rs://anthropic-ant-zh/belief/b_commitment_wall_and_friction",
+    "rs://anthropic-ant-zh/annotation/ann_commitment_floor",
+    "rs://anthropic-ant-zh/model/operating_cash_valuation#unit_inference_efficiency_gain"
+  ],
+  "owner_agent": null,
+  "status": "ready_for_review",
+  "promote_history": [
+    {
+      "promote_id": "pm_mx76q1v4_xezqk",
+      "timestamp": "2026-12-03T06:39:43.614592+00:00",
+      "item_ids": [
+        "it_challenge_low_switching_churn"
+      ],
+      "undone": false,
+      "result": {
+        "round_id": "r01_commitment_wall_stress_test",
+        "promote_id": "pm_mx76q1v4_xezqk",
+        "timestamp": "2026-12-03T06:39:43.614592+00:00",
+        "item_ids": [
+          "it_challenge_low_switching_churn"
+        ],
+        "status": "ready_for_review",
+        "counts": {
+          "pending": 2,
+          "accepted": 1,
+          "rejected": 0,
+          "rebutted": 0
+        },
+        "proposal_etag": "0bd70593a6cbe2e2b47b304d89ffc52eee1b11141283b71ec2c6f26e0a7c8b2a"
+      }
+    }
+  ],
+  "last_promote_id": "pm_mx76q1v4_xezqk",
+  "created_at": "2026-12-03T04:10:25.293011+00:00",
+  "updated_at": "2026-12-03T06:39:43.614592+00:00"
+}

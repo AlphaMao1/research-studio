@@ -1,0 +1,27 @@
+{
+  "belief_id": "b_price_elasticity_user_split",
+  "title": "Price Elasticity & True Payer Split: Separate C-End vs. Coding vs. Non-Coding, Not Cloud Channels",
+  "kind": "my_call",
+  "statement": "Neither the S-1 nor Leopold truly answers who pays for the massive next leg of growth and how much they will pay. For customers, AI is a complex price-elasticity trade-off where cost substitution and competitive expansion coexist. Looking at AWS vs. direct billing hides the truth: we must separate self-paying individuals from corporate budgets, and coding from non-coding workflows. Nobody pays $500+/mo out of pocket just to do their office job better; developer seat penetration is nearly saturated so coding growth depends on per-engineer agent compute density; crossing $150B–$250B ARR rests entirely on high-value non-coding enterprise workflows and still-unseen incremental markets.",
+  "reasoning": "Form 424B4 shows 79% usage-based revenue, 44%–48% routed through cloud marketplaces, and Enterprise charging just a $20 seat fee with all tokens metered at API rates. A blended top-line growth slider completely obscures C-end ceilings, coding saturation, and non-coding pricing dynamics.",
+  "falsifier": "Coding and personal subscriptions alone carry Anthropic past $150B+ ARR, or routine low-accountability white-collar roles adopt frontier pricing at scale without severe unit-price deflation.",
+  "conviction": "high",
+  "evidence_status": "partial",
+  "source_refs": [
+    "sec_424b4_20261119#rev_disagg_and_customers",
+    "post_ipo_market_20261202#pricing_and_tiers_2026",
+    "leopold_q3_2026_notes#sec3_trillion_math_and_elasticity"
+  ],
+  "linked_targets": [
+    "rs://anthropic-s1/doc/ant_fundamental_thesis",
+    "rs://anthropic-s1/model/operating_cash_valuation#c_end_sub_revenue",
+    "rs://anthropic-s1/model/operating_cash_valuation#b_coding_revenue",
+    "rs://anthropic-s1/model/operating_cash_valuation#b_noncoding_workflow_revenue",
+    "rs://anthropic-s1/model/operating_cash_valuation#effective_api_price_cut"
+  ],
+  "supersedes": null,
+  "revision_note": null,
+  "origin_thread_id": null,
+  "created_at": "2026-12-03T03:26:00+00:00",
+  "updated_at": "2026-12-03T03:26:00+00:00"
+}

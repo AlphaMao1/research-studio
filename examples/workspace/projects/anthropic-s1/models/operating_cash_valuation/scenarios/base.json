@@ -1,6 +1,6 @@
 {
   "scenario_id": "base",
-  "title": "Base Case: Measured Enterprise Compounding & Normalizing NRR",
-  "summary": "Enterprise API and Claude Code/Cowork seats compound off the $81B Oct ARR base with fading NRR, 14%/yr price cuts, and 24%/yr frontier R&D growth.",
+  "title": "Base Case: Coding Density Maturing + Gradual Non-Coding Adoption + 15% Price Deflation",
+  "summary": "C-end personal subscriptions plateau near natural wallet ceilings (~$27B by 2030E), coding scales via per-engineer agent density (~$75B), and non-coding enterprise workflows clear partial org friction past $115B under 15%/yr price deflation and 20%/yr rigid R&D (off ~$40B exit run-rate).",
   "overrides": {}
 }

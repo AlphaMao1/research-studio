@@ -20,7 +20,7 @@ MODEL_ID = "operating_cash_valuation"
 PENDING_ROUND = "r01_commitment_wall_stress_test"
 PENDING_ITEM = "it_model_commitment_floor"
 NEW_ROUND = "r99_contract_probe"
-BELIEF_ASSET = "ledger/beliefs/b_claude_code_dual_engine.json"
+BELIEF_ASSET = "ledger/beliefs/b_val_switching_cost_v2.json"
 THREAD_ASSET = f"threads/{PENDING_ROUND}/notes.md"
 
 ALLOWLIST = {

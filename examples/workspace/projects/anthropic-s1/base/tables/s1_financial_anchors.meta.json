@@ -1,15 +1,16 @@
 {
   "table_id": "s1_financial_anchors",
-  "title": "Anthropic (NASDAQ: ANT) Form 424B4, 8-K & Post-IPO Market Benchmarks",
-  "source_note": "Verified from SEC CIK 0002130357 Form 424B4 (2026-11-19), Form 8-K (2026-11-25), and Nasdaq trading through Nov 25, 2026. Row-level measure_kind enforces strict separation across Q_flow, YTD_flow, run_rate, point_balance, commitment, ratio, and point_price.",
-  "data_version": "sec_424b4_20261125",
+  "title": "Anthropic (NASDAQ: ANT) Form 424B4 3-Statement Anchors, Post-Greenshoe Shares & Dec 2026 Market Data",
+  "source_note": "Verified from SEC CIK 0002130357 Form 424B4 (Nov 19, 2026), greenshoe exercise disclosure, and Nasdaq close through Dec 2, 2026; row-level measure_kind enforces strict separation between quarterly flows, YTD flows, run-rates, and point-in-time balances.",
+  "data_version": "sec_424b4_20261202",
   "source_refs": [
     "sec_424b4_20261119#quarterly_trajectory",
+    "sec_424b4_20261119#rev_disagg_and_customers",
     "sec_424b4_20261119#note8_functional_9m",
-    "sec_424b4_20261119#cash_bridge_and_pro_forma",
+    "sec_424b4_20261119#three_statement_pro_forma_bs",
     "sec_424b4_20261119#commitments_901b",
-    "sec_8k_fwp_20261125#ipo_and_strategic_placement",
-    "post_ipo_market_20261125#week1_price_action"
+    "post_ipo_market_20261202#price_and_msci_20261202",
+    "post_ipo_market_20261202#greenshoe_exercised"
   ],
   "row_dimensions": {
     "measure_kind": "measure_kind"
@@ -32,7 +33,7 @@
     },
     {
       "col_id": "measure_kind",
-      "label": "Measure Kind",
+      "label": "Accounting Basis",
       "dtype": "str"
     },
     {
@@ -44,14 +45,14 @@
     },
     {
       "col_id": "ratio_pct",
-      "label": "Margin (%)",
+      "label": "Ratio (%)",
       "dtype": "decimal",
       "unit": "%",
       "scale": 1
     },
     {
       "col_id": "per_share_usd",
-      "label": "Price ($/sh)",
+      "label": "Per Share ($)",
       "dtype": "decimal",
       "unit": "USD/share",
       "scale": 1
@@ -65,7 +66,7 @@
     },
     {
       "col_id": "source_note",
-      "label": "Filing Reference & Accounting Basis",
+      "label": "Source & Basis Note",
       "dtype": "str"
     }
   ]
