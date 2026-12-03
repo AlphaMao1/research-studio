@@ -103,7 +103,7 @@
       "unit": "%",
       "scale": 1,
       "stance_kind": "judgment",
-      "rationale": "Human analyst odds: 20%. High-paying users can switch from Codex to Antigravity effortlessly; if leadership slips into the irrevocable commitment wall, valuation drops to $12.30/share. Remaining 70% automatically allocates to Moderate Base ($86.64/share).",
+      "rationale": "Human analyst odds: 20%. High-paying users can switch from one AI coding tool to another effortlessly; if leadership slips into the irrevocable commitment wall, valuation drops to $12.30/share. Remaining 70% automatically allocates to Moderate Base ($86.64/share).",
       "falsifier": "If the Jan 2027 pretraining restart trails rivals or Top-5 accounts begin migrating, lift Bear odds immediately to 35%+.",
       "range_hint": {
         "min": 5.0,
@@ -328,7 +328,7 @@
         "p_lead_loss_bear",
         "visible_core_expected_value"
       ],
-      "mechanism": "Regime Cliff Test: effortless user switching (Codex → Antigravity) colliding with $451.6B fixed floors splits outcomes into an extreme $183/$87/$12 cliff—impossible to model as a linear slider, requiring independent regime odds.",
+      "mechanism": "Regime Cliff Test: effortless switching from one AI coding tool to another, colliding with $451.6B fixed floors, splits outcomes into an extreme $183/$87/$12 cliff—impossible to model as a linear slider, requiring independent regime odds.",
       "open_question": "After Jan 2027 pretraining resumes, which leading indicators let us update 10%/70%/20% two quarters ahead of earnings?",
       "belief_refs": [
         "b_val_switching_cost_v2",

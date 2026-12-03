@@ -27,7 +27,7 @@ The real risk of letting AI drive an investment research project is **loss of co
 
 Research Studio enforces a clear management boundary:
 - **AI handles the heavy lifting**: gathering filings, checking data, decomposing business drivers, running stress tests, and proposing structural model updates.
-- **You keep comprehension and final authority**: every AI proposal lands in an isolated review round showing the **exact formula diff**, **causal chain**, and **same-data valuation impact across Base, Bear, and Bull cases** (for example, binding Anthropic's `$451.6B` pre-2031 compute commitment floor moves Base Case by `-1.5%`, while cutting Bear Case by **`-33.2%`**, `$15.50 → $10.35/sh`). Adopt item by item, write a rebuttal, or roll back cleanly in one click.
+- **You keep comprehension and final authority**: every AI proposal lands in an isolated review round showing the **exact formula diff**, **causal chain**, and **same-data valuation impact across Base, Bear, and Bull cases** (for example, binding Anthropic's `$451.6B` pre-2031 compute commitment floor moves Bull Case by just `-1.1%` and Base Case by `-5.5%`, while cutting Bear Case by **`-62.4%`**, `$32.67 → $12.30/sh`). Adopt item by item, write a rebuttal, or roll back cleanly in one click.
 
 ### 3. Compound Your Judgment Over Quarters, Not Ticks
 Fundamental research does not require staring at price screens all day — it needs a clean place to accumulate evolving views over time, monitor what threatens core assumptions, and keep every file under your own ownership.
@@ -43,7 +43,7 @@ Fundamental research does not require staring at price screens all day — it ne
 ## Try Locally in 60 Seconds (Zero API Keys Required)
 
 The repository bundles a self-contained **Demo Sandbox** with two real workspaces:
-- **`anthropic-s1` (`NASDAQ: ANT`)**: Post-IPO coverage reconciling Anthropic's Form 424B4 (`$33.24B` 9M revenue, `85.7%` Note 8 customer-serving gross margin, `$5.0B` Q3 burst compute, `$232.35B` pro forma cash, and `$900.9B` infrastructure commitments) against its `$83.00` IPO watermark — with belief chains, live scenarios (`$15.50` Bear / `$94.43` Base / `$161.32` Bull), and ready-to-review Sandbox Model Diffs.
+- **`anthropic-s1` (`NASDAQ: ANT`)**: Post-IPO coverage reconciling Anthropic's Form 424B4 (`$33.24B` 9M revenue, `85.7%` Note 8 customer-serving gross margin, `$5.0B` Q3 burst compute, `$232.35B` pro forma cash, and `$900.9B` infrastructure commitments) against its `$83.00` IPO watermark — with belief chains, live scenarios (`$12.30` Bear / `$86.64` Base / `$183.26` Bull), a Human Option Pricing layer (Model 2: `$97.21` option-adjusted fair value vs. the `$111.78` Dec 2 close → Wait), and ready-to-review Sandbox Model Diffs.
 - **`sh688008-montage` (`688008.SH`)**: China A-share Montage Technology DDR5 & PCIe Retimer operating model.
 
 ```bash

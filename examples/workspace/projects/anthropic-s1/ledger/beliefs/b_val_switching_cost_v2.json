@@ -2,7 +2,7 @@
   "belief_id": "b_val_switching_cost_v2",
   "title": "Valuation Revision: 10x ARR Came From SaaS Lock-In, but High-Paying AI Users Switch Easily",
   "kind": "my_call",
-  "statement": "Slapping 10x–15x ARR on Anthropic is far too blunt—it has to be tied to growth durability and retention. The 10x ARR playbook comes from SaaS high switching costs, whereas AI user loyalty is dramatically lower, especially among heavy payers: codebases and files live locally and on GitHub, so switching from Codex to Antigravity is trivial. Everything hinges on sustaining the frontier model lead; any capability gap hits both earnings and the valuation multiple simultaneously once churn runs into rigid compute and R&D costs.",
+  "statement": "Slapping 10x–15x ARR on Anthropic is far too blunt—it has to be tied to growth durability and retention. The 10x ARR playbook comes from SaaS high switching costs, whereas AI user loyalty is dramatically lower, especially among heavy payers: codebases and files live locally and on GitHub, so switching from one AI coding tool to another is trivial. Everything hinges on sustaining the frontier model lead; any capability gap hits both earnings and the valuation multiple simultaneously once churn runs into rigid compute and R&D costs.",
   "reasoning": "At Dec 2's $111.78 close (~$1.36T basic EV, 16.8x Oct $81B ARR), 10x ARR already prices in $136B+ 2027E ARR, while 9M R&D at 58% of revenue is a fixed survival toll. Only a closed 3-statement model testing steady-state FCF can anchor valuation.",
   "falsifier": "Anthropic embeds deep enterprise permissions, proprietary data state, and workflow lock-in that holds large-account gross retention (GRR) above 90% even during temporary rival model leads.",
   "conviction": "high",
@@ -20,7 +20,7 @@
     "rs://anthropic-s1/model/operating_cash_valuation#exit_nopat_multiple_2030"
   ],
   "supersedes": "b_val_10x_arr_v1",
-  "revision_note": "Revised after revisiting the SaaS origins of 10x ARR: grounded in first-hand low-friction switching (Codex → Antigravity) and Dec 2's $111.78 valuation watermark, upgrading the anchor from static multiples to growth expectations × model-lead retention × 3-statement FCF.",
+  "revision_note": "Revised after revisiting the SaaS origins of 10x ARR: grounded in first-hand low-friction switching from one AI coding tool to another and Dec 2's $111.78 valuation watermark, upgrading the anchor from static multiples to growth expectations × model-lead retention × 3-statement FCF.",
   "origin_thread_id": null,
   "created_at": "2026-12-03T03:25:00+00:00",
   "updated_at": "2026-12-03T03:25:00+00:00"
