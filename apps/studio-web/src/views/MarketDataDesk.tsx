@@ -22,6 +22,7 @@ interface MarketDataDeskProps {
 
 const QUICK_SYMBOLS = [
   { id: 'US.ANT', nameZh: 'Anthropic', nameEn: 'Anthropic', code: 'ANT' },
+  { id: 'US.PDD', nameZh: '拼多多', nameEn: 'PDD Holdings', code: 'PDD' },
   { id: 'US.NVDA', nameZh: 'NVIDIA', nameEn: 'NVIDIA', code: 'NVDA' },
   { id: 'US.AMZN', nameZh: '亚马逊', nameEn: 'Amazon', code: 'AMZN' },
   { id: 'CN.SH.688008', nameZh: '澜起科技', nameEn: 'Montage Tech', code: '688008.SH' },

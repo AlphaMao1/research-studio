@@ -2,7 +2,7 @@
 
 **An AI-assisted fundamental research workbench built around one rule: let AI do the heavy lifting, while you stay in full control of the thesis and operating model.**
 
-[**Try the Live Demo →**](https://research-studio-856206696998.us-central1.run.app) *(No signup · Preloaded with post-IPO Anthropic `NASDAQ: ANT`)* · **English** | [简体中文](README.zh-CN.md)
+[**Try the Live Demo →**](https://research-studio-856206696998.us-central1.run.app) *(No signup · Preloaded with Anthropic `NASDAQ: ANT` & [Duan Yongping × PDD `NASDAQ: PDD`](https://research-studio-856206696998.us-central1.run.app/?project=pdd-duan-zh&surface=models))* · **English** | [简体中文](README.zh-CN.md)
 
 ![Research Studio — Human-in-Control Fundamental Research Loop](docs/assets/hero-overview.png)
 
@@ -42,9 +42,9 @@ Fundamental research does not require staring at price screens all day — it ne
 
 ## Try Locally in 60 Seconds (Zero API Keys Required)
 
-The repository bundles a self-contained **Demo Sandbox** with two real workspaces:
-- **`anthropic-s1` (`NASDAQ: ANT`)**: Post-IPO coverage reconciling Anthropic's Form 424B4 (`$33.24B` 9M revenue, `85.7%` Note 8 customer-serving gross margin, `$5.0B` Q3 burst compute, `$232.35B` pro forma cash, and `$900.9B` infrastructure commitments) against its `$83.00` IPO watermark — with belief chains, live scenarios (`$12.30` Bear / `$86.64` Base / `$183.26` Bull), a Human Option Pricing layer (Model 2: `$97.21` option-adjusted fair value vs. the `$111.78` Dec 2 close → Wait), and ready-to-review Sandbox Model Diffs.
-- **`sh688008-montage` (`688008.SH`)**: China A-share Montage Technology DDR5 & PCIe Retimer operating model.
+The repository bundles a self-contained **Demo Sandbox** with three real workspaces:
+- **`anthropic-s1` / `anthropic-ant-zh` (`NASDAQ: ANT`)**: Post-IPO EN/ZH coverage reconciling Anthropic's Form 424B4 (`$33.24B` 9M revenue, `85.7%` Note 8 customer-serving gross margin, `$5.0B` Q3 burst compute, `$232.35B` pro forma cash, and `$900.9B` infrastructure commitments) against its `$83.00` IPO watermark — with belief chains, live scenarios (`$12.30` Bear / `$86.64` Base / `$183.26` Bull), a Human Option Pricing layer (Model 2: `$97.21` option-adjusted fair value vs. the `$111.78` Dec 2 close → Wait), and ready-to-review Sandbox Model Diffs.
+- **`pdd-duan-zh` (`NASDAQ: PDD`, ZH)**: Complete 11-year translation of Duan Yongping's 2015–2026 PDD thesis (`344` primary Xueqiu posts, interviews, and H&H SEC `13F-HR` holdings) reconciled against PDD FY2024–2026 Q3 SEC `6-K` filings — featuring a 9-layer physical-business-to-accounting Causal Mechanism Graph (Domestic Marketplace, Duoduo Grocery, Temu Full/Semi-Managed), liquidation-clean net financial assets (`$69.31B` / `$47.01/ADS` strictly below `$70.95B` equity), a continuous 2027E+ tariff stress-test review round (`r01`: `$111.43 → $108.38` Base), and a 10-year "4,000-SKU Online Costco" Human Option Pricing desk (`$85.13` Base vs. `$87.46` Dec 10 close · [Open directly in Live Demo →](https://research-studio-856206696998.us-central1.run.app/?project=pdd-duan-zh&surface=models)).
 
 ```bash
 # 1. Install Python dependencies (Python 3.12+ & uv)
@@ -119,7 +119,7 @@ flowchart LR
 | `packages/studio-core` | Workspace protocol, `Decimal` formula/graph/diff/elasticity engine, FastAPI + SSE + MCP/ACP bridges, `studio` CLI |
 | `packages/data-engine` | Free-first US/CN/HK connectors, XBRL normalization, partitioned Parquet + DuckDB cache |
 | `apps/studio-web` | Bilingual EN/ZH React 19 + TypeScript workbench, SVG/d3 financial charts, Causal DAG, Sandbox Diff UI |
-| `examples/` | Bundled `anthropic-s1` & `sh688008-montage` workspaces plus offline multi-market cache |
+| `examples/` | Bundled `anthropic-s1`, `anthropic-ant-zh`, and `pdd-duan-zh` workspaces plus offline multi-market cache (`US.ANT`, `US.PDD`, etc.) |
 | `.kiro/` | Kiro steering rules, validation hooks, MCP sovereignty contract spec, and loopback MCP config |
 | `tests/` | 130 pytest tests covering formulas, unit safety, belief chains, atomic undo, MCP contracts, ACP bridge, and demo sandbox |
 

@@ -1,0 +1,29 @@
+{
+  "subject": "US.PDD",
+  "dataset": "actions",
+  "data_version": "bf8961fa79a2b689c79f5a62db9d996ae7eb8bf328b44ea77acd5a16c90d6ab6",
+  "partitions": [
+    {
+      "path": "actions/US.PDD/bf8961fa79a2b689c79f5a62db9d996ae7eb8bf328b44ea77acd5a16c90d6ab6.parquet",
+      "sha256": "bf8961fa79a2b689c79f5a62db9d996ae7eb8bf328b44ea77acd5a16c90d6ab6"
+    }
+  ],
+  "previous_partitions": [],
+  "coverage": {
+    "from": "2024-01-02",
+    "through": "2026-12-11"
+  },
+  "checks": {
+    "actions": {
+      "windows": [
+        [
+          "2024-01-01",
+          "2026-12-12"
+        ]
+      ],
+      "checked_at": "2026-12-12T12:49:26.395342+00:00"
+    }
+  },
+  "missing": [],
+  "last_checked_at": "2026-12-12T12:49:26.395342+00:00"
+}

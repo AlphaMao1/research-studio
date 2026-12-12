@@ -1,0 +1,29 @@
+{
+  "subject": "US.PDD",
+  "dataset": "bars",
+  "data_version": "d88916e47ebf8fe6a2723879dc92d57377c9c0352f46d29ec83b6c55078a7049",
+  "partitions": [
+    {
+      "path": "bars/US.PDD/d88916e47ebf8fe6a2723879dc92d57377c9c0352f46d29ec83b6c55078a7049.parquet",
+      "sha256": "d88916e47ebf8fe6a2723879dc92d57377c9c0352f46d29ec83b6c55078a7049"
+    }
+  ],
+  "previous_partitions": [],
+  "coverage": {
+    "from": "2024-01-02",
+    "through": "2026-12-11"
+  },
+  "checks": {
+    "bars.forward": {
+      "windows": [
+        [
+          "2024-01-01",
+          "2026-12-12"
+        ]
+      ],
+      "checked_at": "2026-12-12T12:49:26.448722+00:00"
+    }
+  },
+  "missing": [],
+  "last_checked_at": "2026-12-12T12:49:26.448722+00:00"
+}

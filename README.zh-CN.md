@@ -2,7 +2,7 @@
 
 **面向基本面投资的 AI 协同研究工作台：让 AI 承担绝大部分调研与拆解重活，但人始终掌握核心判断与经营假设的理解权与控制权。**
 
-[**免登录在线体验沙箱 →**](https://research-studio-856206696998.us-central1.run.app) *（预装刚上市的 Anthropic `NASDAQ: ANT` 真实估值项目）* · [English](README.md) | **简体中文**
+[**免登录在线体验沙箱 →**](https://research-studio-856206696998.us-central1.run.app) *（预装 Anthropic `NASDAQ: ANT` 与 [**段永平 × 拼多多 `NASDAQ: PDD` 11 年观点沙盘 →**](https://research-studio-856206696998.us-central1.run.app/?project=pdd-duan-zh&surface=models)）* · [English](README.md) | **简体中文**
 
 ![Research Studio — 人掌控全局的基本面投研协同闭环](docs/assets/hero-overview.png)
 
@@ -42,7 +42,9 @@ Research Studio 明确划定了人机边界：
 
 ## 60 秒本地体验（免 API Key）
 
-仓库内置完整可运行的 **演示沙箱**，包含 **Anthropic（`NASDAQ: ANT`）** 上市后估值拆解与 **澜起科技（`688008.SH`）** 两个真实案例（Anthropic 内置三情景估值：悲观 `$12.30` / 基准 `$86.64` / 乐观 `$183.26`，以及人类期权定价层 Model 2：期权调整后公允价值 `$97.21`，对比 12 月 2 日收盘价 `$111.78` → 观望）：
+仓库内置完整可运行的 **演示沙箱**，包含三套真实案例与离线多市场缓存：
+- **段永平 × 拼多多（`pdd-duan-zh` / `NASDAQ: PDD`）**：完整梳理段永平 2015–2026 年 344 条雪球原话、访谈与 SEC H&H `13F-HR` 持仓演化，严格对账 PDD 截至 2026 Q3 的 SEC `6-K` 三表；内置 **9 层物理业务→会计收入经营因果图**（国内主站 / 多多买菜 / Temu 全托管与半托管）、全口径清盘净金融资产（`$69.31B` / `$47.01/ADS`，严格低于 `$70.95B` 净资产）、待审阅的 2027E 关税压测回合（`r01`：基准 `$111.43 → $108.38`）以及 **十年期 4000 SKU 线上 Costco 人类期权滑块台**（默认 `$85.13` 对比 12/10 收盘 `$87.46`，左拉担忧即翻绿 · [直达在线沙盘 →](https://research-studio-856206696998.us-central1.run.app/?project=pdd-duan-zh&surface=models)）。
+- **Anthropic（`anthropic-ant-zh` / `anthropic-s1` / `NASDAQ: ANT`）**：中英双版上市后深度估值拆解，内置三情景估值（悲观 `$12.30` / 基准 `$86.64` / 乐观 `$183.26`）、人类期权定价层 Model 2（期权调整后公允价值 `$97.21` 对比 12/2 收盘 `$111.78` → 观望）与算力承诺压测 Diff。
 
 ```powershell
 # 1. 同步 Python 环境（Python 3.12+ 与 uv）

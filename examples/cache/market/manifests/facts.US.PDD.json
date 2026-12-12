@@ -1,0 +1,29 @@
+{
+  "subject": "US.PDD",
+  "dataset": "facts",
+  "data_version": "1c4d0c86480c219c2f3476c2526197d28baab48d4eb5c774fe94c5c418f2eb3b",
+  "partitions": [
+    {
+      "path": "facts/US.PDD/1c4d0c86480c219c2f3476c2526197d28baab48d4eb5c774fe94c5c418f2eb3b.parquet",
+      "sha256": "1c4d0c86480c219c2f3476c2526197d28baab48d4eb5c774fe94c5c418f2eb3b"
+    }
+  ],
+  "previous_partitions": [],
+  "coverage": {
+    "from": "2021-12-31",
+    "through": "2025-12-31"
+  },
+  "checks": {
+    "facts": {
+      "windows": [
+        [
+          "2021-09-28",
+          "2026-12-12"
+        ]
+      ],
+      "checked_at": "2026-12-12T12:49:38.442217+00:00"
+    }
+  },
+  "missing": [],
+  "last_checked_at": "2026-12-12T12:49:38.442217+00:00"
+}

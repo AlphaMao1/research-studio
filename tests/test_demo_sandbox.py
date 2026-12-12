@@ -43,10 +43,11 @@ def test_demo_sandbox_status_reset_and_offline_guard(tmp_path, monkeypatch):
     assert status.status_code == 200
     assert status.json() == {"demo_mode": True, "default_locale": "en", "can_reset": True}
 
-    # 2. Bundled flagship Anthropic post-IPO project is present and passes project check
-    check = client.get("/api/v1/projects/anthropic-s1/check")
-    assert check.status_code == 200
-    assert check.json()["diagnostics"] == []
+    # 2. Bundled flagship projects (Anthropic + Duan Yongping x PDD) pass project check
+    for slug in ("anthropic-s1", "pdd-duan-zh"):
+        check = client.get(f"/api/v1/projects/{slug}/check")
+        assert check.status_code == 200
+        assert check.json()["diagnostics"] == []
 
     # 3. Mutate a belief inside the ephemeral sandbox (does NOT touch examples/workspace)
     create = client.post(
@@ -83,9 +84,10 @@ def test_demo_sandbox_status_reset_and_offline_guard(tmp_path, monkeypatch):
     assert blocked.status_code == 403
     assert blocked.json()["error"]["code"] == "demo_fetch_disabled"
 
-    cached = client.post(
-        "/api/v1/data/query",
-        json={"security_ids": ["US.ANT"], "dataset": "daily"},
-    )
-    assert cached.status_code == 200
-    assert cached.json()["results"][0]["rows"]
+    for sym in ("US.ANT", "US.PDD"):
+        cached = client.post(
+            "/api/v1/data/query",
+            json={"security_ids": [sym], "dataset": "daily"},
+        )
+        assert cached.status_code == 200
+        assert cached.json()["results"][0]["rows"]

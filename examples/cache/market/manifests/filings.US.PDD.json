@@ -1,0 +1,34 @@
+{
+  "subject": "US.PDD",
+  "dataset": "filings",
+  "data_version": "690b8103a602171b31a3f433513327155ecf170d624ed9be31528198bac451a3",
+  "partitions": [
+    {
+      "path": "filings/US.PDD/690b8103a602171b31a3f433513327155ecf170d624ed9be31528198bac451a3.parquet",
+      "sha256": "690b8103a602171b31a3f433513327155ecf170d624ed9be31528198bac451a3"
+    }
+  ],
+  "previous_partitions": [
+    {
+      "path": "filings/US.PDD/a745960e6261aec49663e238721ca060dc4655d00792a70467eb8efd7a1361ec.parquet",
+      "sha256": "a745960e6261aec49663e238721ca060dc4655d00792a70467eb8efd7a1361ec"
+    }
+  ],
+  "coverage": {
+    "from": "2022-04-25",
+    "through": "2026-12-09"
+  },
+  "checks": {
+    "filings": {
+      "windows": [
+        [
+          "2025-01-01",
+          "2026-12-12"
+        ]
+      ],
+      "checked_at": "2026-12-12T12:49:43.777751+00:00"
+    }
+  },
+  "missing": [],
+  "last_checked_at": "2026-12-12T12:49:43.777751+00:00"
+}

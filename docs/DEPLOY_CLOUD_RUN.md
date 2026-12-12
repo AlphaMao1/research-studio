@@ -1,6 +1,6 @@
 # Deploying Research Studio Demo Sandbox to Google Cloud Run
 
-Research Studio ships with a zero-secret, self-contained **Demo Sandbox** (`Dockerfile` + bundled `examples/workspace` & offline `examples/cache`). Each Cloud Run container boots into an ephemeral sandbox copy of the flagship post-IPO **Anthropic (`NASDAQ: ANT`)** project (`anthropic-s1`) plus China A-share **Montage Technology** (`sh688008-montage`), serves the full bilingual EN/ZH SPA + REST API, disables outbound market-data fetches (`403 demo_fetch_disabled`), keeps `/mcp` locked to loopback only, and exposes a one-click **Reset** control in the UI.
+Research Studio ships with a zero-secret, self-contained **Demo Sandbox** (`Dockerfile` + bundled `examples/workspace` & offline `examples/cache`). Each Cloud Run container boots into an ephemeral sandbox copy of the flagship post-IPO **Anthropic (`NASDAQ: ANT`)** workspaces (`anthropic-s1` / `anthropic-ant-zh`) plus **Duan Yongping × PDD Holdings (`NASDAQ: PDD`)** (`pdd-duan-zh`), serves the full bilingual EN/ZH SPA + REST API, disables outbound market-data fetches (`403 demo_fetch_disabled`), keeps `/mcp` locked to loopback only, and exposes a one-click **Reset** control in the UI.
 
 ## Option A — One-Command CLI Deploy (Recommended)
 

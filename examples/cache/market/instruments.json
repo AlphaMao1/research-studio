@@ -6061,5 +6061,16 @@
     "names": [],
     "vendor_aliases": [],
     "sec_cik": null
+  },
+  {
+    "instrument_id": "US.PDD",
+    "issuer_id": "US.PDD",
+    "market": "US",
+    "exchange": "US",
+    "trading_currency": "USD",
+    "name": null,
+    "names": [],
+    "vendor_aliases": [],
+    "sec_cik": null
   }
 ]
