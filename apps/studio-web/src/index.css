@@ -16,6 +16,7 @@
 }
 
 :root {
+  color-scheme: light;
   --font-inter: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', sans-serif;
   --font-editorial: 'Newsreader Variable', 'Newsreader', Georgia, 'Songti SC', 'Source Han Serif SC', 'Noto Serif SC', 'STSong', 'Microsoft YaHei UI', serif;
   --font-mono-source: 'JetBrains Mono Variable', 'JetBrains Mono', 'Cascadia Mono', ui-monospace, SFMono-Regular, monospace;
@@ -66,6 +67,7 @@
   /* Dedicated Warm Ochre / Brass for Working Assumptions & Forecast Periods */
   --assumption: #b45309;
   --assumption-soft: #fef4e8;
+  --assumption-contrast: #fffefc;
   --positive: #059669;
   --negative: #e11d48;
 
@@ -81,11 +83,12 @@
   --scrollbar-thumb: #78746c;
   --scrollbar-track: transparent;
 
-  /* Institutional chart palette (Oxford Petrol, Emerald, Burnished Ochre, Deep Indigo) */
+  /* Institutional chart palette (Oxford Petrol, Emerald, Burnished Ochre, Deep Indigo, Rose) */
   --chart-series-1: #116676;
   --chart-series-2: #059669;
   --chart-series-3: #c26a1b;
   --chart-series-4: #4f46e5;
+  --chart-series-5: #e11d48;
   --chart-grid: rgb(20 20 18 / 0.06);
   --chart-track-bg: #efece5;
 
@@ -113,6 +116,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   /* Luminous Teal interactive ramp: no petrol-vs-teal clash on Obsidian */
   --color-accent-50: #f0fdfa;
   --color-accent-100: #ccfbf1;
@@ -186,6 +190,7 @@
 
   --assumption: #f59e0b;
   --assumption-soft: rgb(245 158 11 / 0.15);
+  --assumption-contrast: #1c1002;
   --positive: #34d399;
   --negative: #fb7185;
 
@@ -204,6 +209,7 @@
   --chart-series-2: #34d399;
   --chart-series-3: #fbbf24;
   --chart-series-4: #818cf8;
+  --chart-series-5: #fb7185;
   --chart-grid: rgb(255 255 255 / 0.065);
   --chart-track-bg: rgb(255 255 255 / 0.035);
 }
@@ -253,6 +259,7 @@
 
   --assumption: #a35200;
   --assumption-soft: #fdf2e6;
+  --assumption-contrast: #ffffff;
   --positive: #059669;
   --negative: #e11d48;
 
@@ -270,6 +277,7 @@
   --chart-series-2: #059669;
   --chart-series-3: #a35200;
   --chart-series-4: #0f766e;
+  --chart-series-5: #e11d48;
   --chart-grid: rgb(20 23 28 / 0.06);
   --chart-track-bg: #eceef2;
 }
@@ -317,14 +325,166 @@
 
   --assumption: #f2b33d;
   --assumption-soft: rgb(242 179 61 / 0.15);
+  --assumption-contrast: #1c1002;
 
   --scrollbar-thumb: #606875;
   --chart-series-1: #6ea8fe;
   --chart-series-2: #34d399;
   --chart-series-3: #f2b33d;
   --chart-series-4: #2dd4bf;
+  --chart-series-5: #fb7185;
   --chart-grid: rgb(255 255 255 / 0.065);
   --chart-track-bg: rgb(255 255 255 / 0.035);
+}
+
+/* ==========================================================================
+   Third Selectable Palette: Amber Spectrum (Extended from Amber Minimal)
+   Warm Alabaster & Sovereign Amber (Light) / Elevated Warm Charcoal (Dark)
+   OKLCH 5-Series Wheel: Amber (70°), Cobalt (250°), Emerald (162°), Rose (18°), Indigo (295°)
+   ========================================================================== */
+:root[data-palette="amber"] {
+  --color-accent-50: #fffbeb;
+  --color-accent-100: #fef3c7;
+  --color-accent-200: #fde68a;
+  --color-accent-300: #fcd34d;
+  --color-accent-400: #fbbf24;
+  --color-accent-500: #f59e0b;
+  --color-accent-600: #d97706;
+  --color-accent-700: #9a4d00;
+  --color-accent-800: #7c3c00;
+  --color-accent-900: #633105;
+  --color-accent-950: #3a1a03;
+
+  --color-neutral-100: #f1eee8;
+  --color-neutral-200: #e5e0d7;
+
+  --bg-app-frame: #edeae3;
+  --bg-stage: #f8f6f2;
+  --bg-canvas: #f8f6f2;
+  --bg-sidebar: #edeae3;
+  --bg-surface: #ffffff;
+  --bg-well: #f2efe9;
+  --bg-subtle: #f5f2ec;
+  --bg-hover: #e7e3da;
+
+  --ink-primary: #1c1916;
+  --ink-secondary: #4c463f;
+  --ink-tertiary: #6d655c;
+  --ink-muted: #968d83;
+
+  --border-hairline: rgb(28 25 22 / 0.08);
+  --border-card: rgb(28 25 22 / 0.11);
+  --border-strong: rgb(28 25 22 / 0.18);
+
+  --accent: #e89200;
+  --accent-hover: #cf7f00;
+  --accent-soft: #fdf2db;
+  --accent-contrast: #160d02;
+
+  /* 180° OKLCH complement (Prussian Cobalt) for secondary assumptions & incremental option bars */
+  --assumption: #0274c7;
+  --assumption-soft: #eaf4fc;
+  --assumption-contrast: #ffffff;
+  --positive: #00905c;
+  --negative: #d13c4f;
+
+  --gradient-button-primary-default: linear-gradient(180deg, #f5a623 0%, #e89200 100%);
+  --gradient-button-primary-hover: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+  --gradient-button-primary-active: linear-gradient(180deg, #d97706 0%, #b45309 100%);
+  --color-button-ghost-background: rgb(232 146 0 / 0.12);
+  --color-button-ghost-hover: rgb(232 146 0 / 0.2);
+  --color-button-ghost-active: rgb(232 146 0 / 0.28);
+  --color-button-ghost-foreground: #9a4d00;
+
+  --shadow-studio-card:
+    0 1px 2px 0 rgb(28 24 18 / 0.045),
+    0 6px 16px -6px rgb(28 24 18 / 0.045);
+  --shadow-studio-stage:
+    0 1px 3px 0 rgb(28 24 18 / 0.06),
+    0 12px 28px -12px rgb(28 24 18 / 0.07);
+
+  --scrollbar-thumb: #847c72;
+  --scrollbar-track: transparent;
+
+  --chart-series-1: #e89200;
+  --chart-series-2: #0274c7;
+  --chart-series-3: #00905c;
+  --chart-series-4: #d13c4f;
+  --chart-series-5: #7c5ec2;
+  --chart-grid: rgb(28 25 22 / 0.065);
+  --chart-track-bg: #f0ede7;
+}
+
+.dark[data-palette="amber"] {
+  --color-accent-50: #fffbeb;
+  --color-accent-100: #fef3c7;
+  --color-accent-200: #fde68a;
+  --color-accent-300: #fcd34d;
+  --color-accent-400: #fbbf24;
+  --color-accent-500: #f9ac13;
+  --color-accent-600: #e89200;
+  --color-accent-700: #c27600;
+  --color-accent-800: #9a5b00;
+  --color-accent-900: #784405;
+  --color-accent-950: #452402;
+  --color-border-focus-ring: #f9ac13;
+
+  --gradient-button-primary-default: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+  --gradient-button-primary-hover: linear-gradient(180deg, #fcd34d 0%, #fbbf24 100%);
+  --gradient-button-primary-active: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+  --color-button-ghost-background: rgb(249 172 19 / 0.14);
+  --color-button-ghost-hover: rgb(249 172 19 / 0.22);
+  --color-button-ghost-active: rgb(249 172 19 / 0.3);
+  --color-button-ghost-foreground: #fcd34d;
+
+  /* Elevated warm charcoal: clearly brighter and crisper than pitch-black Obsidian */
+  --bg-app-frame: #161513;
+  --bg-stage: #1d1b19;
+  --bg-canvas: #1d1b19;
+  --bg-sidebar: #161513;
+  --bg-surface: #282623;
+  --bg-well: #312e2a;
+  --bg-subtle: #2f2c28;
+  --bg-hover: #3b3732;
+
+  --ink-primary: #f5f3ef;
+  --ink-secondary: #c0bab0;
+  --ink-tertiary: #968f84;
+  --ink-muted: #6e685f;
+
+  --border-hairline: rgb(255 248 235 / 0.09);
+  --border-card: rgb(255 248 235 / 0.13);
+  --border-strong: rgb(255 248 235 / 0.22);
+
+  --accent: #f9ac13;
+  --accent-hover: #ffc03d;
+  --accent-soft: rgb(249 172 19 / 0.16);
+  --accent-contrast: #160d02;
+
+  --assumption: #48acf9;
+  --assumption-soft: rgb(72 172 249 / 0.16);
+  --assumption-contrast: #071626;
+  --positive: #3eca91;
+  --negative: #f86974;
+
+  --shadow-studio-card:
+    inset 0 1px 0 0 rgb(255 248 235 / 0.08),
+    0 2px 6px 0 rgb(0 0 0 / 0.28),
+    0 10px 24px -8px rgb(0 0 0 / 0.34);
+  --shadow-studio-stage:
+    inset 0 1px 0 0 rgb(255 248 235 / 0.06),
+    0 4px 16px 0 rgb(0 0 0 / 0.36);
+
+  --scrollbar-thumb: #706a61;
+  --scrollbar-track: transparent;
+
+  --chart-series-1: #f9ac13;
+  --chart-series-2: #48acf9;
+  --chart-series-3: #3eca91;
+  --chart-series-4: #f86974;
+  --chart-series-5: #af94f9;
+  --chart-grid: rgb(255 248 235 / 0.08);
+  --chart-track-bg: rgb(255 248 235 / 0.045);
 }
 
 html,
@@ -369,8 +529,9 @@ pre,
   }
 }
 
-/* Primary buttons on Luminous Teal take deep teal ink (≈ 8.7:1) instead of white */
-.dark .bg-button-primary:not(:disabled):not([aria-disabled="true"]) {
+/* Primary buttons on Luminous Teal (dark) or Sovereign Amber take high-contrast ink instead of white */
+.dark .bg-button-primary:not(:disabled):not([aria-disabled="true"]),
+:root[data-palette="amber"] .bg-button-primary:not(:disabled):not([aria-disabled="true"]) {
   color: var(--accent-contrast);
 }
 

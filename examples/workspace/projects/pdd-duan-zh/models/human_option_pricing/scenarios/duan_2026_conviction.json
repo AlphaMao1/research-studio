@@ -1,0 +1,11 @@
+{
+  "scenario_id": "duan_2026_conviction",
+  "title": "模拟段永平 2026 认知视角：恶化左尾 30% / 维持 55% / 乐观 15% + 线上 Costco 50%",
+  "summary": "对应段永平“大概率活得不错但不是 100%”与看好 10 年后 4000 SKU 线上 Costco 的概率分布（同步对应 H&H 2026 Q3 增持至 $2.18B / 12.69% 第三大重仓）。",
+  "overrides": {
+    "p_frontier_lead_bull": 15.0,
+    "p_lead_loss_bear": 30.0,
+    "p_unseen_tam_hit": 50.0,
+    "unseen_tam_2030_rev_b": 80.0
+  }
+}

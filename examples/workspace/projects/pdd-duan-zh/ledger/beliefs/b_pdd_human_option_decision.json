@@ -1,0 +1,24 @@
+{
+  "belief_id": "b_pdd_human_option_decision",
+  "title": "为何段永平从不喊票：财报算账交给 AI，但“维持胜率 × 线上 Costco”滑块只能自己拉",
+  "kind": "my_call",
+  "statement": "同样基于段永平对拼多多的完整逻辑与 2026 Q3 真实财报，对竞争恶化左尾和 2026 最新“4000 SKU 线上 Costco”终局赋予不同概率，算出的公允参考线会落在现价 $87.46 的两侧。工具把事实与赔率摊平，最终的概率判断永远属于你自己。",
+  "reasoning": "段永平 2026-04-03 回应“Temu 按零算、扣现金 5 年回本”时称“风投也是投资，蛮有吸引力”，但始终强调“不推荐别人买，每个人能力圈不同”。Model 2 完整承接三情景锚价与线上 Costco 期权，实时反推现价隐含预期。",
+  "falsifier": "若市场价格大幅偏离所有合理概率区间（例如跌破纯现金清算底或涨至透支 100% 乐观终局），则主观概率分歧收窄。",
+  "conviction": "high",
+  "evidence_status": "verified",
+  "source_refs": [
+    "duan_xueqiu_2026_latest#online_costco_20260326",
+    "duan_xueqiu_2026_latest#attractive_vc_20260403",
+    "sec_pdd_filings_2025_2026q3#spot_price_20261210"
+  ],
+  "linked_targets": [
+    "rs://pdd-duan-zh/model/human_option_pricing#node=total_option_adjusted_fair_value",
+    "rs://pdd-duan-zh/model/human_option_pricing#node=implied_market_unseen_rev_2030e"
+  ],
+  "supersedes": null,
+  "revision_note": null,
+  "origin_thread_id": null,
+  "created_at": "2026-12-10T10:00:00+00:00",
+  "updated_at": "2026-12-11T02:50:00+00:00"
+}

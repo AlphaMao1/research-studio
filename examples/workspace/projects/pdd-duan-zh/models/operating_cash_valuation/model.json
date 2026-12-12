@@ -1,0 +1,1346 @@
+{
+  "model_id": "operating_cash_valuation",
+  "title": "Model 1 · 拼多多三业务多层经营因果与无杠杆现金流沙盘（v1 · 2025–2026 过渡基线）",
+  "calendar": {
+    "period_ids": [
+      "2024A",
+      "2025A",
+      "2026E",
+      "2027E",
+      "2028E",
+      "2029E",
+      "2030E"
+    ],
+    "actual_through": "2025A"
+  },
+  "inputs": [
+    {
+      "id": "mktg_rev_24",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "value_usd_b",
+      "filters": {
+        "metric_id": "mktg_rev_24"
+      }
+    },
+    {
+      "id": "tx_rev_24",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "value_usd_b",
+      "filters": {
+        "metric_id": "tx_rev_24"
+      }
+    },
+    {
+      "id": "cogs_24",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "value_usd_b",
+      "filters": {
+        "metric_id": "cogs_24"
+      }
+    },
+    {
+      "id": "sm_24",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "value_usd_b",
+      "filters": {
+        "metric_id": "sm_24"
+      }
+    },
+    {
+      "id": "rd_ga_24",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "value_usd_b",
+      "filters": {
+        "metric_id": "rd_ga_24"
+      }
+    },
+    {
+      "id": "ebit_24",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "value_usd_b",
+      "filters": {
+        "metric_id": "ebit_24"
+      }
+    },
+    {
+      "id": "mktg_rev_25",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "value_usd_b",
+      "filters": {
+        "metric_id": "mktg_rev_25"
+      }
+    },
+    {
+      "id": "tx_rev_25",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "value_usd_b",
+      "filters": {
+        "metric_id": "tx_rev_25"
+      }
+    },
+    {
+      "id": "cogs_25",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "value_usd_b",
+      "filters": {
+        "metric_id": "cogs_25"
+      }
+    },
+    {
+      "id": "sm_25",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "value_usd_b",
+      "filters": {
+        "metric_id": "sm_25"
+      }
+    },
+    {
+      "id": "rd_ga_25",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "value_usd_b",
+      "filters": {
+        "metric_id": "rd_ga_25"
+      }
+    },
+    {
+      "id": "ebit_25",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "value_usd_b",
+      "filters": {
+        "metric_id": "ebit_25"
+      }
+    },
+    {
+      "id": "dom_gmv_24",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "value_usd_b",
+      "filters": {
+        "metric_id": "dom_gmv_24"
+      }
+    },
+    {
+      "id": "dom_gmv_25",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "value_usd_b",
+      "filters": {
+        "metric_id": "dom_gmv_25"
+      }
+    },
+    {
+      "id": "dom_gmv_26e",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "value_usd_b",
+      "filters": {
+        "metric_id": "dom_gmv_26e"
+      }
+    },
+    {
+      "id": "grocery_gmv_24",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "value_usd_b",
+      "filters": {
+        "metric_id": "grocery_gmv_24"
+      }
+    },
+    {
+      "id": "grocery_gmv_25",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "value_usd_b",
+      "filters": {
+        "metric_id": "grocery_gmv_25"
+      }
+    },
+    {
+      "id": "grocery_gmv_26e",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "value_usd_b",
+      "filters": {
+        "metric_id": "grocery_gmv_26e"
+      }
+    },
+    {
+      "id": "temu_gmv_24",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "value_usd_b",
+      "filters": {
+        "metric_id": "temu_gmv_24"
+      }
+    },
+    {
+      "id": "temu_gmv_25",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "value_usd_b",
+      "filters": {
+        "metric_id": "temu_gmv_25"
+      }
+    },
+    {
+      "id": "temu_gmv_26e",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "value_usd_b",
+      "filters": {
+        "metric_id": "temu_gmv_26e"
+      }
+    },
+    {
+      "id": "cash_st_26q3",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "value_usd_b",
+      "filters": {
+        "metric_id": "cash_st_26q3"
+      }
+    },
+    {
+      "id": "lt_fin_assets_26q3",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "value_usd_b",
+      "filters": {
+        "metric_id": "lt_fin_assets_26q3"
+      }
+    },
+    {
+      "id": "restricted_cash_26q3",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "value_usd_b",
+      "filters": {
+        "metric_id": "restricted_cash_26q3"
+      }
+    },
+    {
+      "id": "merchant_payables_26q3",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "value_usd_b",
+      "filters": {
+        "metric_id": "merchant_payables_26q3"
+      }
+    },
+    {
+      "id": "other_op_and_lease_liab_26q3",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "value_usd_b",
+      "filters": {
+        "metric_id": "other_op_and_lease_liab_26q3"
+      }
+    },
+    {
+      "id": "op_curr_assets_ex_cash_26q3",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "value_usd_b",
+      "filters": {
+        "metric_id": "op_curr_assets_ex_cash_26q3"
+      }
+    },
+    {
+      "id": "diluted_ads_26q3",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "shares_b",
+      "filters": {
+        "metric_id": "diluted_ads_26q3"
+      }
+    },
+    {
+      "id": "spot_price_dec10",
+      "table_ref": "pdd_financial_anchors",
+      "value_column": "per_share_usd",
+      "filters": {
+        "metric_id": "spot_price_dec10"
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "domestic_gmv_growth",
+      "label": "① 国内主站业务盘：2027E–2030E GMV 年均增速",
+      "default_value": 5.0,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "judgment",
+      "rationale": "2026E 锚定已披露 9M26 实绩（在线营销 $24.97B / Q3 +12.1%）+ Q4E 推算约 $876B GMV 起跳；2027E 起敬畏国内消费成熟度与抖音/淘宝博弈，基准克制给 5.0%/年。",
+      "falsifier": "若直播电商与即时零售分流导致主站订单频次下滑、国内 GMV 连续两季负增长，需下修至负区间。",
+      "range_hint": {
+        "min": -6.0,
+        "max": 12.0,
+        "step": 0.5
+      },
+      "source_refs": [
+        "sec_pdd_filings_2025_2026q3#q3_2026_divergence",
+        "duan_interviews_and_ai_2025#fangsanwen_odds_20251016"
+      ],
+      "belief_refs": [
+        "b_duan_pdd_ai_clarity_2025_v3"
+      ],
+      "mechanism": "驱动 2027E–2030E 国内在线营销收入、0.6% 支付佣金、国内防御补贴规模以及商家浮存金增量变动。"
+    },
+    {
+      "id": "domestic_ad_take_rate",
+      "label": "① 国内主站变现率：2027E+ 全站推广广告 Take Rate（稳态中枢）",
+      "default_value": 3.6,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "judgment",
+      "rationale": "2025A 约 4.00%、2026E 过渡约 3.95%；2027E 起充分计入“百亿减免/千亿扶持”长期让利与竞争约束，基准主动下压 40bp 至 3.60%（稳态中枢常数简化，乐观亦克制在 3.85%）。",
+      "falsifier": "若商家 ROI 恶化迫使平台持续降佣减免、广告 Take Rate 跌破 3.1%，国内主站盈利效率将显著受损。",
+      "range_hint": {
+        "min": 2.8,
+        "max": 4.2,
+        "step": 0.05
+      },
+      "source_refs": [
+        "duan_xueqiu_2018_2024#moat_question_20231210",
+        "sec_pdd_filings_2025_2026q3#fy2025_results"
+      ],
+      "belief_refs": [
+        "b_duan_pdd_ai_clarity_2025_v3"
+      ],
+      "mechanism": "与国内补贴率构成“净变现剪刀差”，量化全站推广定价权 vs 商家生态让利的拉锯。"
+    },
+    {
+      "id": "duoduo_grocery_gmv_growth",
+      "label": "② 多多买菜业务盘：2027E+ 生鲜履约 GMV 年增速",
+      "default_value": 5.0,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "working_assumption",
+      "rationale": "独立于主站广告与海外 Temu 的国内高频日用入口（2026E 约 $39B，8.5% 净服务费率、80% 网格仓履约成本），零海外关税敞口。",
+      "falsifier": "若前置仓/即时零售大幅抢夺社区团购份额导致买菜 GMV 持续收缩，需下调增速。",
+      "range_hint": {
+        "min": -10.0,
+        "max": 12.0,
+        "step": 1.0
+      },
+      "mechanism": "支撑交易服务中不受国际贸易摩擦影响的稳定国内基本盘。"
+    },
+    {
+      "id": "temu_gmv_growth",
+      "label": "③ Temu 跨境业务盘：2027E+ 全球 GMV 自然年增速",
+      "default_value": 10.0,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "judgment",
+      "rationale": "2026E 锚定 9M26 实绩过渡在 ~$64B；v1 基线先按全球多区域自然增速 10%/年推演，2027E 关税结构冲击在 r01 提案 v2 中以连续线性开关显式接入。",
+      "falsifier": "若欧美日韩同步收紧跨境小包清关与关税壁垒，海外 GMV 将面临重挫乃至持续萎缩。",
+      "range_hint": {
+        "min": -25.0,
+        "max": 24.0,
+        "step": 2.0
+      },
+      "source_refs": [
+        "duan_interviews_and_ai_2025#zju_global_20250105"
+      ],
+      "belief_refs": [
+        "b_pdd_crossborder_and_comp_risk"
+      ],
+      "mechanism": "决定 2027E–2030E Temu 全托管/半托管业务盘面、跨境履约 COGS 与海外买量支出。"
+    },
+    {
+      "id": "temu_semi_managed_share",
+      "label": "③ Temu 模式结构：2027E+ 半托管（本地仓）GMV 占比",
+      "default_value": 28.0,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "judgment",
+      "rationale": "2025A 约 10%、2026E 过渡至 22%；全托管确认 ~40% 高收入率但扛 ~76% 重履约 COGS，半托管仅确认 ~15% 轻佣金但履约成本骤降至 22%。",
+      "falsifier": "若海外本土货盘供给不足导致半托管推进受阻，平台仍将被迫暴露在跨境小包关税风险之下。",
+      "range_hint": {
+        "min": 10.0,
+        "max": 80.0,
+        "step": 5.0
+      },
+      "source_refs": [
+        "sec_pdd_filings_2025_2026q3#q3_2026_divergence"
+      ],
+      "belief_refs": [
+        "b_pdd_crossborder_and_comp_risk"
+      ],
+      "mechanism": "在同一笔 Temu GMV 下动态切换全托管与半托管的收入确认率与履约成本结构。"
+    },
+    {
+      "id": "domestic_subsidy_sm_rate",
+      "label": "④ 国内防御营销费率：2027E+ 百亿补贴与千亿扶持（占国内 GMV）",
+      "default_value": 1.65,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "judgment",
+      "rationale": "2025A–2026E 推算约 1.45%；尊重段永平“未来竞争加剧总是对的”判断，2027E 起基准主动抬升 20bp 至 1.65% 计入千亿扶持常态化，悲观压测拉至 2.10%。",
+      "falsifier": "若消费者“低价心智”被对手攻破，平台被迫将补贴率长期拉高至 2.1% 以上才能维持 GMV。",
+      "range_hint": {
+        "min": 1.1,
+        "max": 2.4,
+        "step": 0.05
+      },
+      "source_refs": [
+        "sec_pdd_filings_2025_2026q3#fy2025_results"
+      ],
+      "belief_refs": [
+        "b_pdd_crossborder_and_comp_risk"
+      ],
+      "mechanism": "与国内广告 Take Rate 构成“净变现剪刀差”，是系统弹性引擎识别出的第一脆弱杠杆。"
+    },
+    {
+      "id": "temu_acquisition_sm_rate",
+      "label": "④ Temu 海外买量获客费率（2027E+，占 Temu GMV）",
+      "default_value": 6.5,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "judgment",
+      "rationale": "2025A 激进拓荒期约 10.8%、2026E 随 Q3 大砍 S&M 过渡至 ~7.5%；2027E+ 基准克制收敛至 6.5%（乐观保持 5.5% 不做零获客幻想）。",
+      "falsifier": "若欧美用户留存依赖持续广告轰炸、获客费率长期锁死在 9%+ 将导致 Temu 长期失血。",
+      "range_hint": {
+        "min": 3.5,
+        "max": 12.0,
+        "step": 0.5
+      },
+      "source_refs": [
+        "sec_pdd_filings_2025_2026q3#q3_2026_divergence"
+      ],
+      "belief_refs": [
+        "b_pdd_crossborder_and_comp_risk"
+      ],
+      "mechanism": "直接决定 Temu 单盘从投入期跨过盈亏线后的真实盈利能力。"
+    },
+    {
+      "id": "temu_full_fulfillment_cogs_ratio",
+      "label": "④ Temu 全托管跨境履约成本率（2027E+，占全托管收入）",
+      "default_value": 76.0,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "working_assumption",
+      "rationale": "对照 2022 前 Temu 时代国内毛利率（75.9%）与 2025A 财报 COGS 反推 2025A 约 75%；考虑跨境清关趋严，基准设为 76%（稳态中枢常数简化，乐观 74%）。",
+      "falsifier": "若跨境物流与关税合规成本僵化在 82%+，全托管单盘盈利空间将被明显压缩。",
+      "range_hint": {
+        "min": 68.0,
+        "max": 86.0,
+        "step": 1.0
+      },
+      "source_refs": [
+        "sec_pdd_filings_2025_2026q3#fy2025_results"
+      ],
+      "mechanism": "与国内广告 12%（未另单列电商西进中转兜底，稳态含入让利区间）、支付 88%、买菜 80% 共同决定集团涌现毛利率。"
+    },
+    {
+      "id": "rd_and_supplychain_rate",
+      "label": "④ 研发与供应链数字化投入费率（R&D，占营收，含 GAAP SBC）",
+      "default_value": 4.5,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "working_assumption",
+      "rationale": "FY25 R&D +30% 至 3.82%，9M26 再增 +22% 至 4.30%；基准设为 4.5%（叠加 1.6% 极简 G&A 共 6.1%，严格按 GAAP 扣除股权激励 SBC 费用）。",
+      "falsifier": "若 AI 算法与品控基建投入推动 R&D 费率突破 6.5%，将进一步压低稳态经营利润率。",
+      "range_hint": {
+        "min": 3.0,
+        "max": 7.0,
+        "step": 0.25
+      },
+      "source_refs": [
+        "sec_pdd_filings_2025_2026q3#fy2025_results"
+      ],
+      "mechanism": "反映拼多多供应链重投入与 GAAP 股权激励真实成本。"
+    },
+    {
+      "id": "cash_recognition_ratio",
+      "label": "⑤ 清盘净金融资产估值折算率（含治理、5–10% 预提税与运营底仓摩擦）",
+      "default_value": 80.0,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "judgment",
+      "rationale": "全口径扣除受限资金、$7.26B 超额商家占款与 $8.62B 净非商家经营/租赁负债后，2026 Q3 严格清盘净金融资产为 $69.31B（$47.01/ADS，低于总净资产 $70.95B）。综合考虑境内现金 5%–10% 股息预提税、最低运营底仓及零分红/无 CFO/9M26 RMB -95 亿其他损失的治理折价：乐观上限封顶 90%、基准 80%、悲观 55%。",
+      "falsifier": "若启动常规回购分红可修复至 88%–90% 物理上限；若出现脱离主业的重大减值黑洞，需下调至 50% 以下。",
+      "range_hint": {
+        "min": 50.0,
+        "max": 95.0,
+        "step": 5.0
+      },
+      "source_refs": [
+        "duan_xueqiu_2026_latest#no_dividend_20260329",
+        "sec_pdd_filings_2025_2026q3#q3_2026_fortress_cash"
+      ],
+      "belief_refs": [
+        "b_pdd_nonlisted_cash_floor"
+      ],
+      "mechanism": "把“段永平信任本分文化 vs 华尔街治理重折”显性化为透明估值杠杆。"
+    },
+    {
+      "id": "exit_nopat_multiple",
+      "label": "⑤ 2030E 稳态税后核心经营利润（NOPAT）保守估值倍数",
+      "default_value": 7.5,
+      "unit": "multiple",
+      "scale": 1,
+      "stance_kind": "judgment",
+      "rationale": "充分计入电商竞争烈度与中概折价，基准仅给 7.5x 稳态 NOPAT（乐观亦克制在 9.0x，把十年期线上 Costco 品牌重估留给 Model 2 期权层）。",
+      "falsifier": "若商业模式进化为高复购自有品牌且治理透明度改善，稳态倍数可重估至 11–13x。",
+      "range_hint": {
+        "min": 5.0,
+        "max": 12.0,
+        "step": 0.5
+      },
+      "source_refs": [
+        "duan_xueqiu_2026_latest#attractive_vc_20260403"
+      ],
+      "belief_refs": [
+        "b_duan_pdd_ai_clarity_2025_v3"
+      ],
+      "mechanism": "与 Q4 2026 桥接 + 2027E–2030E 无杠杆 FCF 折现及折算清盘净金融资产相加，锚定 Model 1 每股内在价值。"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "domestic_gmv",
+      "label": "① 物理业务盘 · 国内主站电商 GMV",
+      "period_expressions": {
+        "2024A": "dom_gmv_24",
+        "2025A": "dom_gmv_25",
+        "2026E": "dom_gmv_26e"
+      },
+      "forecast": "lag(domestic_gmv, 1) * (1 + domestic_gmv_growth)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "belief_refs": [
+        "b_duan_pdd_ai_clarity_2025_v3"
+      ],
+      "mechanism": "2024A–2025A 对账披露财报，2026E 锚定 9M26 营销实绩（$24.97B / Q3 +12%）+ Q4E 推算 ~$876B，2027E 起按用户增速演进。"
+    },
+    {
+      "id": "duoduo_grocery_gmv",
+      "label": "② 物理业务盘 · 多多买菜 GMV",
+      "period_expressions": {
+        "2024A": "grocery_gmv_24",
+        "2025A": "grocery_gmv_25",
+        "2026E": "grocery_gmv_26e"
+      },
+      "forecast": "lag(duoduo_grocery_gmv, 1) * (1 + duoduo_grocery_gmv_growth)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "mechanism": "独立拆分国内高频买菜业务盘（零海外关税敞口）。"
+    },
+    {
+      "id": "temu_gmv",
+      "label": "③ 物理业务盘 · Temu 全球跨境 GMV",
+      "period_expressions": {
+        "2024A": "temu_gmv_24",
+        "2025A": "temu_gmv_25",
+        "2026E": "temu_gmv_26e"
+      },
+      "forecast": "lag(temu_gmv, 1) * (1 + temu_gmv_growth)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "belief_refs": [
+        "b_pdd_crossborder_and_comp_risk"
+      ],
+      "mechanism": "2026E 锚定 9M26 交易服务实绩过渡在 ~$64B，杜绝全年预测小于前三季度实绩；2027E 起体现长期趋势（v2 接入连续线性关税开关）。"
+    },
+    {
+      "id": "total_platform_gmv",
+      "label": "集团总交易盘面（三大业务 GMV 汇总）",
+      "expression": "domestic_gmv + duoduo_grocery_gmv + temu_gmv",
+      "currency": "USD",
+      "scale": 1000000000,
+      "mechanism": "驱动未来增量商家浮存金营运资本变动——GMV 涨则生现，萎缩则反噬抽血。"
+    },
+    {
+      "id": "temu_full_managed_gmv",
+      "label": "Temu 全托管 GMV（重履约/高收入率）",
+      "period_expressions": {
+        "2024A": "temu_gmv * 0.95",
+        "2025A": "temu_gmv * 0.90",
+        "2026E": "temu_gmv * 0.78"
+      },
+      "forecast": "temu_gmv * (1 - temu_semi_managed_share)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "mechanism": "2024A 95% → 2025A 90% → 2026E 过渡至 78%，2027E 起按用户设定半托管结构演进。"
+    },
+    {
+      "id": "temu_semi_managed_gmv",
+      "label": "Temu 半托管/本地仓 GMV（轻履约/抗关税）",
+      "period_expressions": {
+        "2024A": "temu_gmv * 0.05",
+        "2025A": "temu_gmv * 0.10",
+        "2026E": "temu_gmv * 0.22"
+      },
+      "forecast": "temu_gmv * temu_semi_managed_share",
+      "currency": "USD",
+      "scale": 1000000000,
+      "mechanism": "商家自备海外仓发货，收 ~15% 轻佣金、履约成本骤降至 22%。"
+    },
+    {
+      "id": "domestic_marketing_rev",
+      "label": "【SEC 收入 ①】在线营销服务营收（国内主站广告）",
+      "period_expressions": {
+        "2024A": "mktg_rev_24",
+        "2025A": "mktg_rev_25",
+        "2026E": "dom_gmv_26e * 0.0395"
+      },
+      "forecast": "domestic_gmv * domestic_ad_take_rate",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "primary",
+      "belief_refs": [
+        "b_duan_pdd_ai_clarity_2025_v3"
+      ],
+      "mechanism": "2026E 锚定 9M26 实绩 $24.97B + Q4E 推算 $34.60B（+6.5% YoY）；2027E+ 由国内 GMV × 广告 Take Rate 推导。"
+    },
+    {
+      "id": "domestic_tx_commission_rev",
+      "label": "国内主站交易佣金收入（0.60% 支付技术费）",
+      "expression": "domestic_gmv * 0.006",
+      "currency": "USD",
+      "scale": 1000000000,
+      "mechanism": "藏在 SEC「交易服务」里的国内支付佣金（约 88% 过路给支付通道）。"
+    },
+    {
+      "id": "duoduo_grocery_rev",
+      "label": "多多买菜平台服务收入（8.5% 净佣金）",
+      "expression": "duoduo_grocery_gmv * 0.085",
+      "currency": "USD",
+      "scale": 1000000000,
+      "mechanism": "藏在 SEC「交易服务」里的国内生鲜履约佣金，零海外关税敞口。"
+    },
+    {
+      "id": "temu_full_managed_rev",
+      "label": "Temu 全托管交易收入（40% 含履约加价率）",
+      "expression": "temu_full_managed_gmv * 0.40",
+      "currency": "USD",
+      "scale": 1000000000
+    },
+    {
+      "id": "temu_semi_managed_rev",
+      "label": "Temu 半托管佣金收入（15% 轻佣金率）",
+      "expression": "temu_semi_managed_gmv * 0.15",
+      "currency": "USD",
+      "scale": 1000000000
+    },
+    {
+      "id": "transaction_services_rev",
+      "label": "【SEC 收入 ②】交易服务总营收（国内佣金+买菜+Temu）",
+      "period_expressions": {
+        "2024A": "tx_rev_24",
+        "2025A": "tx_rev_25"
+      },
+      "forecast": "domestic_tx_commission_rev + duoduo_grocery_rev + temu_full_managed_rev + temu_semi_managed_rev",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "primary",
+      "belief_refs": [
+        "b_pdd_crossborder_and_comp_risk"
+      ],
+      "mechanism": "2026E 锚定 $30.65B（隐含 Q4 $6.86B，精准匹配 Q3 -11.7% 降温节奏），2027E 起完整反映关税与半托管切换。"
+    },
+    {
+      "id": "total_revenue",
+      "label": "集团总营收（SEC 全口径对账）",
+      "expression": "domestic_marketing_rev + transaction_services_rev",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "primary"
+    },
+    {
+      "id": "domestic_infra_cogs",
+      "label": "国内广告基建（12%）、支付过路费（88%）与买菜仓配（80%）成本",
+      "expression": "domestic_marketing_rev * 0.12 + domestic_tx_commission_rev * 0.88 + duoduo_grocery_rev * 0.80",
+      "currency": "USD",
+      "scale": 1000000000,
+      "mechanism": "国内三类成本物理拆分：综合国内毛利率 73.7%，精确对标 2022 前 Temu 时代 75.9% 历史水平。"
+    },
+    {
+      "id": "temu_fulfillment_cogs",
+      "label": "Temu 跨境物流与仓配履约成本（COGS 核心驱动）",
+      "period_expressions": {
+        "2024A": "cogs_24 - domestic_infra_cogs",
+        "2025A": "cogs_25 - domestic_infra_cogs",
+        "2026E": "temu_full_managed_rev * 0.76 + temu_semi_managed_rev * 0.22"
+      },
+      "forecast": "temu_full_managed_rev * temu_full_fulfillment_cogs_ratio + temu_semi_managed_rev * 0.22",
+      "currency": "USD",
+      "scale": 1000000000,
+      "mechanism": "2024A–2025A 严格锁死反推自 SEC 实际 COGS（杜绝未来滑块污染历史）；2027E+ 由全托管履约成本率驱动。"
+    },
+    {
+      "id": "domestic_sm_expense",
+      "label": "国内防御补贴与营销（百亿补贴 / 千亿扶持）",
+      "period_expressions": {
+        "2024A": "dom_gmv_24 * 0.0122",
+        "2025A": "dom_gmv_25 * 0.0145",
+        "2026E": "dom_gmv_26e * 0.0145"
+      },
+      "forecast": "domestic_gmv * domestic_subsidy_sm_rate",
+      "currency": "USD",
+      "scale": 1000000000,
+      "belief_refs": [
+        "b_pdd_crossborder_and_comp_risk"
+      ],
+      "mechanism": "2024A–2026E 锁定历史投入节奏，2027E+ 反映国内补贴战与千亿扶持常态化。"
+    },
+    {
+      "id": "temu_sm_expense",
+      "label": "Temu 海外买量获客费用（欧美投放）",
+      "period_expressions": {
+        "2024A": "sm_24 - dom_gmv_24 * 0.0122",
+        "2025A": "sm_25 - dom_gmv_25 * 0.0145",
+        "2026E": "temu_gmv_26e * 0.075"
+      },
+      "forecast": "temu_gmv * temu_acquisition_sm_rate",
+      "currency": "USD",
+      "scale": 1000000000,
+      "mechanism": "2024A–2025A 精确倒推对账 SEC 实际 S&M（2025A $6.91B / 10.8% GMV），2026E 体现 Q3 缩投，2027E+ 按设定收敛。"
+    },
+    {
+      "id": "total_cogs",
+      "label": "集团营业成本 COGS（业务结构自动汇总）",
+      "period_expressions": {
+        "2024A": "cogs_24",
+        "2025A": "cogs_25"
+      },
+      "forecast": "domestic_infra_cogs + temu_fulfillment_cogs",
+      "currency": "USD",
+      "scale": 1000000000
+    },
+    {
+      "id": "gross_profit",
+      "label": "集团毛利润",
+      "expression": "total_revenue - total_cogs",
+      "currency": "USD",
+      "scale": 1000000000
+    },
+    {
+      "id": "gross_margin_pct",
+      "label": "集团综合毛利率（由业务结构自动涌现）",
+      "expression": "gross_profit / total_revenue",
+      "unit": "%",
+      "scale": 1
+    },
+    {
+      "id": "total_sm_expense",
+      "label": "集团销售与市场费用 S&M（国内防御+海外买量）",
+      "period_expressions": {
+        "2024A": "sm_24",
+        "2025A": "sm_25"
+      },
+      "forecast": "domestic_sm_expense + temu_sm_expense",
+      "currency": "USD",
+      "scale": 1000000000
+    },
+    {
+      "id": "rd_and_ga_expense",
+      "label": "研发投入 + 极简管理费用（R&D + 1.6% G&A，含 GAAP SBC）",
+      "period_expressions": {
+        "2024A": "rd_ga_24",
+        "2025A": "rd_ga_25",
+        "2026E": "total_revenue * 0.060"
+      },
+      "forecast": "total_revenue * (rd_and_supplychain_rate + 0.016)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "mechanism": "严格按 GAAP 口径将股权激励 SBC 视为真实费用扣除（2025A RMB 7.9B），体现供应链研发加码与极简总部红利。"
+    },
+    {
+      "id": "operating_income",
+      "label": "集团 GAAP 经营利润（EBIT · 含 SBC 真实扣除）",
+      "period_expressions": {
+        "2024A": "ebit_24",
+        "2025A": "ebit_25"
+      },
+      "forecast": "gross_profit - total_sm_expense - rd_and_ga_expense",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "primary",
+      "belief_refs": [
+        "b_duan_pdd_ai_clarity_2025_v3"
+      ]
+    },
+    {
+      "id": "operating_margin_pct",
+      "label": "集团 GAAP 经营利润率 OPM（非黑盒假设，自动涌现）",
+      "expression": "operating_income / total_revenue",
+      "unit": "%",
+      "scale": 1
+    },
+    {
+      "id": "domestic_ecosystem_ebit_est",
+      "label": "【分部透视】国内生态（主站+买菜）推算 GAAP EBIT",
+      "period_expressions": {
+        "2024A": "(domestic_marketing_rev + domestic_tx_commission_rev + duoduo_grocery_rev) * (1 - rd_ga_24 / total_revenue) - domestic_infra_cogs - domestic_sm_expense",
+        "2025A": "(domestic_marketing_rev + domestic_tx_commission_rev + duoduo_grocery_rev) * (1 - rd_ga_25 / total_revenue) - domestic_infra_cogs - domestic_sm_expense",
+        "2026E": "(domestic_marketing_rev + domestic_tx_commission_rev + duoduo_grocery_rev) * 0.940 - domestic_infra_cogs - domestic_sm_expense"
+      },
+      "forecast": "(domestic_marketing_rev + domestic_tx_commission_rev + duoduo_grocery_rev) * (1 - rd_and_supplychain_rate - 0.016) - domestic_infra_cogs - domestic_sm_expense",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "primary",
+      "belief_refs": [
+        "b_duan_pdd_ai_clarity_2025_v3"
+      ],
+      "mechanism": "历史 2024A/2025A 严密锁死对账 SEC（与 Temu 之和严格等于披露 EBIT），绝不受未来滑块反污染。"
+    },
+    {
+      "id": "temu_ebit_est",
+      "label": "【分部透视】Temu 全球跨境推算 GAAP EBIT /（投入亏损）",
+      "period_expressions": {
+        "2024A": "operating_income - domestic_ecosystem_ebit_est",
+        "2025A": "operating_income - domestic_ecosystem_ebit_est",
+        "2026E": "operating_income - domestic_ecosystem_ebit_est"
+      },
+      "forecast": "(temu_full_managed_rev + temu_semi_managed_rev) * (1 - rd_and_supplychain_rate - 0.016) - temu_fulfillment_cogs - temu_sm_expense",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "primary",
+      "belief_refs": [
+        "b_pdd_crossborder_and_comp_risk"
+      ],
+      "mechanism": "历史 2024A–2026E 与国内生态严格闭环等于集团 GAAP EBIT（2025A 战略投入约 -$1.7B）；2027E+ 清晰呈现成熟盈利或关税归零边界。"
+    },
+    {
+      "id": "excess_merchant_float_deduction",
+      "label": "【排雷扣除 ①】应付商家款+保证金超出受限现金的净占款",
+      "kind": "scalar",
+      "expression": "merchant_payables_26q3 - restricted_cash_26q3",
+      "currency": "USD",
+      "scale": 1000000000,
+      "belief_refs": [
+        "b_pdd_nonlisted_cash_floor"
+      ],
+      "mechanism": "2026 Q3 应付商家款+保证金 $19.52B 超出受限现金 $12.26B 的 $7.26B 属商家运营浮存金，必须先扣。"
+    },
+    {
+      "id": "net_non_merchant_liab_deduction",
+      "label": "【排雷扣除 ②】全部非商家净经营负债与租赁负债（应计/预收/租赁 − 应收预付）",
+      "kind": "scalar",
+      "expression": "other_op_and_lease_liab_26q3 - op_curr_assets_ex_cash_26q3",
+      "currency": "USD",
+      "scale": 1000000000,
+      "belief_refs": [
+        "b_pdd_nonlisted_cash_floor"
+      ],
+      "mechanism": "全口径扣除应计费用/预收/关联方/租赁/其他非流动负债 $12.15B 冲抵 $3.53B 非现金流动资产后的净负债 $8.62B，确保清盘净金融资产严格低于总股东权益 $70.95B。"
+    },
+    {
+      "id": "net_financial_assets_base",
+      "label": "严格清盘净金融资产（2026 Q3 严剔受限金、商家占款与全部非商家净负债）",
+      "kind": "scalar",
+      "expression": "cash_st_26q3 + lt_fin_assets_26q3 - excess_merchant_float_deduction - net_non_merchant_liab_deduction",
+      "currency": "USD",
+      "scale": 1000000000,
+      "belief_refs": [
+        "b_pdd_nonlisted_cash_floor"
+      ],
+      "mechanism": "$67.92B + $17.26B - $7.26B - $8.62B = $69.31B（$47.01/ADS，严格低于总净资产 $70.95B，经得起 CFA 清盘体检）。"
+    },
+    {
+      "id": "q4_2026_fcf_bridge",
+      "label": "【时点对齐】2026 Q4 单季预估无杠杆 FCF 桥接（9/30 资产负债表 → 12/31 折现起点）",
+      "kind": "scalar",
+      "expression": "0.25 * ((dom_gmv_26e * (0.0455 * 0.94 - 0.0395 * 0.12 - 0.006 * 0.88 - 0.0145) + grocery_gmv_26e * (0.085 * 0.14) + temu_gmv_26e * (0.345 * 0.94 - (0.312 * 0.76 + 0.033 * 0.22) - 0.075)) * 0.82 - (dom_gmv_26e * 0.0455 + grocery_gmv_26e * 0.085 + temu_gmv_26e * 0.345) * 0.015)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "mechanism": "由 2026E 过渡实绩直接核算 Q4 单季无杠杆自由现金流（约 $3.19B），无缝桥接 2026-09-30 资产负债表至 2026-12-31 折现起点，消除 1 季现金流真空。"
+    },
+    {
+      "id": "working_capital_float_change",
+      "label": "未来增量商家浮存金营运资本变动（0.8% × ΔGMV，萎缩期反噬）",
+      "period_expressions": {
+        "2024A": "total_platform_gmv * 0.0008",
+        "2025A": "0.008 * (total_platform_gmv - lag(total_platform_gmv, 1))"
+      },
+      "forecast": "0.008 * (total_platform_gmv - lag(total_platform_gmv, 1))",
+      "currency": "USD",
+      "scale": 1000000000,
+      "mechanism": "期初存量负营运资本已在净金融资产中全额扣清，此处仅计未来 GMV 增减带来的增量现金流。"
+    },
+    {
+      "id": "supply_chain_capex",
+      "label": "净资本开支 Net CapEx（CapEx − D&A，1.5% 营收）",
+      "expression": "total_revenue * 0.015",
+      "currency": "USD",
+      "scale": 1000000000,
+      "mechanism": "对账 9M26 净固定资产由 RMB 13.1 亿增至 63.5 亿（年化约 1.54% 营收），明确为扣除折旧摊销后的 Net CapEx。"
+    },
+    {
+      "id": "free_cash_flow",
+      "label": "无杠杆经营自由现金流 Unlevered FCF（零利息重复计算）",
+      "expression": "operating_income * 0.82 + working_capital_float_change - supply_chain_capex",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "primary",
+      "mechanism": "严格等于税后 GAAP 经营利润（已扣 SBC）+ 增量营运资本 - Net CapEx，绝不重复计入存量现金利息。"
+    },
+    {
+      "id": "s_eff_semi",
+      "label": "有效半托管占比同步",
+      "kind": "scalar",
+      "expression": "temu_semi_managed_share",
+      "unit": "%",
+      "scale": 1,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_eff_full_cogs",
+      "label": "有效全托管履约率同步",
+      "kind": "scalar",
+      "expression": "temu_full_fulfillment_cogs_ratio",
+      "unit": "%",
+      "scale": 1,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_rd_ga_rate",
+      "label": "研发管理综合费率同步",
+      "kind": "scalar",
+      "expression": "rd_and_supplychain_rate + 0.016",
+      "unit": "1",
+      "scale": 1,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_dom_rev_rate",
+      "label": "国内综合变现率同步",
+      "kind": "scalar",
+      "expression": "domestic_ad_take_rate + 0.006",
+      "unit": "1",
+      "scale": 1,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_dom_ebit_rate",
+      "label": "国内每元GMV经营利润率同步",
+      "kind": "scalar",
+      "expression": "s_dom_rev_rate * (1 - s_rd_ga_rate) - (domestic_ad_take_rate * 0.12 + 0.006 * 0.88) - domestic_subsidy_sm_rate",
+      "unit": "1",
+      "scale": 1,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_groc_ebit_rate",
+      "label": "买菜每元GMV经营利润率同步",
+      "kind": "scalar",
+      "expression": "0.085 * (1 - 0.80 - s_rd_ga_rate)",
+      "unit": "1",
+      "scale": 1,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_temu_rev_rate",
+      "label": "Temu综合收入率同步",
+      "kind": "scalar",
+      "expression": "(1 - s_eff_semi) * 0.40 + s_eff_semi * 0.15",
+      "unit": "1",
+      "scale": 1,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_temu_ebit_rate",
+      "label": "Temu每元GMV经营利润率同步",
+      "kind": "scalar",
+      "expression": "s_temu_rev_rate * (1 - s_rd_ga_rate) - ((1 - s_eff_semi) * 0.40 * s_eff_full_cogs + s_eff_semi * 0.033) - temu_acquisition_sm_rate",
+      "unit": "1",
+      "scale": 1,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_tot_gmv_26",
+      "label": "26E总GMV过渡锚",
+      "kind": "scalar",
+      "expression": "dom_gmv_26e + grocery_gmv_26e + temu_gmv_26e",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_dom_gmv_27",
+      "label": "27E国内GMV",
+      "kind": "scalar",
+      "expression": "dom_gmv_26e * (1 + domestic_gmv_growth)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_groc_gmv_27",
+      "label": "27E买菜GMV",
+      "kind": "scalar",
+      "expression": "grocery_gmv_26e * (1 + duoduo_grocery_gmv_growth)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_temu_gmv_27",
+      "label": "27ETemuGMV",
+      "kind": "scalar",
+      "expression": "temu_gmv_26e * (1 + temu_gmv_growth)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_tot_gmv_27",
+      "label": "27E总GMV",
+      "kind": "scalar",
+      "expression": "s_dom_gmv_27 + s_groc_gmv_27 + s_temu_gmv_27",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_rev_27",
+      "label": "27E营收",
+      "kind": "scalar",
+      "expression": "s_dom_gmv_27 * s_dom_rev_rate + s_groc_gmv_27 * 0.085 + s_temu_gmv_27 * s_temu_rev_rate",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_ebit_27",
+      "label": "27EEBIT",
+      "kind": "scalar",
+      "expression": "s_dom_gmv_27 * s_dom_ebit_rate + s_groc_gmv_27 * s_groc_ebit_rate + s_temu_gmv_27 * s_temu_ebit_rate",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_fcf_27",
+      "label": "27E无杠杆FCF",
+      "kind": "scalar",
+      "expression": "s_ebit_27 * 0.82 + 0.008 * (s_tot_gmv_27 - s_tot_gmv_26) - s_rev_27 * 0.015",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_dom_gmv_28",
+      "label": "28E国内GMV",
+      "kind": "scalar",
+      "expression": "s_dom_gmv_27 * ((1 + domestic_gmv_growth) ** 1)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_groc_gmv_28",
+      "label": "28E买菜GMV",
+      "kind": "scalar",
+      "expression": "s_groc_gmv_27 * ((1 + duoduo_grocery_gmv_growth) ** 1)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_temu_gmv_28",
+      "label": "28ETemuGMV",
+      "kind": "scalar",
+      "expression": "s_temu_gmv_27 * ((1 + temu_gmv_growth) ** 1)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_tot_gmv_28",
+      "label": "28E总GMV",
+      "kind": "scalar",
+      "expression": "s_dom_gmv_28 + s_groc_gmv_28 + s_temu_gmv_28",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_rev_28",
+      "label": "28E营收",
+      "kind": "scalar",
+      "expression": "s_dom_gmv_28 * s_dom_rev_rate + s_groc_gmv_28 * 0.085 + s_temu_gmv_28 * s_temu_rev_rate",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_ebit_28",
+      "label": "28EEBIT",
+      "kind": "scalar",
+      "expression": "s_dom_gmv_28 * s_dom_ebit_rate + s_groc_gmv_28 * s_groc_ebit_rate + s_temu_gmv_28 * s_temu_ebit_rate",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_fcf_28",
+      "label": "28E无杠杆FCF",
+      "kind": "scalar",
+      "expression": "s_ebit_28 * 0.82 + 0.008 * (s_tot_gmv_28 - s_tot_gmv_27) - s_rev_28 * 0.015",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_dom_gmv_29",
+      "label": "29E国内GMV",
+      "kind": "scalar",
+      "expression": "s_dom_gmv_27 * ((1 + domestic_gmv_growth) ** 2)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_groc_gmv_29",
+      "label": "29E买菜GMV",
+      "kind": "scalar",
+      "expression": "s_groc_gmv_27 * ((1 + duoduo_grocery_gmv_growth) ** 2)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_temu_gmv_29",
+      "label": "29ETemuGMV",
+      "kind": "scalar",
+      "expression": "s_temu_gmv_27 * ((1 + temu_gmv_growth) ** 2)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_tot_gmv_29",
+      "label": "29E总GMV",
+      "kind": "scalar",
+      "expression": "s_dom_gmv_29 + s_groc_gmv_29 + s_temu_gmv_29",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_rev_29",
+      "label": "29E营收",
+      "kind": "scalar",
+      "expression": "s_dom_gmv_29 * s_dom_rev_rate + s_groc_gmv_29 * 0.085 + s_temu_gmv_29 * s_temu_rev_rate",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_ebit_29",
+      "label": "29EEBIT",
+      "kind": "scalar",
+      "expression": "s_dom_gmv_29 * s_dom_ebit_rate + s_groc_gmv_29 * s_groc_ebit_rate + s_temu_gmv_29 * s_temu_ebit_rate",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_fcf_29",
+      "label": "29E无杠杆FCF",
+      "kind": "scalar",
+      "expression": "s_ebit_29 * 0.82 + 0.008 * (s_tot_gmv_29 - s_tot_gmv_28) - s_rev_29 * 0.015",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_dom_gmv_30",
+      "label": "30E国内GMV",
+      "kind": "scalar",
+      "expression": "s_dom_gmv_27 * ((1 + domestic_gmv_growth) ** 3)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_groc_gmv_30",
+      "label": "30E买菜GMV",
+      "kind": "scalar",
+      "expression": "s_groc_gmv_27 * ((1 + duoduo_grocery_gmv_growth) ** 3)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_temu_gmv_30",
+      "label": "30ETemuGMV",
+      "kind": "scalar",
+      "expression": "s_temu_gmv_27 * ((1 + temu_gmv_growth) ** 3)",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_tot_gmv_30",
+      "label": "30E总GMV",
+      "kind": "scalar",
+      "expression": "s_dom_gmv_30 + s_groc_gmv_30 + s_temu_gmv_30",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_rev_30",
+      "label": "30E营收",
+      "kind": "scalar",
+      "expression": "s_dom_gmv_30 * s_dom_rev_rate + s_groc_gmv_30 * 0.085 + s_temu_gmv_30 * s_temu_rev_rate",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_ebit_30",
+      "label": "30EEBIT",
+      "kind": "scalar",
+      "expression": "s_dom_gmv_30 * s_dom_ebit_rate + s_groc_gmv_30 * s_groc_ebit_rate + s_temu_gmv_30 * s_temu_ebit_rate",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "s_fcf_30",
+      "label": "30E无杠杆FCF",
+      "kind": "scalar",
+      "expression": "s_ebit_30 * 0.82 + 0.008 * (s_tot_gmv_30 - s_tot_gmv_29) - s_rev_30 * 0.015",
+      "currency": "USD",
+      "scale": 1000000000,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "pv_forecast_fcf_cum",
+      "label": "Q4 2026 桥接 + 2027E–2030E 无杠杆 FCF 折现值（10% 折现率）",
+      "kind": "scalar",
+      "expression": "q4_2026_fcf_bridge + s_fcf_27 * 0.9091 + s_fcf_28 * 0.8264 + s_fcf_29 * 0.7513 + s_fcf_30 * 0.6830",
+      "currency": "USD",
+      "scale": 1000000000
+    },
+    {
+      "id": "terminal_ev_pv",
+      "label": "2030E 稳态经营终值折现（10% 折现率）",
+      "kind": "scalar",
+      "expression": "max(s_rev_30 * 0, s_ebit_30) * 0.82 * exit_nopat_multiple * 0.6830",
+      "currency": "USD",
+      "scale": 1000000000
+    },
+    {
+      "id": "recognized_net_cash",
+      "label": "折算计入估值的清盘净金融资产安全垫（× 治理与预提税折算率）",
+      "kind": "scalar",
+      "expression": "net_financial_assets_base * cash_recognition_ratio",
+      "currency": "USD",
+      "scale": 1000000000,
+      "belief_refs": [
+        "b_pdd_nonlisted_cash_floor"
+      ]
+    },
+    {
+      "id": "implied_equity_value",
+      "label": "可见基本盘推算总股权价值（经营 EV + 折算清盘净现金）",
+      "kind": "scalar",
+      "expression": "pv_forecast_fcf_cum + terminal_ev_pv + recognized_net_cash",
+      "currency": "USD",
+      "scale": 1000000000
+    },
+    {
+      "id": "implied_share_price",
+      "label": "Model 1 可见基本盘每股内在价值（USD/ADS）",
+      "kind": "scalar",
+      "expression": "implied_equity_value / diluted_ads_26q3",
+      "unit": "USD/share",
+      "scale": 1,
+      "chart_role": "valuation",
+      "belief_refs": [
+        "b_duan_pdd_ai_clarity_2025_v3",
+        "b_pdd_nonlisted_cash_floor"
+      ],
+      "mechanism": "严守全口径清盘扣债、Q4 2026 时点对齐与零利息重复计算，精确对照 12/10 收盘价 $87.46。"
+    },
+    {
+      "id": "implied_ev_to_ebit_spot",
+      "label": "现价 $87.46 扣折算清盘净现金后隐含 2027E EV / EBIT 倍数",
+      "kind": "scalar",
+      "expression": "(spot_price_dec10 * diluted_ads_26q3 - recognized_net_cash) / max(s_rev_27 * 0.01, s_ebit_27)",
+      "unit": "multiple",
+      "scale": 1,
+      "mechanism": "把段永平“当非上市公司私有化，扣掉保险柜现金几年回本”直观翻译成前瞻倍数（已加防除零保护）。"
+    },
+    {
+      "id": "qual_domestic_moat_puzzle",
+      "label": "【护城河之谜】全站推广算法效率与净变现剪刀差：阿里/抖音为何学不像？",
+      "kind": "qualitative",
+      "affects": [
+        "domestic_gmv_growth",
+        "domestic_ad_take_rate",
+        "domestic_subsidy_sm_rate"
+      ],
+      "mechanism": "对应段永平 2023-12-10 灵魂拷问：对手冲击只能打两张牌——逼降商家广告 Take Rate 或逼抬买家补贴率。只要“Take Rate − 补贴率”的净变现剪刀差稳守 ~2.0%，国内印钞机护城河即成立。",
+      "open_question": "面对抖音货架、淘宝百亿补贴与即时零售夹击，拼多多净变现剪刀差能否在 2027–2030 年稳守 1.9%–2.2%？",
+      "belief_refs": [
+        "b_duan_pdd_ai_clarity_2025_v3"
+      ],
+      "source_refs": [
+        "duan_xueqiu_2018_2024#moat_question_20231210"
+      ]
+    },
+    {
+      "id": "qual_capital_allocation_governance",
+      "label": "【治理与 9M26 红旗体检】$69.3B 清盘净现金零分红、无 CFO 与 9M26 RMB -95 亿其他净损失",
+      "kind": "qualitative",
+      "affects": [
+        "cash_recognition_ratio",
+        "rd_and_supplychain_rate"
+      ],
+      "mechanism": "一方面，全口径扣完所有商家与非商家负债后清盘净金融资产仍有 $69.31B（$47.01/ADS）；另一方面，须正视 9M26 出现 RMB -95 亿其他净损失（Q2 单季 -74 亿）、投资与利息收益单季剧震（Q1 -6.3 亿 / Q2 +135 亿）、AOCI -113 亿、零分红无 CFO 及财务 VP 年底离任——这正是段永平信任文化与华尔街治理重折的核心分歧。",
+      "open_question": "未来 3 年千亿级供应链/自营投入能否产出高回报，而非像 9M26 非经常损失般侵蚀股东信任？",
+      "belief_refs": [
+        "b_pdd_nonlisted_cash_floor"
+      ],
+      "source_refs": [
+        "duan_xueqiu_2026_latest#no_dividend_20260329",
+        "sec_pdd_filings_2025_2026q3#q3_2026_fortress_cash"
+      ]
+    },
+    {
+      "id": "qual_fortress_moat_2025",
+      "label": "【2024–2025 悬念】留存数千亿现金不分红，究竟在“建什么堡垒”？",
+      "kind": "qualitative",
+      "depends_on": [
+        "recognized_net_cash",
+        "domestic_marketing_rev"
+      ],
+      "affects": [
+        "exit_nopat_multiple"
+      ],
+      "mechanism": "对应段永平 2024-09-05 原话“他们在建堡垒吗？什么样的堡垒？再看 10 年吧”：在 2025 底视角仍为定性悬念，等待 2026 新战略揭晓。",
+      "open_question": "数千亿现金会沉淀为何种可跨周期的护城河？",
+      "belief_refs": [
+        "b_duan_pdd_fortress_2024_v2",
+        "b_duan_pdd_ai_clarity_2025_v3"
+      ],
+      "source_refs": [
+        "duan_xueqiu_2018_2024#building_fortress_20240905"
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "segment_ebit_xray",
+      "title": "分部盈利透视：国内生态印钞机 vs Temu 跨境盈亏路径（$B，2024A–2030E）",
+      "chart_type": "bar",
+      "outputs": [
+        "domestic_ecosystem_ebit_est",
+        "temu_ebit_est",
+        "operating_income"
+      ]
+    },
+    {
+      "id": "revenue_and_fcf_trajectory",
+      "title": "集团总营收、GAAP 经营利润与无杠杆自由现金流（$B，2024A–2030E）",
+      "chart_type": "line",
+      "outputs": [
+        "total_revenue",
+        "operating_income",
+        "free_cash_flow"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "positive_revenue",
+      "expression": "total_revenue > total_revenue * 0"
+    },
+    {
+      "id": "positive_share_price",
+      "expression": "implied_share_price > implied_share_price * 0"
+    }
+  ]
+}

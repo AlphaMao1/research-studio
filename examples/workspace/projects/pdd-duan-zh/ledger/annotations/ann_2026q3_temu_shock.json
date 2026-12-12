@@ -1,0 +1,13 @@
+{
+  "annotation_id": "ann_2026q3_temu_shock",
+  "target_uri": "rs://pdd-duan-zh/model/operating_cash_valuation#node=temu_gmv",
+  "target_label": "③ Temu 全球跨境业务盘（GMV）",
+  "quote": "2026 Q3 交易服务收入 RMB 48.52B，受国际贸易与监管环境变化同比下滑 12%",
+  "body": "2026 Q3 交易服务收入同比下滑 12%，但毛利率与经营利润反而大涨 +24.5%。请在多层模型中接入显式关税冲击与半托管加速切换开关：看清“Temu 收缩/半托管化”如何一方面压低表观收入，另一方面释放重履约 COGS 与海外买量亏损，同时压测极端情景下“Temu 彻底归零”时国内主站与现金能否托住底盘。",
+  "intent": "challenge",
+  "status": "active",
+  "addressed_by_thread": null,
+  "response_summary": null,
+  "created_at": "2026-11-20T08:30:00+00:00",
+  "updated_at": "2026-11-20T08:30:00+00:00"
+}

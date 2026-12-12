@@ -1,0 +1,25 @@
+{
+  "belief_id": "b_pdd_crossborder_and_comp_risk",
+  "title": "核心怀疑与压测命题：2026 Q3 交易服务同比 -12%，跨境关税与国内补贴战会让利润跌多深？",
+  "kind": "hunch",
+  "statement": "虽然当前扣现金 EV 不到 4 倍年经营利润，但市场给极低估值并非毫无理由：2026 Q3 交易服务（含 Temu）受国际贸易与监管环境变化同比下滑 12%，叠加国内“千亿扶持”与激烈价格战，必须先测算“跨境归零 + 国内利润率腰斩”的极端悲观底盘。",
+  "reasoning": "段永平本人也在 2025.10 坦言“大环境我不知道，维持住的把握不是 100%”。2026 Q3 6-K 已出现国内营销（+12%）与跨境交易（-12%）的显著分叉，必须把关税冲击显性写入模型压测，避免盲目乐观。",
+  "falsifier": "若 2027 年起海外半托管/本地仓模式跑通使交易服务重回双位数正增长，且集团经营利润率稳守 22% 以上，则极端左尾风险显著缓解。",
+  "conviction": "medium",
+  "evidence_status": "partial",
+  "source_refs": [
+    "sec_pdd_filings_2025_2026q3#q3_2026_divergence",
+    "duan_interviews_and_ai_2025#fangsanwen_odds_20251016"
+  ],
+  "linked_targets": [
+    "rs://pdd-duan-zh/model/operating_cash_valuation#node=temu_gmv",
+    "rs://pdd-duan-zh/model/operating_cash_valuation#assumption=temu_semi_managed_share",
+    "rs://pdd-duan-zh/model/operating_cash_valuation#assumption=domestic_subsidy_sm_rate",
+    "rs://pdd-duan-zh/model/operating_cash_valuation#node=temu_ebit_est"
+  ],
+  "supersedes": null,
+  "revision_note": null,
+  "origin_thread_id": null,
+  "created_at": "2026-11-19T21:30:00+00:00",
+  "updated_at": "2026-11-19T21:30:00+00:00"
+}

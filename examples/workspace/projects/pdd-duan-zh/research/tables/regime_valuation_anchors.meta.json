@@ -1,0 +1,54 @@
+{
+  "table_id": "regime_valuation_anchors",
+  "title": "Model 1（基本盘 + 2026 Q3 关税与竞争压测）输出的状态锚价桥接表",
+  "source_note": "直接承接 Model 1（v1 与 r01 待审方案 v2；注：Model 2 预对接 r01 v2 锚价以便在审阅前即完整预览 2026 现实冲击下的概率定价）的三大世界状态锚价，以及按 10 年期零售 GMV × 扣蚕食 5.5% 净增量 EBIT 率核算的线上 Costco 期权系数。",
+  "data_version": "pdd_model1_bridge_20261210",
+  "source_refs": [
+    "sec_pdd_filings_2025_2026q3#q3_2026_divergence",
+    "sec_pdd_filings_2025_2026q3#spot_price_20261210",
+    "duan_xueqiu_2026_latest#online_costco_20260326"
+  ],
+  "columns": [
+    {
+      "col_id": "anchor_id",
+      "label": "锚点标识",
+      "dtype": "str"
+    },
+    {
+      "col_id": "anchor_label",
+      "label": "状态锚点名称",
+      "dtype": "str"
+    },
+    {
+      "col_id": "basis",
+      "label": "来源口径",
+      "dtype": "str"
+    },
+    {
+      "col_id": "value_usd_b",
+      "label": "金额标尺（$B）",
+      "dtype": "decimal",
+      "currency": "USD",
+      "scale": 1000000000
+    },
+    {
+      "col_id": "per_share_usd",
+      "label": "每股价值（$/ADS）",
+      "dtype": "decimal",
+      "unit": "USD/share",
+      "scale": 1
+    },
+    {
+      "col_id": "ratio_pct",
+      "label": "比率（%）",
+      "dtype": "decimal",
+      "unit": "%",
+      "scale": 1
+    },
+    {
+      "col_id": "source_note",
+      "label": "推导与出处说明",
+      "dtype": "str"
+    }
+  ]
+}

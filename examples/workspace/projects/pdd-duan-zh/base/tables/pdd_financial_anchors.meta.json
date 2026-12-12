@@ -1,0 +1,70 @@
+{
+  "table_id": "pdd_financial_anchors",
+  "title": "拼多多（NASDAQ: PDD）SEC 6-K 三表全口径底表与分业务 GMV 工作基线",
+  "source_note": "全部 SEC 损益与资产负债科目核验自 CIK 0001737806 6-K（FY2025 & Q1–Q3 2026），统一按 2026-09-30 汇率 6.7045 折算 USD（较 FY25 便利汇率 6.9931 整体高 4.3%，估值敏感度约 ±$4.5/股）；三大业务 GMV 与 2026E 9M+Q4E 过渡锚显式标为 operating_estimate。",
+  "data_version": "sec_pdd_audited_2026q3_dec10",
+  "source_refs": [
+    "sec_pdd_filings_2025_2026q3#fy2025_results",
+    "sec_pdd_filings_2025_2026q3#q3_2026_divergence",
+    "sec_pdd_filings_2025_2026q3#q3_2026_fortress_cash",
+    "sec_pdd_filings_2025_2026q3#spot_price_20261210"
+  ],
+  "row_dimensions": {
+    "measure_kind": "measure_kind"
+  },
+  "columns": [
+    {
+      "col_id": "metric_id",
+      "label": "指标标识",
+      "dtype": "str"
+    },
+    {
+      "col_id": "metric_label",
+      "label": "指标名称",
+      "dtype": "str"
+    },
+    {
+      "col_id": "period_label",
+      "label": "期间/时点",
+      "dtype": "str"
+    },
+    {
+      "col_id": "measure_kind",
+      "label": "口径性质（SEC披露 vs 业务估算）",
+      "dtype": "str"
+    },
+    {
+      "col_id": "value_usd_b",
+      "label": "金额（十亿美元）",
+      "dtype": "decimal",
+      "currency": "USD",
+      "scale": 1000000000
+    },
+    {
+      "col_id": "ratio_pct",
+      "label": "比率（%）",
+      "dtype": "decimal",
+      "unit": "%",
+      "scale": 1
+    },
+    {
+      "col_id": "per_share_usd",
+      "label": "每股价格（美元）",
+      "dtype": "decimal",
+      "unit": "USD/share",
+      "scale": 1
+    },
+    {
+      "col_id": "shares_b",
+      "label": "ADS 股本（十亿股）",
+      "dtype": "decimal",
+      "unit": "shares",
+      "scale": 1000000000
+    },
+    {
+      "col_id": "source_note",
+      "label": "出处与对账说明",
+      "dtype": "str"
+    }
+  ]
+}

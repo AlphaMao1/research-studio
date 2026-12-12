@@ -1,0 +1,55 @@
+{
+  "table_id": "hh_13f_pdd_evolution",
+  "title": "H&H（段永平美股 13F）2024 Q2 – 2026 Q3 拼多多 vs 阿里持仓演变实证",
+  "source_note": "直接核验自 SEC EDGAR CIK 0001759760 历季 13F-HR；仅统计美股申报机构多头股数，不含卖 Put 与未披露个人账户。",
+  "data_version": "sec_13f_2026q3",
+  "source_refs": [
+    "sec_hh_13f_2024_2026q3#hh_13f_2026q3",
+    "sec_hh_13f_2024_2026q3#hh_13f_inflection"
+  ],
+  "columns": [
+    {
+      "col_id": "quarter",
+      "label": "报告期",
+      "dtype": "str"
+    },
+    {
+      "col_id": "filing_date",
+      "label": "SEC 披露日",
+      "dtype": "str"
+    },
+    {
+      "col_id": "pdd_shares_m",
+      "label": "PDD 持股（百万股）",
+      "dtype": "decimal",
+      "unit": "shares",
+      "scale": 1000000
+    },
+    {
+      "col_id": "pdd_value_usd_b",
+      "label": "PDD 持仓市值（$B）",
+      "dtype": "decimal",
+      "currency": "USD",
+      "scale": 1000000000
+    },
+    {
+      "col_id": "pdd_weight_pct",
+      "label": "PDD 组合占比（%）",
+      "dtype": "decimal",
+      "unit": "%",
+      "scale": 1
+    },
+    {
+      "col_id": "baba_shares_m",
+      "label": "同期阿里持股（百万股）",
+      "dtype": "decimal",
+      "unit": "shares",
+      "scale": 1000000
+    },
+    {
+      "col_id": "stage_note",
+      "label": "同期言论与动作对照",
+      "dtype": "str"
+    }
+  ]
+}

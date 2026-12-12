@@ -1,0 +1,18 @@
+{
+  "scenario_id": "bear_competition_hit",
+  "title": "悲观情景：国内内卷剪刀差坍塌 + 浮存金抽血 + 海外持续萎缩 + 现金打 55 折",
+  "summary": "极端左尾压力测试：2027E 起抖音/淘宝夹击下国内 GMV 萎缩 -3%、Take Rate 跌至 3.15% 且补贴飙至 2.10%，叠加浮存金回吐、Temu 连续萎缩（-18%/年叠加关税冲击）、治理现金重折至 55%、终值压至 5.5x。",
+  "overrides": {
+    "domestic_gmv_growth": -3.0,
+    "domestic_ad_take_rate": 3.15,
+    "duoduo_grocery_gmv_growth": -6.0,
+    "temu_gmv_growth": -18.0,
+    "temu_semi_managed_share": 20.0,
+    "domestic_subsidy_sm_rate": 2.1,
+    "temu_acquisition_sm_rate": 6.5,
+    "temu_full_fulfillment_cogs_ratio": 79.0,
+    "rd_and_supplychain_rate": 5.2,
+    "cash_recognition_ratio": 55.0,
+    "exit_nopat_multiple": 5.5
+  }
+}

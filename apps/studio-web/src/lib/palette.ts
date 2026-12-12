@@ -1,16 +1,19 @@
 import { useSyncExternalStore } from 'react';
 
-export type StudioPalette = 'limestone' | 'graphite';
+export type StudioPalette = 'limestone' | 'graphite' | 'amber';
 
 export const PALETTE_STORAGE_KEY = 'research-studio-palette';
 const PALETTE_EVENT = 'studio:palette-change';
 
+function parsePalette(raw: string | null | undefined): StudioPalette {
+  if (raw === 'graphite' || raw === 'amber') return raw;
+  return 'limestone';
+}
+
 function readStoredPalette(): StudioPalette {
   if (typeof window === 'undefined') return 'limestone';
   try {
-    return window.localStorage.getItem(PALETTE_STORAGE_KEY) === 'graphite'
-      ? 'graphite'
-      : 'limestone';
+    return parsePalette(window.localStorage.getItem(PALETTE_STORAGE_KEY));
   } catch {
     return 'limestone';
   }
@@ -18,8 +21,8 @@ function readStoredPalette(): StudioPalette {
 
 export function applyPalette(palette: StudioPalette, persist = true): void {
   if (typeof document === 'undefined') return;
-  if (palette === 'graphite') {
-    document.documentElement.dataset.palette = 'graphite';
+  if (palette === 'graphite' || palette === 'amber') {
+    document.documentElement.dataset.palette = palette;
   } else {
     delete document.documentElement.dataset.palette;
   }
@@ -49,7 +52,7 @@ function subscribePalette(cb: () => void): () => void {
 
 function getPaletteSnapshot(): StudioPalette {
   if (typeof document === 'undefined') return 'limestone';
-  return document.documentElement.dataset.palette === 'graphite' ? 'graphite' : 'limestone';
+  return parsePalette(document.documentElement.dataset.palette);
 }
 
 export function useStudioPalette(): [StudioPalette, (next: StudioPalette) => void] {

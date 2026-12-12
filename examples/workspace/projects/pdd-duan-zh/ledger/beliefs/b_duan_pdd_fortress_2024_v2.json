@@ -1,0 +1,26 @@
+{
+  "belief_id": "b_duan_pdd_fortress_2024_v2",
+  "title": "v2（2023–2024.08）：盈利远超预期但追问护城河；暴跌后重手建仓，看海量现金“建堡垒”",
+  "kind": "my_call",
+  "statement": "拼多多单季赚超 300 亿人民币的盈利能力远超早期想象，但电商护城河依然不如苹果清晰（难解对手为何学不像）。2024 年 8 月财报暴跌近 30% 时，管理层留存海量现金不分红并非敷衍，而更像在认真“建堡垒”，当前赔率值得开始大幅建仓。",
+  "reasoning": "2023-12-10 市值超阿里时追问“阿里为什么学不像”；2024-08-27 暴跌后改口“对盈利能力印象深刻，计划卖 Put 并争取搞懂商业模式”；2024-09-05 称“如果我是竞争对手会有点紧张，他们在建堡垒吗”。同期 H&H 13F 从 10.3 万股暴增至 723 万股。",
+  "falsifier": "若竞争加剧导致百亿补贴演变为无底洞价格战，现金消耗却未能转化为可感知的供应链与用户心智护城河。",
+  "conviction": "medium",
+  "evidence_status": "verified",
+  "source_refs": [
+    "duan_xueqiu_2018_2024#moat_question_20231210",
+    "duan_xueqiu_2018_2024#crash_buy_20240827",
+    "duan_xueqiu_2018_2024#building_fortress_20240905",
+    "sec_hh_13f_2024_2026q3#hh_13f_inflection"
+  ],
+  "linked_targets": [
+    "rs://pdd-duan-zh/doc/pdd_duan_synthesis",
+    "rs://pdd-duan-zh/model/operating_cash_valuation#node=qual_fortress_moat_2025",
+    "rs://pdd-duan-zh/model/operating_cash_valuation#node=qual_domestic_moat_puzzle"
+  ],
+  "supersedes": "b_duan_pdd_vc_2018_v1",
+  "revision_note": "由 2018 阶段“无法判断盈利”升级为 2024 暴跌拐点：确认千亿级真实造血能力，并将“海量现金建堡垒”列为待跟踪核心护城河命题。",
+  "origin_thread_id": null,
+  "created_at": "2024-09-05T00:54:00+00:00",
+  "updated_at": "2024-10-09T06:59:00+00:00"
+}

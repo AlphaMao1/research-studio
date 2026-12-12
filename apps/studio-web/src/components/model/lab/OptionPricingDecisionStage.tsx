@@ -168,6 +168,56 @@ export const OptionPricingDecisionStage = memo(function OptionPricingDecisionSta
   const opt1Node = runData.formulas?.qual_option1_formation;
   const opt2Node = runData.formulas?.qual_option2_formation;
 
+  const isLegacyAnthropic = projectSlug.startsWith('anthropic');
+  const stripBracketPrefix = (raw: string | undefined | null): string =>
+    (raw ?? '').replace(/^【[^】]+】\s*/, '').replace(/^[①②]\s*/, '').trim();
+
+  const spotSubtitle = isLegacyAnthropic
+    ? tr('2026-12-02 收盘', 'Dec 2, 2026 close')
+    : stripBracketPrefix(runData.outputs?.market_spot_price?.label) ||
+      tr('最新收盘参考价', 'Latest close');
+  const dragLabel = isLegacyAnthropic
+    ? tr('算力墙折价', 'Floor drag')
+    : stripBracketPrefix(runData.outputs?.commitment_wall_expected_drag?.label) ||
+      tr('压测折价', 'Stress drag');
+  const opt1Heading = isLegacyAnthropic
+    ? tr('Anthropic 保持前沿领先的概率分布', 'Probability Anthropic Holds Frontier Lead')
+    : stripBracketPrefix(opt1Node?.label) ||
+      tr('核心基本盘状态概率分布', 'Core Regime Probability Distribution');
+  const opt2Heading = isLegacyAnthropic
+    ? tr('AI 创造“有人挣到新钱”的纯增量新市场', 'AI-Native Pure Incremental Value Creation')
+    : stripBracketPrefix(opt2Node?.label) ||
+      stripBracketPrefix(runData.outputs?.unseen_tam_option_value?.label) ||
+      tr('远期增量期权定价', 'Long-Term Incremental Option');
+  const opt2ShortName = isLegacyAnthropic
+    ? tr('纯增量期权', 'Incremental')
+    : stripBracketPrefix(runData.outputs?.unseen_tam_option_value?.label) ||
+      tr('远期期权', 'Option 2');
+  const bullShortLabel = isLegacyAnthropic
+    ? tr('强领先 ', 'Bull ')
+    : tr('乐观态 ', 'Bull ');
+  const baseShortLabel = isLegacyAnthropic
+    ? tr('温和基准 ', 'Base ')
+    : tr('维持基准 ', 'Base ');
+  const bearShortLabel = isLegacyAnthropic
+    ? tr('不再领先 ', 'Bear ')
+    : tr('恶化左尾 ', 'Bear ');
+  const bullSliderLabel = isLegacyAnthropic
+    ? tr('强领先破圈概率', 'Strong Frontier Lead (Bull)')
+    : stripBracketPrefix(pBullSpec?.label) || tr('乐观态概率', 'Bull Probability');
+  const bearSliderLabel = isLegacyAnthropic
+    ? tr('不再领先 / 撞穿算力墙概率', 'Lose Lead / Hit Commitment Wall (Bear)')
+    : stripBracketPrefix(pBearSpec?.label) || tr('悲观左尾概率', 'Bear Probability');
+  const hitSliderLabel = isLegacyAnthropic
+    ? tr('2030 前长出纯增量大市场的成功概率', 'Pure Incremental Market Hit Probability')
+    : stripBracketPrefix(pHitSpec?.label) || tr('新期权跑通概率', 'Option Hit Probability');
+  const revSliderLabel = isLegacyAnthropic
+    ? tr('若兑现，2030E Anthropic 额外分得营收标尺', '2030E Incremental Revenue Scale if Hit')
+    : stripBracketPrefix(revScaleSpec?.label) || tr('若兑现，远期额外年营收标尺', 'Incremental Revenue Scale if Hit');
+  const revCondPrefix = isLegacyAnthropic
+    ? tr('× 仍在领先 ', '× lead ')
+    : tr('× 守住基本盘 ', '× survive ');
+
   const bullBounds = pBullSpec ? computeSliderBounds(pBullSpec, pBull) : { min: 0, max: 50, step: 5 };
   const bearBounds = pBearSpec ? computeSliderBounds(pBearSpec, pBear) : { min: 5, max: 45, step: 5 };
   const hitBounds = pHitSpec ? computeSliderBounds(pHitSpec, pHit) : { min: 10, max: 85, step: 5 };
@@ -232,7 +282,11 @@ export const OptionPricingDecisionStage = memo(function OptionPricingDecisionSta
             {probOverflow ? (
               <>
                 <RiErrorWarningLine className="size-4 shrink-0" />
-                <span>{tr('强领先与断档概率之和超过 100%', 'Regime probabilities exceed 100%')}</span>
+                <span>
+                  {isLegacyAnthropic
+                    ? tr('强领先与断档概率之和超过 100%', 'Regime probabilities exceed 100%')
+                    : tr('乐观与恶化概率之和超过 100%', 'Regime probabilities exceed 100%')}
+                </span>
               </>
             ) : isPositiveEv ? (
               <>
@@ -281,7 +335,7 @@ export const OptionPricingDecisionStage = memo(function OptionPricingDecisionSta
                 {formatValue(spotPrice, { unit: 'USD/share' })}
               </div>
               <div className="mt-0.5 text-[11px] text-text-secondary">
-                {tr('2026-12-02 收盘', 'Dec 2, 2026 close')}
+                {spotSubtitle}
               </div>
             </div>
 
@@ -301,10 +355,7 @@ export const OptionPricingDecisionStage = memo(function OptionPricingDecisionSta
               </div>
               <div className="mt-0.5 text-[11px] text-text-secondary tabular-nums">
                 {wallDrag !== null
-                  ? tr(
-                      `算力墙折价 ${formatValue(wallDrag, { unit: 'USD/share', signed: true })}`,
-                      `Floor drag ${formatValue(wallDrag, { unit: 'USD/share', signed: true })}`,
-                    )
+                  ? `${dragLabel} ${formatValue(wallDrag, { unit: 'USD/share', signed: true })}`
                   : '—'}
               </div>
             </div>
@@ -322,7 +373,7 @@ export const OptionPricingDecisionStage = memo(function OptionPricingDecisionSta
                   {formatValue(visibleCore, { unit: 'USD/share' })}
                 </strong>
                 {' + '}
-                {tr('纯增量期权 ', 'Incremental ')}
+                {opt2ShortName}{' '}
                 <strong className="text-amber-800 dark:text-amber-300">
                   {formatValue(unseenOption, { unit: 'USD/share', signed: true })}
                 </strong>
@@ -345,13 +396,13 @@ export const OptionPricingDecisionStage = memo(function OptionPricingDecisionSta
               {/* Stacked Horizontal Bar */}
               <div className="flex h-7 w-full overflow-hidden rounded-lg bg-[var(--bg-well)] p-0.5">
                 <div
-                  className="flex h-full items-center justify-center rounded-l-md bg-[var(--accent)] px-1.5 text-[11px] font-semibold text-white transition-all duration-200 tabular-nums"
+                  className="flex h-full items-center justify-center rounded-l-md bg-[var(--accent)] px-1.5 text-[11px] font-semibold text-[var(--accent-contrast)] transition-all duration-200 tabular-nums"
                   style={{ width: `${visibleWidthPct}%` }}
                 >
                   {visibleWidthPct > 18 && formatValue(visibleCore, { unit: 'USD/share' })}
                 </div>
                 <div
-                  className="flex h-full items-center justify-center rounded-r-md bg-[var(--assumption)] px-1 text-[11px] font-semibold text-white transition-all duration-200 tabular-nums"
+                  className="flex h-full items-center justify-center rounded-r-md bg-[var(--assumption)] px-1 text-[11px] font-semibold text-[var(--assumption-contrast)] transition-all duration-200 tabular-nums"
                   style={{ width: `${unseenWidthPct}%` }}
                 >
                   {unseenWidthPct > 11 && formatValue(unseenOption, { unit: 'USD/share', signed: true })}
@@ -366,7 +417,7 @@ export const OptionPricingDecisionStage = memo(function OptionPricingDecisionSta
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="size-2 rounded-full bg-[var(--assumption)]" />
-                {tr('期权二：AI 纯增量新市场', 'Option 2: Pure Incremental TAM')}
+                {tr(`期权二：${opt2ShortName}`, `Option 2: ${opt2ShortName}`)}
               </span>
             </div>
           </div>
@@ -378,7 +429,7 @@ export const OptionPricingDecisionStage = memo(function OptionPricingDecisionSta
         {/* Option 1 Card: Frontier Leadership Regime Probabilities */}
         <fieldset className="studio-card m-0 flex min-w-0 flex-col justify-between p-4">
           <legend className="sr-only">
-            {tr('期权一：Anthropic 保持领先的状态概率定价', 'Option 1: Frontier Leadership Regime Pricing')}
+            {opt1Heading}
           </legend>
 
           <div className="space-y-3.5">
@@ -388,7 +439,7 @@ export const OptionPricingDecisionStage = memo(function OptionPricingDecisionSta
                   {tr('期权一 · 状态切换概率', 'Option 1 · Regime Probability')}
                 </div>
                 <h3 className="mt-0.5 text-body-1-semibold text-text-primary">
-                  {tr('Anthropic 保持前沿领先的概率分布', 'Probability Anthropic Holds Frontier Lead')}
+                  {opt1Heading}
                 </h3>
               </div>
               <div className="text-right tabular-nums">
@@ -411,7 +462,7 @@ export const OptionPricingDecisionStage = memo(function OptionPricingDecisionSta
                   {pBull >= 10 && `${pBull.toFixed(0)}%`}
                 </div>
                 <div
-                  className="flex items-center justify-center bg-[var(--accent)] transition-all duration-150"
+                  className="flex items-center justify-center bg-[var(--accent)] text-[var(--accent-contrast)] transition-all duration-150"
                   style={{ width: `${Math.max(0, Math.min(100, pBaseSafe))}%` }}
                 >
                   {pBaseSafe >= 14 && `${pBaseSafe.toFixed(0)}%`}
@@ -427,7 +478,7 @@ export const OptionPricingDecisionStage = memo(function OptionPricingDecisionSta
               <div className="mt-2 grid grid-cols-3 gap-2 text-[11px] tabular-nums">
                 <div className="rounded-lg bg-emerald-50/75 px-2 py-1.5 dark:bg-emerald-950/40">
                   <div className="font-semibold text-emerald-800 dark:text-emerald-300">
-                    {tr('强领先 ', 'Bull ')}
+                    {bullShortLabel}
                     {pBull.toFixed(0)}%
                   </div>
                   <div className="text-text-secondary">
@@ -436,7 +487,7 @@ export const OptionPricingDecisionStage = memo(function OptionPricingDecisionSta
                 </div>
                 <div className="rounded-lg bg-[var(--accent-soft)]/75 px-2 py-1.5">
                   <div className="font-semibold text-accent-800 dark:text-accent-300">
-                    {tr('温和基准 ', 'Base ')}
+                    {baseShortLabel}
                     {pBaseSafe.toFixed(0)}%
                   </div>
                   <div className="text-text-secondary">
@@ -445,7 +496,7 @@ export const OptionPricingDecisionStage = memo(function OptionPricingDecisionSta
                 </div>
                 <div className="rounded-lg bg-rose-50/75 px-2 py-1.5 dark:bg-rose-950/40">
                   <div className="font-semibold text-rose-800 dark:text-rose-300">
-                    {tr('不再领先 ', 'Bear ')}
+                    {bearShortLabel}
                     {pBear.toFixed(0)}%
                   </div>
                   <div className="text-text-secondary">
@@ -460,7 +511,7 @@ export const OptionPricingDecisionStage = memo(function OptionPricingDecisionSta
               <div>
                 <div className="flex items-center justify-between text-[12px]">
                   <label htmlFor={bullInputId} className="font-medium text-text-primary">
-                    {tr('强领先破圈概率', 'Strong Frontier Lead (Bull)')}
+                    {bullSliderLabel}
                   </label>
                   <span className="font-semibold text-emerald-700 tabular-nums dark:text-emerald-400">
                     {pBull.toFixed(0)}%
@@ -486,7 +537,7 @@ export const OptionPricingDecisionStage = memo(function OptionPricingDecisionSta
               <div>
                 <div className="flex items-center justify-between text-[12px]">
                   <label htmlFor={bearInputId} className="font-medium text-text-primary">
-                    {tr('不再领先 / 撞穿算力墙概率', 'Lose Lead / Hit Commitment Wall (Bear)')}
+                    {bearSliderLabel}
                   </label>
                   <span className="font-semibold text-rose-700 tabular-nums dark:text-rose-400">
                     {pBear.toFixed(0)}%
@@ -547,21 +598,21 @@ export const OptionPricingDecisionStage = memo(function OptionPricingDecisionSta
         {/* Option 2 Card: AI Pure Incremental Market + Reverse-Engineered Expectations */}
         <fieldset className="studio-card m-0 flex min-w-0 flex-col justify-between p-4">
           <legend className="sr-only">
-            {tr('期权二：AI 纯增量新市场定价与现价反推', 'Option 2: Pure Incremental TAM Pricing & Reverse Expectations')}
+            {opt2Heading}
           </legend>
 
           <div className="space-y-3.5">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <div className="text-[11px] font-semibold tracking-wide uppercase text-amber-800 dark:text-amber-300">
-                  {tr('期权二 · 未见增量真实期权', 'Option 2 · Unseen Incremental Option')}
+                <div className="text-[11px] font-semibold tracking-wide uppercase text-[var(--assumption)]">
+                  {tr('期权二 · 远期增量真实期权', 'Option 2 · Long-Term Incremental Option')}
                 </div>
                 <h3 className="mt-0.5 text-body-1-semibold text-text-primary">
-                  {tr('AI 创造“有人挣到新钱”的纯增量新市场', 'AI-Native Pure Incremental Value Creation')}
+                  {opt2Heading}
                 </h3>
               </div>
               <div className="text-right tabular-nums">
-                <div className="text-[18px] font-semibold text-amber-800 dark:text-amber-300">
+                <div className="text-[18px] font-semibold text-[var(--assumption)]">
                   {formatValue(unseenOption, { unit: 'USD/share', signed: true })}
                 </div>
                 <div className="text-[11px] text-text-tertiary">
@@ -574,19 +625,19 @@ export const OptionPricingDecisionStage = memo(function OptionPricingDecisionSta
             </div>
 
             {/* Reverse-Engineered Market Expectations Callout */}
-            <div className="rounded-xl border border-amber-300/75 bg-[var(--assumption-soft)] px-3.5 py-2.5 dark:border-amber-800/70 dark:bg-amber-950/35">
-              <div className="text-[11px] font-semibold text-amber-900 dark:text-amber-300">
+            <div className="rounded-xl border border-[var(--assumption)]/35 bg-[var(--assumption-soft)] px-3.5 py-2.5">
+              <div className="text-[11px] font-semibold text-[var(--assumption)]">
                 {tr('现价反推考题（无需凭空拍大数）', 'Reverse-Engineered Market Bar')}
               </div>
               <p className="mt-1 text-[12px] leading-relaxed text-text-primary tabular-nums">
                 {typeof impliedUnseenRev === 'number' && impliedUnseenRev > 0
                   ? tr(
-                      `在你的领先概率下，要让现价 ${formatValue(spotPrice, { unit: 'USD/share' })} 打平回本，市场隐含要求 2030E 纯增量营收达到 $${impliedUnseenRev.toFixed(1)}B（或在 $${revScale.toFixed(0)}B 标尺下隐含成功率高达 ${formatValue(impliedHitProb, { unit: '%' })}）。`,
-                      `Under your lead odds, ${formatValue(spotPrice, { unit: 'USD/share' })} implies $${impliedUnseenRev.toFixed(1)}B of 2030E pure incremental revenue (or ${formatValue(impliedHitProb, { unit: '%' })} hit probability at a $${revScale.toFixed(0)}B pool).`,
+                      `在你的概率分布下，要让现价 ${formatValue(spotPrice, { unit: 'USD/share' })} 打平回本，市场隐含要求远期新业务营收达到 $${impliedUnseenRev.toFixed(1)}B（或在 $${revScale.toFixed(0)}B 标尺下隐含成功率需达到 ${formatValue(impliedHitProb, { unit: '%' })}）。`,
+                      `Under your regime odds, ${formatValue(spotPrice, { unit: 'USD/share' })} implies $${impliedUnseenRev.toFixed(1)}B of incremental revenue (or ${formatValue(impliedHitProb, { unit: '%' })} hit probability at a $${revScale.toFixed(0)}B pool).`,
                     )
                   : tr(
-                      '仅靠可见基本盘概率期望已高于当前市场价，AI 纯增量新市场等于免费看涨期权。',
-                      'Visible core expected value already exceeds spot — pure incremental TAM is a free call option.',
+                      `仅靠可见基本盘概率期望已高于当前市场价，${opt2ShortName}等于市场白送的免费看涨期权。`,
+                      `Visible core expected value already exceeds spot — ${opt2ShortName} is priced as a free call option.`,
                     )}
               </p>
             </div>
@@ -596,12 +647,12 @@ export const OptionPricingDecisionStage = memo(function OptionPricingDecisionSta
               <div>
                 <div className="flex items-center justify-between text-[12px]">
                   <label htmlFor={hitInputId} className="font-medium text-text-primary">
-                    {tr('2030 前长出纯增量大市场的成功概率', 'Pure Incremental Market Hit Probability')}
+                    {hitSliderLabel}
                   </label>
-                  <span className="font-semibold text-amber-800 tabular-nums dark:text-amber-300">
+                  <span className="font-semibold text-[var(--assumption)] tabular-nums">
                     {pHit.toFixed(0)}%{' '}
                     <span className="font-normal text-text-tertiary">
-                      ({tr('× 仍在领先 ', '× lead ')}
+                      ({revCondPrefix}
                       {(100 - pBear).toFixed(0)}% = {((pHit * (100 - pBear)) / 100).toFixed(0)}%)
                     </span>
                   </span>
@@ -625,7 +676,7 @@ export const OptionPricingDecisionStage = memo(function OptionPricingDecisionSta
               <div>
                 <div className="flex items-center justify-between text-[12px]">
                   <label htmlFor={revInputId} className="font-medium text-text-primary">
-                    {tr('若兑现，2030E Anthropic 额外分得营收标尺', '2030E Incremental Revenue Scale if Hit')}
+                    {revSliderLabel}
                   </label>
                   <span className="font-semibold text-text-primary tabular-nums">
                     ${revScale.toFixed(0)}B

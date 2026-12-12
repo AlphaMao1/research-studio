@@ -27,6 +27,10 @@
         document.documentElement.classList.toggle('dark', isDark);
         document.querySelector('meta[name="color-scheme"]').content =
           saved === 'light' || saved === 'dark' ? saved : 'light dark';
+        var pal = localStorage.getItem('research-studio-palette');
+        if (pal === 'graphite' || pal === 'amber') {
+          document.documentElement.dataset.palette = pal;
+        }
       } catch {}
     </script>
     <title>Research Studio</title>

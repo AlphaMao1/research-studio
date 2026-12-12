@@ -1,0 +1,396 @@
+{
+  "model_id": "human_option_pricing",
+  "title": "Model 2 · 段永平式概率滑块与现价照妖镜（护城河维持概率 × 2026 线上 Costco 期权）",
+  "inputs": [
+    {
+      "id": "bull_v2_price",
+      "table_ref": "regime_valuation_anchors",
+      "value_column": "per_share_usd",
+      "filters": {
+        "anchor_id": "bull_v2_price"
+      }
+    },
+    {
+      "id": "base_v2_price",
+      "table_ref": "regime_valuation_anchors",
+      "value_column": "per_share_usd",
+      "filters": {
+        "anchor_id": "base_v2_price"
+      }
+    },
+    {
+      "id": "bear_v2_price",
+      "table_ref": "regime_valuation_anchors",
+      "value_column": "per_share_usd",
+      "filters": {
+        "anchor_id": "bear_v2_price"
+      }
+    },
+    {
+      "id": "bull_v1_price",
+      "table_ref": "regime_valuation_anchors",
+      "value_column": "per_share_usd",
+      "filters": {
+        "anchor_id": "bull_v1_price"
+      }
+    },
+    {
+      "id": "base_v1_price",
+      "table_ref": "regime_valuation_anchors",
+      "value_column": "per_share_usd",
+      "filters": {
+        "anchor_id": "base_v1_price"
+      }
+    },
+    {
+      "id": "bear_v1_price",
+      "table_ref": "regime_valuation_anchors",
+      "value_column": "per_share_usd",
+      "filters": {
+        "anchor_id": "bear_v1_price"
+      }
+    },
+    {
+      "id": "spot_price_dec10",
+      "table_ref": "regime_valuation_anchors",
+      "value_column": "per_share_usd",
+      "filters": {
+        "anchor_id": "spot_price_dec10"
+      }
+    },
+    {
+      "id": "tam_pv_per_unit",
+      "table_ref": "regime_valuation_anchors",
+      "value_column": "per_share_usd",
+      "filters": {
+        "anchor_id": "tam_pv_per_unit"
+      }
+    },
+    {
+      "id": "tam_unit_scale",
+      "table_ref": "regime_valuation_anchors",
+      "value_column": "value_usd_b",
+      "filters": {
+        "anchor_id": "tam_unit_scale"
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "p_frontier_lead_bull",
+      "label": "【期权一 · 乐观态】护城河加深、海外平稳恢复且现金充分定价的概率",
+      "default_value": 10.0,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "judgment",
+      "rationale": "默认按市场偏担忧起点赋值 10%（对应 Model 1 乐观态 $158.29/股）；当你认同段永平判断、下调恶化左尾或上调乐观态时，公允价值迅速越过 $87.46 翻绿。",
+      "falsifier": "若 2027 年国内主站与海外交易同步重回双位数增长且利润率稳在 24%+，可上调至 25%–35%。",
+      "range_hint": {
+        "min": 0.0,
+        "max": 50.0,
+        "step": 5.0
+      },
+      "belief_refs": [
+        "b_duan_pdd_ai_clarity_2025_v3",
+        "b_pdd_human_option_decision"
+      ],
+      "mechanism": "赋予 Model 1 乐观状态锚价（$158.29/股）的概率权重。"
+    },
+    {
+      "id": "p_lead_loss_bear",
+      "label": "【期权一 · 恶化左尾】国内价格战利润腰斩 + 跨境逼近归零的概率",
+      "default_value": 45.0,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "judgment",
+      "rationale": "按审计纠偏后的零水分 Model 1，只要维持基准生意估值就达 $108.38——这意味着 $87.46 现价隐含市场给了 ~45% 的“国内剪刀差坍塌+治理重折”悲观概率！将此滑块向左轻拖至 35%–40% 即刻翻绿。",
+      "falsifier": "若竞争恶化导致主站营销转负且海外受阻扩大，左尾概率应维持高位。",
+      "range_hint": {
+        "min": 5.0,
+        "max": 85.0,
+        "step": 5.0
+      },
+      "belief_refs": [
+        "b_pdd_crossborder_and_comp_risk",
+        "b_pdd_human_option_decision"
+      ],
+      "mechanism": "既赋予悲观状态锚价（$42.17/股）权重，也作为条件生存折减（1 - 恶化概率）约束线上 Costco 期权的可捕获性。"
+    },
+    {
+      "id": "p_unseen_tam_hit",
+      "label": "【期权二 · 十年线上 Costco】现有模式远期切换至 4000 SKU 线上 Costco 的成功概率",
+      "default_value": 25.0,
+      "unit": "%",
+      "scale": 1,
+      "stance_kind": "judgment",
+      "rationale": "承接段永平 2026-03-26 原话（4000 SKU 单品授权、10 年后强大）与 Q1 2026 1P 自营起步：默认审慎给 25%，拉高至 50% 可观察十年期品牌期权的克制增量（已扣 3P 广告蚕食并按 10 年折现）。",
+      "falsifier": "若新拼姆在 2027–2028 年品控翻车或 SKU 无序膨胀失去精选纪律，应下调至 10% 以下。",
+      "range_hint": {
+        "min": 0.0,
+        "max": 85.0,
+        "step": 5.0
+      },
+      "source_refs": [
+        "duan_xueqiu_2026_latest#online_costco_20260326"
+      ],
+      "belief_refs": [
+        "b_pdd_human_option_decision"
+      ],
+      "mechanism": "与守住基本盘概率 (1 - p_lead_loss_bear) 相乘，决定拼多多实际跑出国民自有品牌增量的有效概率。"
+    },
+    {
+      "id": "unseen_tam_2030_rev_b",
+      "label": "【期权二 · 10 年 GMV 标尺】若远期切换跑通，2036E 线上 Costco 零售成交额（$B，对标 Kirkland $80B）",
+      "default_value": 80.0,
+      "currency": "USD",
+      "scale": 1000000000,
+      "stance_kind": "working_assumption",
+      "rationale": "统一兼容 1P 薄利自营与 3P 轻资产单品授权的零售 GMV 口径：参照 Costco 自有品牌 Kirkland $80B 零售体量，按扣掉 3P 广告蚕食后的 5.5% 净增量 EBIT 率 × 12x 品牌 NOPAT × 十年 10% 折现（0.3855），每 $100B 零售 GMV 合 $14.15/股，杜绝把 1P 体量硬乘 18% 高毛利。",
+      "range_hint": {
+        "min": 30.0,
+        "max": 200.0,
+        "step": 10.0
+      },
+      "source_refs": [
+        "duan_xueqiu_2026_latest#online_costco_20260326",
+        "sec_pdd_filings_2025_2026q3#q1_2026_first_party_brand"
+      ],
+      "belief_refs": [
+        "b_pdd_human_option_decision"
+      ],
+      "mechanism": "将段永平“10 年后会相当厉害”的定性判断，压缩成带参照系且可滑动检验的终局标尺。"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "p_moderate_base",
+      "label": "维持基准状态概率（1 - 乐观 - 恶化左尾）",
+      "kind": "scalar",
+      "expression": "1 - p_frontier_lead_bull - p_lead_loss_bear",
+      "unit": "%",
+      "scale": 1
+    },
+    {
+      "id": "bull_regime_anchor",
+      "label": "乐观态锚价（承接 Model 1 v2 乐观情景）",
+      "kind": "scalar",
+      "expression": "bull_v2_price",
+      "unit": "USD/share",
+      "scale": 1,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "base_regime_anchor",
+      "label": "维持基准锚价（承接 Model 1 v2 基准情景）",
+      "kind": "scalar",
+      "expression": "base_v2_price",
+      "unit": "USD/share",
+      "scale": 1,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "bear_regime_anchor",
+      "label": "恶化左尾锚价（承接 Model 1 v2 价格战+跨境归零压测）",
+      "kind": "scalar",
+      "expression": "bear_v2_price",
+      "unit": "USD/share",
+      "scale": 1,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "market_spot_price",
+      "label": "2026-12-10 收盘价",
+      "kind": "scalar",
+      "expression": "spot_price_dec10",
+      "unit": "USD/share",
+      "scale": 1
+    },
+    {
+      "id": "visible_core_expected_v1",
+      "label": "可见基本盘期望价值（v1 未加关税开关对照）",
+      "kind": "scalar",
+      "expression": "p_frontier_lead_bull * bull_v1_price + p_moderate_base * base_v1_price + p_lead_loss_bear * bear_v1_price",
+      "unit": "USD/share",
+      "scale": 1,
+      "chart_role": "hidden"
+    },
+    {
+      "id": "visible_core_expected_value",
+      "label": "① 可见基本盘期望价值（现金垫 + 主站/跨境压测后）",
+      "kind": "scalar",
+      "expression": "p_frontier_lead_bull * bull_v2_price + p_moderate_base * base_v2_price + p_lead_loss_bear * bear_v2_price",
+      "unit": "USD/share",
+      "scale": 1,
+      "chart_role": "primary",
+      "belief_refs": [
+        "b_duan_pdd_ai_clarity_2025_v3",
+        "b_pdd_nonlisted_cash_floor"
+      ],
+      "mechanism": "严格承接 Model 1 接入 2026 Q3 关税冲击后的三大状态锚价，由你亲手拖动的概率加权得出。"
+    },
+    {
+      "id": "commitment_wall_expected_drag",
+      "label": "2027E 关税与半托管切换压测折价（v2 − v1）",
+      "kind": "scalar",
+      "expression": "visible_core_expected_value - visible_core_expected_v1",
+      "unit": "USD/share",
+      "scale": 1,
+      "belief_refs": [
+        "b_pdd_crossborder_and_comp_risk"
+      ],
+      "mechanism": "对比 Model 1 接入 2027E 关税开关前后的概率期望差额（注：因悲观态原本对 Temu 估值已较低，故悲观态下的新增边际折价反而小于乐观态；协议 ID 保持与前端控制台契约一致）。"
+    },
+    {
+      "id": "effective_unseen_tam_prob",
+      "label": "线上 Costco 有效捕获概率（成功概率 × 守住基本盘）",
+      "kind": "scalar",
+      "expression": "p_unseen_tam_hit * (1 - p_lead_loss_bear)",
+      "unit": "%",
+      "scale": 1,
+      "mechanism": "逻辑闭环：若主站在恶化左尾中失守，则无法跑出 4000 SKU 线上 Costco 品牌生态。"
+    },
+    {
+      "id": "unseen_tam_option_value",
+      "label": "② 十年期线上 Costco（4000 SKU 渐进切换）期权",
+      "kind": "scalar",
+      "expression": "effective_unseen_tam_prob * (unseen_tam_2030_rev_b / tam_unit_scale) * tam_pv_per_unit",
+      "unit": "USD/share",
+      "scale": 1,
+      "chart_role": "primary",
+      "belief_refs": [
+        "b_pdd_human_option_decision"
+      ],
+      "mechanism": "按十年 10% 折现（0.3855）与扣 3P 广告蚕食后 5.5% 净增量 EBIT 率核算（每 $100B GMV = $14.15/ADS），避免虚高与时间偷换。"
+    },
+    {
+      "id": "total_option_adjusted_fair_value",
+      "label": "你的概率综合公允参考线（USD/ADS）",
+      "kind": "scalar",
+      "expression": "visible_core_expected_value + unseen_tam_option_value",
+      "unit": "USD/share",
+      "scale": 1,
+      "chart_role": "valuation",
+      "belief_refs": [
+        "b_pdd_human_option_decision"
+      ],
+      "mechanism": "已将左尾竞争恶化与跨境冲击概率加权计入，直观对照 12/10 收盘价 $87.46。"
+    },
+    {
+      "id": "price_vs_fair_value_gap",
+      "label": "现价相对你推算公允参考线的差额",
+      "kind": "scalar",
+      "expression": "spot_price_dec10 - total_option_adjusted_fair_value",
+      "unit": "USD/share",
+      "scale": 1
+    },
+    {
+      "id": "expected_return_vs_spot",
+      "label": "相对 12/10 现价 ($87.46) 的期望空间",
+      "kind": "scalar",
+      "expression": "(total_option_adjusted_fair_value - spot_price_dec10) / spot_price_dec10",
+      "unit": "%",
+      "scale": 1
+    },
+    {
+      "id": "implied_market_unseen_rev_2030e",
+      "label": "【现价反推】在你的悲观概率下，市场隐含要求十年期线上 Costco 零售 GMV 达到（$B，上限 $500B）",
+      "kind": "scalar",
+      "expression": "where(spot_price_dec10 <= visible_core_expected_value, tam_unit_scale * 0, where(effective_unseen_tam_prob <= 0.001, tam_unit_scale * 5, min(tam_unit_scale * 5, (spot_price_dec10 - visible_core_expected_value) / (max(0.001, effective_unseen_tam_prob) * tam_pv_per_unit) * tam_unit_scale)))",
+      "currency": "USD",
+      "scale": 1000000000,
+      "belief_refs": [
+        "b_pdd_human_option_decision"
+      ],
+      "mechanism": "已加防零除与 $500B 上限保护：当可见基本盘期望高于现价时输出 $0B（期权白送）；当可见盘低于现价且成功概率压至 0% 时饱和输出上限 $500B（表示仅靠该期权无法填平价差），与下方 100% 反推概率语义严格一致。"
+    },
+    {
+      "id": "implied_market_unseen_hit_prob",
+      "label": "【现价反推】按当前 GMV 标尺，市场隐含要求线上 Costco 成功概率至少为（上限 100%）",
+      "kind": "scalar",
+      "expression": "clamp((spot_price_dec10 - visible_core_expected_value) / max(spot_price_dec10 * 0.001, (1 - p_lead_loss_bear) * (unseen_tam_2030_rev_b / tam_unit_scale) * tam_pv_per_unit), 0, 1)",
+      "unit": "%",
+      "scale": 1,
+      "mechanism": "严格截断在 0%–100% 合理概率区间内：可见基本盘高于现价时输出 0%（绝不出现负概率），单靠该期权无法覆盖的极端悲观缺口饱和提示 100%。"
+    },
+    {
+      "id": "qual_option1_formation",
+      "label": "拼多多守住高效造血与护城河的概率分布",
+      "kind": "qualitative",
+      "affects": [
+        "p_frontier_lead_bull",
+        "p_lead_loss_bear",
+        "visible_core_expected_value"
+      ],
+      "mechanism": "对应段永平 2025-10-16 原话：“如果能维持这个生意就很便宜，大概率活得还不错但不是 100%”。经取证审计纠偏后的 Model 1 撕出 $158 / $108 / $42 跨度——当前 $87.46 现价隐含约 45% 的恶化左尾担忧。",
+      "open_question": "2027 年国内电商竞争格局与海外本地仓转型，会让你把悲观左尾概率往下调还是往上调？",
+      "belief_refs": [
+        "b_duan_pdd_ai_clarity_2025_v3",
+        "b_pdd_crossborder_and_comp_risk"
+      ]
+    },
+    {
+      "id": "qual_option2_formation",
+      "label": "2026 新期权：现有模式远期渐进切换至 4000 SKU 线上 Costco（10 年折现、扣蚕食）",
+      "kind": "qualitative",
+      "affects": [
+        "p_unseen_tam_hit",
+        "unseen_tam_2030_rev_b",
+        "unseen_tam_option_value"
+      ],
+      "mechanism": "综合拼多多 Q1 2026 自营品牌（1P 起步）与段永平 2026-03-26 单品授权构想（3P 轻资产扩展）：无论内部采哪种形态，扣掉对现有 3P 广告蚕食后，每 $100 零售成交额的净增量 EBIT 均收敛在 ~5.5%，按 10 年（2036E）折现严守估值本分。",
+      "open_question": "新拼姆能否在未来 3 年严守品控与 SKU 克制纪律，跑出让消费者“闭眼买”的心智？",
+      "belief_refs": [
+        "b_pdd_human_option_decision"
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "option_value_bridge",
+      "title": "你的概率公允参考线构成 vs 12/10 现价 $87.46",
+      "chart_type": "bar",
+      "outputs": [
+        "visible_core_expected_value",
+        "unseen_tam_option_value",
+        "total_option_adjusted_fair_value",
+        "market_spot_price"
+      ]
+    },
+    {
+      "id": "option_pricing_heatmap_2d",
+      "title": "公允参考线敏感性（线上 Costco 成功概率 × 基本盘恶化左尾概率）",
+      "chart_type": "sensitivity_heatmap",
+      "node_id": "total_option_adjusted_fair_value",
+      "x": {
+        "assumption_id": "p_unseen_tam_hit",
+        "values": [
+          10.0,
+          25.0,
+          40.0,
+          55.0,
+          70.0
+        ]
+      },
+      "y": {
+        "assumption_id": "p_lead_loss_bear",
+        "values": [
+          20.0,
+          35.0,
+          50.0,
+          60.0,
+          75.0
+        ]
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "valid_regime_probabilities",
+      "expression": "p_moderate_base >= 0"
+    },
+    {
+      "id": "positive_fair_value",
+      "expression": "total_option_adjusted_fair_value > total_option_adjusted_fair_value * 0"
+    }
+  ]
+}

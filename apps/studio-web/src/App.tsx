@@ -774,21 +774,21 @@ function StudioShell() {
                 </button>
               </div>
             )}
-            <div className="mb-1.5 flex items-center justify-between gap-2 px-1">
-              <span className="text-[10.5px] font-medium text-text-tertiary">
+            <div className="mb-1.5 space-y-1 px-1">
+              <span className="block text-[10.5px] font-medium text-text-tertiary">
                 {tr('视觉色板', 'Palette')}
               </span>
               <div
                 role="group"
                 aria-label={tr('配色主题切换', 'Color palette switch')}
-                className="inline-flex items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-0.5 shadow-2xs"
+                className="grid grid-cols-3 items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-0.5 shadow-2xs"
               >
                 <button
                   type="button"
                   aria-pressed={palette === 'limestone'}
                   onClick={() => setPalette('limestone')}
                   className={cx(
-                    'inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 text-[10.5px] font-semibold leading-4 transition-colors',
+                    'inline-flex cursor-pointer items-center justify-center gap-1 rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold leading-4 transition-colors',
                     palette === 'limestone'
                       ? 'bg-[var(--accent)] text-[var(--accent-contrast)]'
                       : 'text-text-tertiary hover:bg-[var(--bg-hover)] hover:text-text-primary',
@@ -796,18 +796,18 @@ function StudioShell() {
                 >
                   <span
                     className={cx(
-                      'size-2 rounded-full border bg-[#116676] dark:bg-[#2dd4bf]',
+                      'size-2 shrink-0 rounded-full border bg-[#116676] dark:bg-[#2dd4bf]',
                       palette === 'limestone' ? 'border-white/75 dark:border-black/40' : 'border-black/15 dark:border-white/20',
                     )}
                   />
-                  <span>{tr('石灰岩', 'Limestone')}</span>
+                  <span className="truncate">{tr('石灰岩', 'Limestone')}</span>
                 </button>
                 <button
                   type="button"
                   aria-pressed={palette === 'graphite'}
                   onClick={() => setPalette('graphite')}
                   className={cx(
-                    'inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 text-[10.5px] font-semibold leading-4 transition-colors',
+                    'inline-flex cursor-pointer items-center justify-center gap-1 rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold leading-4 transition-colors',
                     palette === 'graphite'
                       ? 'bg-[var(--accent)] text-[var(--accent-contrast)]'
                       : 'text-text-tertiary hover:bg-[var(--bg-hover)] hover:text-text-primary',
@@ -815,11 +815,30 @@ function StudioShell() {
                 >
                   <span
                     className={cx(
-                      'size-2 rounded-full border bg-[#1d4f91] dark:bg-[#6ea8fe]',
+                      'size-2 shrink-0 rounded-full border bg-[#1d4f91] dark:bg-[#6ea8fe]',
                       palette === 'graphite' ? 'border-white/75 dark:border-black/40' : 'border-black/15 dark:border-white/20',
                     )}
                   />
-                  <span>{tr('瑞士石墨', 'Graphite')}</span>
+                  <span className="truncate">{tr('石墨', 'Graphite')}</span>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={palette === 'amber'}
+                  onClick={() => setPalette('amber')}
+                  className={cx(
+                    'inline-flex cursor-pointer items-center justify-center gap-1 rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold leading-4 transition-colors',
+                    palette === 'amber'
+                      ? 'bg-[var(--accent)] text-[var(--accent-contrast)]'
+                      : 'text-text-tertiary hover:bg-[var(--bg-hover)] hover:text-text-primary',
+                  )}
+                >
+                  <span
+                    className={cx(
+                      'size-2 shrink-0 rounded-full border bg-[#e89200] dark:bg-[#f9ac13]',
+                      palette === 'amber' ? 'border-black/45' : 'border-black/15 dark:border-white/20',
+                    )}
+                  />
+                  <span className="truncate">{tr('琥珀金', 'Amber')}</span>
                 </button>
               </div>
             </div>

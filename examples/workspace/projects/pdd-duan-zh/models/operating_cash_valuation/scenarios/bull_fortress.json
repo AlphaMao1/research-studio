@@ -1,0 +1,18 @@
+{
+  "scenario_id": "bull_fortress",
+  "title": "乐观情景：国内稳守剪刀差 + Temu 半托管跑通 + 现金按 90% 物理上限计价",
+  "summary": "国内主站 GMV 增 8.5%、Take Rate 稳在 3.85%、补贴 1.55%；Temu 半托管跑通使买量收敛至 5.5%、履约 74%；v1 2030E OPM 为 26.3%（低于 2024 峰值 27.5%），接入 v2 半托管切换后因低毛利全托管营收占比下降、表观 OPM 升至 28.8%；清盘净现金按 90% 物理上限计价。",
+  "overrides": {
+    "domestic_gmv_growth": 8.5,
+    "domestic_ad_take_rate": 3.85,
+    "duoduo_grocery_gmv_growth": 8.0,
+    "temu_gmv_growth": 15.0,
+    "temu_semi_managed_share": 35.0,
+    "domestic_subsidy_sm_rate": 1.55,
+    "temu_acquisition_sm_rate": 5.5,
+    "temu_full_fulfillment_cogs_ratio": 74.0,
+    "rd_and_supplychain_rate": 4.25,
+    "cash_recognition_ratio": 90.0,
+    "exit_nopat_multiple": 9.0
+  }
+}

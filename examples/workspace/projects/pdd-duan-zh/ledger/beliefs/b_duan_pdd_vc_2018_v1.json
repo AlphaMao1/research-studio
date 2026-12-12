@@ -1,0 +1,23 @@
+{
+  "belief_id": "b_duan_pdd_vc_2018_v1",
+  "title": "v1（2018–2022）：看不懂商业模式、无法定价，只能按“友情 + 风投”看",
+  "kind": "my_call",
+  "statement": "拼多多三年成长极快，但商业模式能否长期稳定赚到匹配市值的利润完全看不清，无从按传统现金流模型定价。只能基于对黄峥个人悟性与本分文化的信任，按风投心态少量参与，绝不大比例投入。",
+  "reasoning": "2018-08-31 首次看到上市后 Q2 财报坦言“目前无法判断未来盈利能力，很难给出定价”；2021-12-06 暴跌时仍称“还是看不懂其商业模式，只是觉得对农产品支持很有意义，再次卖 Put 风投一下”。",
+  "falsifier": "若公司长期无法实现规模盈利，按段永平 2020-10-17 底线，“不赚钱的生意多少营业额都是没用的，最终价值归零”。",
+  "conviction": "low",
+  "evidence_status": "verified",
+  "source_refs": [
+    "duan_xueqiu_2018_2024#vc_20180831",
+    "duan_xueqiu_2018_2024#costco_disney_20190425",
+    "duan_xueqiu_2018_2024#sell_put_agri_20211206"
+  ],
+  "linked_targets": [
+    "rs://pdd-duan-zh/doc/pdd_duan_synthesis"
+  ],
+  "supersedes": null,
+  "revision_note": null,
+  "origin_thread_id": null,
+  "created_at": "2018-08-31T04:54:00+00:00",
+  "updated_at": "2021-12-06T03:10:00+00:00"
+}

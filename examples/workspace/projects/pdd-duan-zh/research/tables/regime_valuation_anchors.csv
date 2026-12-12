@@ -1,0 +1,10 @@
+anchor_id,anchor_label,basis,value_usd_b,per_share_usd,ratio_pct,source_note
+bull_v2_price,乐观情景状态锚价（2026 v2 · 稳守剪刀差+半托管跑通+清盘现金90%）,Model1_v2_Bull,,158.29,,"operating_cash_valuation v2 bull_fortress（2030E OPM 28.8%）"
+base_v2_price,基准情景状态锚价（2026 v2 · 国内让利+2027E关税30%+清盘现金80%）,Model1_v2_Base,,108.38,,"operating_cash_valuation v2 base（2030E OPM 22.9%）"
+bear_v2_price,悲观情景状态锚价（2026 v2 · 剪刀差坍塌+浮存金抽血+清盘现金55%）,Model1_v2_Bear,,42.17,,"operating_cash_valuation v2 bear_competition_hit（2030E OPM 10.8%）"
+bull_v1_price,乐观情景基线锚价（v1 · 未接入2027E关税开关）,Model1_v1_Bull,,165.45,,"operating_cash_valuation v1 bull_fortress"
+base_v1_price,基准情景基线锚价（v1 · 未接入2027E关税开关）,Model1_v1_Base,,111.43,,"operating_cash_valuation v1 base"
+bear_v1_price,悲观情景基线锚价（v1 · 未接入2027E关税开关）,Model1_v1_Bear,,42.43,,"operating_cash_valuation v1 bear_competition_hit"
+spot_price_dec10,2026-12-10 收盘（NASDAQ: PDD）,Market_Close,,87.46,,"sec_pdd_filings_2025_2026q3#spot_price_20261210"
+tam_pv_per_unit,每 $100B 十年期线上 Costco 零售 GMV 每股现值（扣蚕食 5.5% 净增量 EBIT 率）,Valuation_Factor,,14.15,,"100B × 5.5% 扣3P广告蚕食后净增量EBIT率 × 82%税后 × 12x品牌NOPAT × 0.3855十年10%折现 / 1.47425B ADS"
+tam_unit_scale,十年期线上 Costco 零售 GMV 标尺单位（$100B 基准）,Scale_Anchor,100.000,,,"统一兼容 1P 薄利自营与 3P 轻资产单品授权的零售 GMV 标尺（参照 Kirkland $80B）"

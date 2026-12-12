@@ -1,0 +1,11 @@
+{
+  "scenario_id": "extreme_skeptic",
+  "title": "极端怀疑视角：恶化左尾 75% + 线上 Costco 10%（彻底不信护城河与新故事）",
+  "summary": "假设国内内卷失控与治理重折概率高达 75%、线上 Costco 仅 10% 概率，检验严扣全部非商家与商家负债后的极限底线。",
+  "overrides": {
+    "p_frontier_lead_bull": 0.0,
+    "p_lead_loss_bear": 75.0,
+    "p_unseen_tam_hit": 10.0,
+    "unseen_tam_2030_rev_b": 50.0
+  }
+}

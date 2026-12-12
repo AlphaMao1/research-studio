@@ -30,10 +30,31 @@ interface SeriesBarLineChartProps {
 }
 
 const SERIES_PALETTE = [
-  { base: 'var(--chart-series-1)', top: '#2ca0b5', soft: 'color-mix(in oklab, var(--chart-series-1) 16%, transparent)' },
-  { base: 'var(--chart-series-2)', top: '#34d399', soft: 'color-mix(in oklab, var(--chart-series-2) 16%, transparent)' },
-  { base: 'var(--chart-series-3)', top: '#f59e0b', soft: 'color-mix(in oklab, var(--chart-series-3) 18%, transparent)' },
-  { base: 'var(--chart-series-4)', top: '#818cf8', soft: 'color-mix(in oklab, var(--chart-series-4) 16%, transparent)' },
+  {
+    base: 'var(--chart-series-1)',
+    top: 'color-mix(in oklab, var(--chart-series-1) 76%, white)',
+    soft: 'color-mix(in oklab, var(--chart-series-1) 16%, transparent)',
+  },
+  {
+    base: 'var(--chart-series-2)',
+    top: 'color-mix(in oklab, var(--chart-series-2) 76%, white)',
+    soft: 'color-mix(in oklab, var(--chart-series-2) 16%, transparent)',
+  },
+  {
+    base: 'var(--chart-series-3)',
+    top: 'color-mix(in oklab, var(--chart-series-3) 76%, white)',
+    soft: 'color-mix(in oklab, var(--chart-series-3) 18%, transparent)',
+  },
+  {
+    base: 'var(--chart-series-4)',
+    top: 'color-mix(in oklab, var(--chart-series-4) 76%, white)',
+    soft: 'color-mix(in oklab, var(--chart-series-4) 16%, transparent)',
+  },
+  {
+    base: 'var(--chart-series-5)',
+    top: 'color-mix(in oklab, var(--chart-series-5) 76%, white)',
+    soft: 'color-mix(in oklab, var(--chart-series-5) 16%, transparent)',
+  },
 ];
 
 export function SeriesBarLineChart({

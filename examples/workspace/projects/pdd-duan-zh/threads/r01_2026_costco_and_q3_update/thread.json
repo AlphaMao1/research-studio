@@ -1,0 +1,17 @@
+{
+  "round_id": "r01_2026_costco_and_q3_update",
+  "title": "接入 2026 最新变化：段永平“4000 SKU 线上 Costco”观点 + 2026 Q3 跨境下滑压测",
+  "question": "在 2026E 锚定 9M26 实绩与清盘净金融资产 $69.31B 同口径前提下，将 2027E+ 连续关税/半托管切换开关与段永平 2026-03-26“4000 SKU 线上 Costco”十年期权桥接入 Model 1 后，三大状态锚价会如何变动？",
+  "relation_kind": "drills_into",
+  "parent_uris": [
+    "rs://pdd-duan-zh/belief/b_duan_pdd_ai_clarity_2025_v3",
+    "rs://pdd-duan-zh/annotation/ann_2026q3_temu_shock",
+    "rs://pdd-duan-zh/model/operating_cash_valuation#node=temu_gmv"
+  ],
+  "owner_agent": "research-studio-agent",
+  "status": "ready_for_review",
+  "promote_history": [],
+  "last_promote_id": null,
+  "created_at": "2026-12-10T11:00:00+00:00",
+  "updated_at": "2026-12-11T06:35:00+00:00"
+}
